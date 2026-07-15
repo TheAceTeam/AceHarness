@@ -1,0 +1,46 @@
+src/components/DocumentsPanel.tsx
+  s_3821cd933665b0::t_053d21090decab 1061-1064,1074,1077,1079,1081-1092,1246-1248,1567-1584
+  s_3821cd933665b0::t_3baec97a3518e0 75-76,91,108-132,432,612-615,620-627,631-648
+  s_3821cd933665b0::t_7c5d6a3f7067fd 3,98-105,141-149,151-155,157-198,200-202,208-209
+  s_3821cd933665b0::t_f85dba5b0c4b22 150,156,231
+  s_3821cd933665b0::t_01d0baf6ad6235 199,203-207,718-750,762-763,769-770
+  s_3821cd933665b0::t_5e51a75ce863fc 210,212-230,232-258
+  s_3821cd933665b0::t_1e550e0c6a1d54 714-717,751-761,764-768,771,1465-1475,1544-1554
+  s_3821cd933665b0::t_e1d68f7a1c42a3 211
+src/lib/workspace/link-target.ts
+  s_3821cd933665b0::t_9340b8c2cf24eb 18-27
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_3821cd933665b0::t_c528acb2007128 2710,2728-2751
+  s_3821cd933665b0::t_2dc8eea9fb9cd9 5724,5749,6256,6692,7337,11810,11841,11856-11862,11868,11870-11872,12271
+  s_3821cd933665b0::t_7134b8bae8daed 12718-12722
+  s_3821cd933665b0::t_9340b8c2cf24eb 142,544,1669,1690,1696,2706,2754-2755,2757,2765-2767,2773,2777-2783,2787,2789-2791,2793
+  s_3821cd933665b0::t_48cb1c00acab62 2752-2753
+src/components/dashboard/DashboardPageShell.tsx
+  s_3821cd933665b0::t_9340b8c2cf24eb 196
+src/components/Markdown.tsx
+  s_3821cd933665b0::t_7c5d6a3f7067fd 480
+tests/components/DocumentsPanel.test.ts
+  s_3821cd933665b0::t_4decf2f289cf1b 2-4,6-8,48-94
+  s_3821cd933665b0::t_3f8a26aecb4a3a 5,11-17
+tests/components/WorkspaceEditor-paths.test.ts
+  s_3821cd933665b0::t_9340b8c2cf24eb 4,175-189
+  s_3821cd933665b0::t_5d2c3b70ea6d90 190
+src/client/pages/WorkflowsPage.tsx
+  s_3821cd933665b0::t_9340b8c2cf24eb 118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "f5436d53af8ba6a11218331d4a98b75a8fa2893a",
+  "prompts": {},
+  "sessions": {
+    "s_3821cd933665b0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f4ec7-f73d-7fb3-9bf6-8aef4fdd67b4",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
