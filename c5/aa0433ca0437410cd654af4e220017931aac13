@@ -1,0 +1,24 @@
+templates/workflows/README.md
+  s_8af3e0dc6cb91c::t_cb3892bd9338a7 3-5
+docs/workflow-templates.md
+  s_8af3e0dc6cb91c::t_cb3892bd9338a7 1-47,56-93,103-128,134-254
+  s_8af3e0dc6cb91c::t_a6590e799333ca 48-55,94-102,129-133
+README.md
+  s_8af3e0dc6cb91c::t_cb3892bd9338a7 244
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "c5aa0433ca0437410cd654af4e220017931aac13",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
