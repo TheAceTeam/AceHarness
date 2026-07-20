@@ -1,0 +1,93 @@
+tests/workflow-templates.test.ts
+  s_8af3e0dc6cb91c::t_f9fbb950e497ee 1-129,140-141,143-145,158-171,174-198
+  s_8af3e0dc6cb91c::t_c497b97012dece 130-139,142,146-157,172-173
+src/routes/api.workflow-templates.ts
+  s_8af3e0dc6cb91c::t_126b8800dd58ad 1-12
+src/client/query/workflow-templates.ts
+  s_8af3e0dc6cb91c::t_c5b6c5c280a393 1-85
+src/lib/config/metadata.ts
+  s_8af3e0dc6cb91c::t_f19f22dff10739 18-25
+src/lib/workflow-template/registry.ts
+  s_8af3e0dc6cb91c::t_2469a1dc94af9c 1-8,10-22,29-54,75-229,231-292,300-301,303-311,313,315-329,335-345,347-353,355-363,367-384
+  s_8af3e0dc6cb91c::t_89c21381443cd4 23-28,55-74,230,298,330-334
+  s_8af3e0dc6cb91c::t_2f4603dba25de2 346,354,364-366
+  s_8af3e0dc6cb91c::t_64e88e59214dd6 9,293-297,299,302,312,314
+package.json
+  s_8af3e0dc6cb91c::t_f21ecb2312c6c9 235
+src/server/api-routes/workflow-templates/route.ts
+  s_8af3e0dc6cb91c::t_a5f20d708f3530 53
+  s_8af3e0dc6cb91c::t_126b8800dd58ad 1-52,54-70
+src/server/api-routes/workflow-templates/instantiate/route.ts
+  s_8af3e0dc6cb91c::t_126b8800dd58ad 1-29
+templates/workflows/software-delivery/1.0.0/workflow.yaml
+  s_8af3e0dc6cb91c::t_3cebcd908bcca0 1-35
+src/components/workflow-templates/WorkflowTemplatesPanel.tsx
+  s_8af3e0dc6cb91c::t_aafa14f949176b 1-174,179-188,190-229,231-254,256-305,328-334,350-442,444-470
+  s_8af3e0dc6cb91c::t_a5f20d708f3530 189
+  s_8af3e0dc6cb91c::t_bbde3b2f93525f 230,255
+  s_8af3e0dc6cb91c::t_74921abe293551 175-178,306,318,335-349,443
+  s_8af3e0dc6cb91c::t_2b774851619952 307-317,319-327
+templates/workflows/issue-fix/1.0.0/manifest.yaml
+  s_8af3e0dc6cb91c::t_169585e4007d67 15
+  s_8af3e0dc6cb91c::t_3cebcd908bcca0 1-14,16-34
+src/routes/api.workflow-templates.instantiate.ts
+  s_8af3e0dc6cb91c::t_126b8800dd58ad 1-11
+templates/workflows/general-red-blue-review/1.0.0/manifest.yaml
+  s_8af3e0dc6cb91c::t_169585e4007d67 15
+  s_8af3e0dc6cb91c::t_f21ecb2312c6c9 1-14,16-34
+tests/setup/component-test-setup.ts
+  s_8af3e0dc6cb91c::t_1d04c56dce17f2 12-26
+src/lib/core/app-paths.ts
+  s_8af3e0dc6cb91c::t_f19f22dff10739 125-132
+src/components/ui/page-header.tsx
+  s_8af3e0dc6cb91c::t_40e2b228f2b02a 33,60
+src/components/workflow-templates/SaveWorkflowTemplateDialog.tsx
+  s_8af3e0dc6cb91c::t_fb6b9a18c9feff 1-147
+src/lib/workflow-template/types.ts
+  s_8af3e0dc6cb91c::t_f19f22dff10739 1-17,24-110,112-172
+  s_8af3e0dc6cb91c::t_64e88e59214dd6 18-23,111
+src/client/pages/WorkflowsPage.tsx
+  s_8af3e0dc6cb91c::t_27cdc214254209 848-852
+  s_8af3e0dc6cb91c::t_41780a2041b629 1213-1220,1240-1247
+  s_8af3e0dc6cb91c::t_9b4f70ee55ed1f 1522-1529
+  s_8af3e0dc6cb91c::t_4ee203f4436024 41,43-44,95,257
+  s_8af3e0dc6cb91c::t_90819170e061c5 1491-1493
+  s_8af3e0dc6cb91c::t_4002fb62e27437 1631-1637
+  s_8af3e0dc6cb91c::t_63d97e986ca535 847
+templates/workflows/issue-fix/1.0.0/workflow.yaml
+  s_8af3e0dc6cb91c::t_ae152839472ddf 1-77
+templates/workflows/README.md
+  s_8af3e0dc6cb91c::t_2f4603dba25de2 1-21
+templates/workflows/software-delivery/1.0.0/manifest.yaml
+  s_8af3e0dc6cb91c::t_169585e4007d67 15
+  s_8af3e0dc6cb91c::t_3cebcd908bcca0 1-14,16-34
+src/lib/workflow-template/operations.ts
+  s_8af3e0dc6cb91c::t_4b3a4b0c00967f 178,207
+  s_8af3e0dc6cb91c::t_ab9ac9f227ab30 2-177,179-206,208-260,262-389,393-419,440-446
+  s_8af3e0dc6cb91c::t_64e88e59214dd6 1,420-439
+  s_8af3e0dc6cb91c::t_169585e4007d67 261
+  s_8af3e0dc6cb91c::t_2f4603dba25de2 390-392
+templates/workflows/general-red-blue-review/1.0.0/workflow.yaml
+  s_8af3e0dc6cb91c::t_f21ecb2312c6c9 1-67
+tests/components/WorkflowTemplatesPanel.test.tsx
+  s_8af3e0dc6cb91c::t_c6995e827626b5 122
+  s_8af3e0dc6cb91c::t_b3799cf7d9cb84 1-121,123-155
+src/routeTree.gen.ts
+  s_8af3e0dc6cb91c::t_54b66a22646653 34,85,339-343,601-606,1395,1469,1613,1687,1832,1906,2052,2126,2270,2344,2488,2562,2705,2956-2962,3313-3319,4665-4675,4955
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "a6dc98f2a7945f670be72dec682f1cc207ef2bbf",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
