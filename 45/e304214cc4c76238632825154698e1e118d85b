@@ -1,0 +1,20 @@
+src/client/pages/workbench/page.module.css
+  s_8af3e0dc6cb91c::t_c1892f8c0ffa52 1318-1319
+  s_8af3e0dc6cb91c::t_e4c68e3fb70eac 359,362,372,376,380,384,634,637,647,658,660,674,678-680,686,698,733,736,743,757-763,781,793,801,814,822-823,832-836,855
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "45e304214cc4c76238632825154698e1e118d85b",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
