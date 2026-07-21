@@ -1,0 +1,23 @@
+src/lib/workflow-template/types.ts
+  s_8af3e0dc6cb91c::t_df691676bf794c 18-29,112
+tests/workflow-templates.test.ts
+  s_8af3e0dc6cb91c::t_df691676bf794c 2,128-131,161-170
+src/components/workflow-templates/SaveWorkflowTemplateDialog.tsx
+  s_8af3e0dc6cb91c::t_df691676bf794c 5,38-76,124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "2b53f12c859977d0382a81f23eed15c9f120ae69",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
