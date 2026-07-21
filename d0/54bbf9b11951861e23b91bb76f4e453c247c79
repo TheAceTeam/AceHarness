@@ -1,0 +1,33 @@
+tests/components/WorkflowTemplatesPanel.test.tsx
+  s_8af3e0dc6cb91c::t_50aa9f794d86c0 118-119
+src/client/pages/AgentsPage.tsx
+  s_8af3e0dc6cb91c::t_f69ce71ce291d1 9-14
+src/components/workflow-templates/WorkflowTemplateBrowser.tsx
+  s_8af3e0dc6cb91c::t_07d8e19b072675 231,244
+  s_8af3e0dc6cb91c::t_179e3b11a5044a 212-230,232-243,245-251,292-346,348-352,354,375-377,379-402,404-409,411-414,416-418,420-422
+  s_8af3e0dc6cb91c::t_21eb543f9794e6 8-10,22,51-63,85-94,100,108,114-128
+  s_8af3e0dc6cb91c::t_5a20ae129dac5e 129
+tests/components/NewConfigModal.test.tsx
+  s_8af3e0dc6cb91c::t_9f35159a3e894b 537-538
+src/components/agents/AgentsManager.tsx
+  s_8af3e0dc6cb91c::t_96909c049eb83a 201-205
+  s_8af3e0dc6cb91c::t_22118f20398a0b 217-218
+  s_8af3e0dc6cb91c::t_a2908d51fded06 56,62,91,100,200,206-216,219-227
+  s_8af3e0dc6cb91c::t_533a88a76a5b6b 228
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "d054bbf9b11951861e23b91bb76f4e453c247c79",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
