@@ -1,0 +1,23 @@
+src/components/NewConfigModal.tsx
+  s_8af3e0dc6cb91c::t_3e208118a67aac 2868-2870
+src/components/workflow-templates/WorkflowTemplateBrowser.tsx
+  s_8af3e0dc6cb91c::t_2cbd5c18ccf793 474-477,590
+  s_8af3e0dc6cb91c::t_d427cd93945ce0 206-220,224-236,238-260,262-271
+  s_8af3e0dc6cb91c::t_e5f0c34abac029 436,592-594
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "3103a003da0bd643595de6133da728d25fad3d4a",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
