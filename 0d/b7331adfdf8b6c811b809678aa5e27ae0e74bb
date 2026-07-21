@@ -1,0 +1,35 @@
+tests/components/NewConfigModal.test.tsx
+  s_8af3e0dc6cb91c::t_d484beccb19a72 425-552
+  s_8af3e0dc6cb91c::t_0369eaf23ae05c 155-174
+  s_8af3e0dc6cb91c::t_d458d4ff062c4b 210,212
+src/components/workflow-templates/WorkflowTemplateBrowser.tsx
+  s_8af3e0dc6cb91c::t_23a1512f341b2e 1-619
+src/components/workflow-templates/WorkflowTemplatesPanel.tsx
+  s_8af3e0dc6cb91c::t_8aeb3bc5bc08e3 3,10
+src/components/NewConfigModal.tsx
+  s_8af3e0dc6cb91c::t_68bbdcd1a8a8e7 3475-3482
+  s_8af3e0dc6cb91c::t_25c28d770e0326 1537,1692,1701,1970,4485,5329,6767,6937,7602,7662,7670,7673,7676,7687,7691,7698
+  s_8af3e0dc6cb91c::t_c2485cd0fe9766 78
+  s_8af3e0dc6cb91c::t_0526dcc43076a0 689-690
+  s_8af3e0dc6cb91c::t_ce4fa1c791ca83 2685
+  s_8af3e0dc6cb91c::t_65ff07af0b0e5b 2902
+  s_8af3e0dc6cb91c::t_8709ec94932a32 7465-7479,7895-7926
+  s_8af3e0dc6cb91c::t_114b1bb1326f15 7696,7716,7723,7739
+  s_8af3e0dc6cb91c::t_5c8f3e35a73ff0 4486-4487,5330-5331
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "0db7331adfdf8b6c811b809678aa5e27ae0e74bb",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
