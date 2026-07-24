@@ -1,0 +1,30 @@
+src/server/api-routes/processes/route.ts
+  s_8af3e0dc6cb91c::t_75ef77cb11210a 23-26,30-31,34
+src/lib/workflow/manager.ts
+  s_8af3e0dc6cb91c::t_9afa47b884772c 1296,3338-3339
+src/server/api-routes/workflow/stop/route.ts
+  s_8af3e0dc6cb91c::t_ba1e77ddacbab0 81,84,154,156-157,183,188
+  s_8af3e0dc6cb91c::t_98a85edf692844 141-149,195
+src/lib/state-machine/workflow-manager.ts
+  s_8af3e0dc6cb91c::t_0b5c9a7021c8ba 1546
+tests/process-manager.test.ts
+  s_8af3e0dc6cb91c::t_b6c2ad6c35154f 158-162,167-170,173-220
+src/lib/core/process-manager.ts
+  s_8af3e0dc6cb91c::t_8de38e6cec6928 256-273,390-394,404-410,412-424,500-506
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "531b767298a68ba9194963bd2a55bb4c30095f46",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
