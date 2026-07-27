@@ -1,0 +1,21 @@
+src/lib/core/process-manager.ts
+  s_8af3e0dc6cb91c::t_6289dc720c1b10 421
+tests/process-manager.test.ts
+  s_8af3e0dc6cb91c::t_c00a3b8bccff47 223,234,237-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "06c82a30416ebb2c853fa2d3a40773e596e96c75",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
