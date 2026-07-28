@@ -1,0 +1,34 @@
+src/lib/memory-v2/memory-service.ts
+  s_8af3e0dc6cb91c::t_b3dec28cc4d780 1197
+  s_8af3e0dc6cb91c::t_af5c04aca91d67 2640
+  s_8af3e0dc6cb91c::t_f8b01028473e57 801
+  s_8af3e0dc6cb91c::t_3ad668c471bc51 2544
+  s_8af3e0dc6cb91c::t_7a35440b122650 960
+  s_8af3e0dc6cb91c::t_3003ac9cbf2b64 892
+src/lib/agent/ai-memory-engine-adapter.ts
+  s_8af3e0dc6cb91c::t_9496a93956d985 101,203
+eslint.config.mjs
+  s_8af3e0dc6cb91c::t_c0c67f614bf1e7 3,6-49
+package.json
+  s_8af3e0dc6cb91c::t_dbda54457b2a1f 225
+src/lib/memory-v2-cutover/archive-registry.ts
+  s_8af3e0dc6cb91c::t_60b7382dbe8c6a 25
+package-lock.json
+  s_8af3e0dc6cb91c::t_54e91d53d04f15 171,7214-7508,18095-18107,18349-18372
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "78dce3b8b8f6485dbc9a7324c8707e9c89a90f75",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
