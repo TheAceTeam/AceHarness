@@ -1,0 +1,41 @@
+src/lib/workflow/manager.ts
+  s_8af3e0dc6cb91c::t_8aaa11dcaa2a73 86
+  s_8af3e0dc6cb91c::t_f3094c1fc87c8d 87-92,246,292-293,1287,1484,1520,1556-1557,3138-3146,3707,4091
+src/server/api-routes/workflow/start/route.ts
+  s_8af3e0dc6cb91c::t_f3094c1fc87c8d 25-29,107,116,139,175-176,212,249-255,440-446
+src/lib/core/api.ts
+  s_8af3e0dc6cb91c::t_f3094c1fc87c8d 13,273,1882
+tests/workflow-task-input.test.ts
+  s_8af3e0dc6cb91c::t_f3094c1fc87c8d 1-46
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_8af3e0dc6cb91c::t_f3094c1fc87c8d 122-126,669,679-680,1106,1126-1129,1134-1144,1146,1158-1223,1361,1368,2217,4591-4601,5569,5587-5589,7318,7419,7525,7603,12496-12498,12759-12789,15208-15209
+src/lib/state-machine/workflow-manager.ts
+  s_8af3e0dc6cb91c::t_fde8d5c9c94f22 152
+  s_8af3e0dc6cb91c::t_f3094c1fc87c8d 153-158,325,697,1497,1681,1766,1909-1910,3200,5770,5798,7166-7174,8734
+src/lib/run/state-persistence.ts
+  s_8af3e0dc6cb91c::t_f3094c1fc87c8d 10,491
+src/lib/run/store.ts
+  s_8af3e0dc6cb91c::t_f3094c1fc87c8d 24-25,50-51
+src/lib/run/summary-cache.ts
+  s_8af3e0dc6cb91c::t_f3094c1fc87c8d 7,38-39,227-228,284,297-298,338-339,369-370
+src/lib/workflow/task-input.ts
+  s_8af3e0dc6cb91c::t_f3094c1fc87c8d 1-80
+src/lib/workflow/live-status.ts
+  s_8af3e0dc6cb91c::t_f3094c1fc87c8d 254,314
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "e5bf3db46f94066a2d1e12b25e12019dc76fe11c",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
