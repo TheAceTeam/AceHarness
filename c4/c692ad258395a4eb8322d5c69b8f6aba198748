@@ -1,0 +1,23 @@
+README.en.md
+  s_3821cd933665b0::t_a252dc97f60cfd 50,339-341
+  s_3821cd933665b0::t_3aa4301b893a64 342-344
+README.md
+  s_3821cd933665b0::t_a252dc97f60cfd 51,350-352
+  s_3821cd933665b0::t_f15ce5088be2cd 353-355
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "c4c692ad258395a4eb8322d5c69b8f6aba198748",
+  "prompts": {},
+  "sessions": {
+    "s_3821cd933665b0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f4ec7-f73d-7fb3-9bf6-8aef4fdd67b4",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
