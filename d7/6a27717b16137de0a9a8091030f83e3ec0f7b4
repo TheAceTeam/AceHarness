@@ -1,0 +1,25 @@
+tests/agora-workspace-store.test.ts
+  s_b2e5952d4d9a6d::t_71725e9beb3153 311-404
+src/lib/agora/workspace-store.ts
+  s_b2e5952d4d9a6d::t_925d2bd493ad89 195-199
+  s_b2e5952d4d9a6d::t_2843cb4e0c5c16 75-86,91-93,97-110
+  s_b2e5952d4d9a6d::t_39219377186338 363-379
+  s_b2e5952d4d9a6d::t_565a39d97140da 150-153,158
+  s_b2e5952d4d9a6d::t_9b027a45d6604c 111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "d76a27717b16137de0a9a8091030f83e3ec0f7b4",
+  "prompts": {},
+  "sessions": {
+    "s_b2e5952d4d9a6d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c834898f-7a13-448c-9802-e8cdebe6dc0d",
+        "model": "claude-opus-5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
