@@ -1,0 +1,33 @@
+src/server/api-routes/agora/workspace/route.ts
+  s_b2e5952d4d9a6d::t_65735548647d11 7-10
+src/lib/agora/workspace-store.ts
+  s_b2e5952d4d9a6d::t_cb0bffe7ecc39a 176-183
+  s_b2e5952d4d9a6d::t_96d222436f1f17 343
+  s_b2e5952d4d9a6d::t_25484d5934e724 315-316
+  s_b2e5952d4d9a6d::t_cd8492a4e369d5 38-44
+  s_b2e5952d4d9a6d::t_967948ea47c2e2 168-171
+  s_b2e5952d4d9a6d::t_d5f8d1881241df 36-37,45,48,55-67,75-82
+  s_b2e5952d4d9a6d::t_dcd3763813545c 318
+  s_b2e5952d4d9a6d::t_abdac902c6ca3c 83,114-126,128,130-133,138,141-143,145-167,172-174,186,189,191,194,197
+  s_b2e5952d4d9a6d::t_2ba0f74e1f6659 137,144
+  s_b2e5952d4d9a6d::t_b5c297f5c6db69 84
+  s_b2e5952d4d9a6d::t_0ffccf1ddf8da4 175
+tests/agora-workspace-store.test.ts
+  s_b2e5952d4d9a6d::t_ad6bf67bec2cc2 234-310
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "9d1ebe26b9e75348b4882e2a89bfd1730c2ab313",
+  "prompts": {},
+  "sessions": {
+    "s_b2e5952d4d9a6d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c834898f-7a13-448c-9802-e8cdebe6dc0d",
+        "model": "claude-opus-5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
