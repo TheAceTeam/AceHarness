@@ -1,0 +1,29 @@
+README.md
+  s_c5a68c2f45c5cc::t_e2df038df685eb 302,306
+  s_c5a68c2f45c5cc::t_a3e6a8cbb781d1 307
+README.en.md
+  s_c5a68c2f45c5cc::t_e2df038df685eb 291,295
+  s_c5a68c2f45c5cc::t_f614bacf8a38f8 296
+package.json
+  s_c5a68c2f45c5cc::t_e2df038df685eb 43
+docs/releasing.md
+  s_c5a68c2f45c5cc::t_cf0f2cc5e570e6 1-107
+scripts/release-tag.mjs
+  s_c5a68c2f45c5cc::t_2fd55cb4a8ec9c 1-848
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "1115ead3f1aeee8a2c47c481b4bd6096ecc24771",
+  "prompts": {},
+  "sessions": {
+    "s_c5a68c2f45c5cc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a00438-8de9-7a40-a63f-88aa41cd6afb",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
