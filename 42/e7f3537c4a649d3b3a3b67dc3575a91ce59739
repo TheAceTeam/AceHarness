@@ -1,0 +1,40 @@
+src/components/chat/ChatMessage.tsx
+  s_c5a68c2f45c5cc::t_c0afdac40f2711 34
+vite.start.config.mts
+  s_c5a68c2f45c5cc::t_5b7a020a6ac68a 36,38,42,51-52,112
+  s_c5a68c2f45c5cc::t_14f2f721f7f289 13,46-47
+  s_c5a68c2f45c5cc::t_a2993d1d7bd851 3,37,39-41,43-45,48-50,53-57
+  s_c5a68c2f45c5cc::t_ac5fe2fa5fb277 12,101-103
+tests/runtime-adapters.test.ts
+  s_c5a68c2f45c5cc::t_50845275c17de2 1259-1263,1265-1266,1268-1279,1281-1282,1284-1308,1312-1315
+  s_c5a68c2f45c5cc::t_45155f51f968a7 1264,1267,1280,1283,1309-1311
+  s_c5a68c2f45c5cc::t_bf880a4e0a0c88 1316-1317
+src/lib/chat/ace-process-formatters.ts
+  s_c5a68c2f45c5cc::t_ac5fe2fa5fb277 2,6-7
+tests/e2e/start-production-smoke.spec.ts
+  s_c5a68c2f45c5cc::t_f6b415eb382b0a 15,19
+  s_c5a68c2f45c5cc::t_ac5fe2fa5fb277 11-14,16-18,20-22
+src/lib/chat/ace-tool-titles.ts
+  s_c5a68c2f45c5cc::t_ac5fe2fa5fb277 1-26
+src/lib/runtime-agent/adapters/acpx-runtime-client.ts
+  s_c5a68c2f45c5cc::t_adfb1b0bf334b4 10,53,851-853,856,866-884,886,891-897,899-904,906-914
+  s_c5a68c2f45c5cc::t_f86f18f511acdd 54,905
+  s_c5a68c2f45c5cc::t_45155f51f968a7 885,887-890,898
+  s_c5a68c2f45c5cc::t_338957a9e868c8 915
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "42e7f3537c4a649d3b3a3b67dc3575a91ce59739",
+  "prompts": {},
+  "sessions": {
+    "s_c5a68c2f45c5cc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a00438-8de9-7a40-a63f-88aa41cd6afb",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
