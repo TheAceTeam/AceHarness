@@ -1,0 +1,22 @@
+src/lib/workflow/task-input.ts
+  s_b1d3e5934ffbdc::t_c14886a782c109 165-168,180-182
+  s_b1d3e5934ffbdc::t_d09f9295b4c418 164,169-179
+tests/workflow-task-input.test.ts
+  s_b1d3e5934ffbdc::t_c14886a782c109 111-140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "640613088845f64c94e0fa431f8aa2aa05de2282",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
