@@ -1,0 +1,28 @@
+src/components/StateMachineDesignPanel.tsx
+  s_b1d3e5934ffbdc::t_d142238ae2e1e9 1264-1271,1317-1329
+  s_b1d3e5934ffbdc::t_8d43b3e5dca5f6 2149-2151,2153-2154,2159-2226
+  s_b1d3e5934ffbdc::t_1b1e4e7300cffc 33,48,111-146
+  s_b1d3e5934ffbdc::t_9c84fbbc609dc2 147
+  s_b1d3e5934ffbdc::t_849b16b043cbd0 2227
+tests/components/StateMachineDesignPanel.review-lock.test.tsx
+  s_b1d3e5934ffbdc::t_f2d7aed13ebec4 4,91-94,140-193
+tests/state-machine-design.test.ts
+  s_b1d3e5934ffbdc::t_7f290d339787ab 6,140-182
+  s_b1d3e5934ffbdc::t_c332854140be13 183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "89f21d87dd90d5083ed3588f268e3f9a23f9220e",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
