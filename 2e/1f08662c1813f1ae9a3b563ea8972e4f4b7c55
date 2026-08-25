@@ -1,0 +1,24 @@
+src/lib/runtime-agent/adapters/acpx-runtime-client.ts
+  s_b1d3e5934ffbdc::t_de99449a03e087 899-906
+  s_b1d3e5934ffbdc::t_032bcd6333f5c6 46
+  s_b1d3e5934ffbdc::t_5866671fd4fbbb 83-86,165-168,202-205,1016-1031
+  s_b1d3e5934ffbdc::t_cb2241a3fa4ca9 888-891,907-908
+tests/runtime-adapters.test.ts
+  s_b1d3e5934ffbdc::t_5866671fd4fbbb 1170-1200
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "2e1f08662c1813f1ae9a3b563ea8972e4f4b7c55",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
