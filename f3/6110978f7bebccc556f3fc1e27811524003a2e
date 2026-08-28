@@ -1,0 +1,19 @@
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_dfa2c8610924f4::t_042249229c1f23 13409,13412
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "f36110978f7bebccc556f3fc1e27811524003a2e",
+  "prompts": {},
+  "sessions": {
+    "s_dfa2c8610924f4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03211-af14-7d81-a369-817ec96a6976",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
