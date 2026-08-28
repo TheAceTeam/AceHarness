@@ -1,0 +1,24 @@
+src/lib/state-machine/workflow-manager.ts
+  s_dfa2c8610924f4::t_ec3a1fed69c7d2 1009-1010,4072-4074,9976-9988,10063,10067-10073,10078-10085,10087-10093,10099-10100,10115-10116,10128-10130,10154
+tests/state-machine-workflow-manager.test.ts
+  s_dfa2c8610924f4::t_1813165f501ab2 2153-2193,2195-2220
+  s_dfa2c8610924f4::t_e90229d613e7c9 2194
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_dfa2c8610924f4::t_b4da0451c88a55 9127-9135,13358-13368,13371-13372,13406-13425
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "4d0f9d2dcc056371ea84bc79ab78511445f6a8ce",
+  "prompts": {},
+  "sessions": {
+    "s_dfa2c8610924f4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03211-af14-7d81-a369-817ec96a6976",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
