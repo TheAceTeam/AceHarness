@@ -1,0 +1,24 @@
+src/components/workflow/HumanQuestionCard.tsx
+  s_dfa2c8610924f4::t_4ce7667ccef6b3 78-85,175-180,185
+tests/components/SubworkflowUi.test.tsx
+  s_dfa2c8610924f4::t_fdfbe25c3f4e05 84
+  s_dfa2c8610924f4::t_0316306fcb9b6c 3,80-83,85-110
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_dfa2c8610924f4::t_b77b6770f1c8a0 13678
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "17d1ec0c3d2fbad2ed02a43e1d48239827521cd2",
+  "prompts": {},
+  "sessions": {
+    "s_dfa2c8610924f4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03211-af14-7d81-a369-817ec96a6976",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
