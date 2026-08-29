@@ -1,0 +1,69 @@
+src/lib/run/state-persistence.ts
+  s_b1d3e5934ffbdc::t_6c7f9c54317816 529-537
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_b1d3e5934ffbdc::t_14a05496df1f8a 736,738,740-750,752,796-799,804-813,825-828,830-837,839-845,847-850
+  s_b1d3e5934ffbdc::t_8ca68ebb5ace70 751,753-771,774-775,777-795,9255-9260,13529,13533,13548-13549
+  s_b1d3e5934ffbdc::t_efd6ad6bab980a 737,739,800-802,814-824,829,838,846,9306-9322,13560,13578,13580,13585-13587,13589,13616,13618,13622,13644-13652,13654-13655,13667-13679
+  s_b1d3e5934ffbdc::t_8be46309d87281 772-773,776,13579,13617,13653
+  s_b1d3e5934ffbdc::t_22ecfdf2ab03ce 9297-9302,9304
+  s_b1d3e5934ffbdc::t_fe2cf2376d3fd7 13559,13576,13581-13582,13584,13588,13590,13592-13595,13606,13610,13619-13620,13623
+  s_b1d3e5934ffbdc::t_cafc78382884f8 9211-9223,9305,9323-9337
+  s_b1d3e5934ffbdc::t_ad79bd2476123a 13577,13591,13596-13603
+  s_b1d3e5934ffbdc::t_89dfd7e3162613 13635,13656-13658,13660-13662,13665-13666,13683-13684,13688
+  s_b1d3e5934ffbdc::t_cb712c68fe8e85 13642,13691-13695
+  s_b1d3e5934ffbdc::t_8c697bf27602a3 803
+  s_b1d3e5934ffbdc::t_2988509a99c25c 13530-13532,13534,13558
+  s_b1d3e5934ffbdc::t_8e0b68d68c45b9 13659,13663-13664
+tests/components/SubworkflowUi.test.tsx
+  s_b1d3e5934ffbdc::t_160025c2f64b82 111-143
+skills/aceharness-gitcode-ci-delivery/SKILL.md
+  s_b1d3e5934ffbdc::t_3ca7656a83189f 1-33,46-48
+  s_b1d3e5934ffbdc::t_e3d53c86bfe75e 34-45
+tests/gitcode-ci-command-policy.test.ts
+  s_b1d3e5934ffbdc::t_e3d53c86bfe75e 3,35-54
+  s_b1d3e5934ffbdc::t_3ca7656a83189f 1-2,4-34,55-56
+skills/SKILL.md
+  s_b1d3e5934ffbdc::t_8fc1e2dd2e18ea 48
+src/components/workflow/HumanQuestionCard.tsx
+  s_b1d3e5934ffbdc::t_a0b0b8108ca98c 77,87-90,94,271-284,287
+src/lib/core/schemas.ts
+  s_b1d3e5934ffbdc::t_2c8660437a902a 29-32
+tests/state-machine-workflow-manager.test.ts
+  s_b1d3e5934ffbdc::t_5008d9515e56d4 3996
+  s_b1d3e5934ffbdc::t_977c92a140c386 2944-2976,3153-3154
+  s_b1d3e5934ffbdc::t_e3d53c86bfe75e 3155-3156
+  s_b1d3e5934ffbdc::t_34b2d4deb49421 3978-3995,3997-4022
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_8be46309d87281 9683
+  s_b1d3e5934ffbdc::t_6c7f9c54317816 352-367,375-376
+  s_b1d3e5934ffbdc::t_2c8660437a902a 5579-5582,5783,5788-5791,5793-5804
+  s_b1d3e5934ffbdc::t_8fc1e2dd2e18ea 69-74,5073,5103-5117,5179-5185,8645-8647
+  s_b1d3e5934ffbdc::t_f936e44414b75b 9557,9571,9579,9590,9611-9619,9654-9682,9684-9727
+  s_b1d3e5934ffbdc::t_a10b7e1cec97ad 5792
+  s_b1d3e5934ffbdc::t_27db1958e17446 5186
+src/lib/workflow/gitcode-ci-command-policy.ts
+  s_b1d3e5934ffbdc::t_e3d53c86bfe75e 20-39,62-102,134-139
+  s_b1d3e5934ffbdc::t_3ca7656a83189f 1-19,40-61,103-133,140-146
+tests/workbench-history-live-sync.test.ts
+  s_b1d3e5934ffbdc::t_5ddc1676ddcbe4 24,289-298,300-303,338
+  s_b1d3e5934ffbdc::t_8be46309d87281 332-334,345
+  s_b1d3e5934ffbdc::t_34b2d4deb49421 319-331,335-337
+  s_b1d3e5934ffbdc::t_d05bd219c4cddd 343-344,346
+  s_b1d3e5934ffbdc::t_efd6ad6bab980a 299,304-318
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "c96823155fd33829f7da1c6d82a4f6573568b518",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
