@@ -1,0 +1,26 @@
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_58914509d12320 10090-10097
+tests/state-machine-workflow-manager.test.ts
+  s_b1d3e5934ffbdc::t_3aa7e40b94cb52 5501-5529
+scripts/start-tanstack-start.mjs
+  s_b1d3e5934ffbdc::t_58914509d12320 421-465,673
+src/lib/core/instrumentation-nodejs.ts
+  s_b1d3e5934ffbdc::t_58914509d12320 39,65-93
+  s_b1d3e5934ffbdc::t_25375ff7333c84 94-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "3b582aaba4846d3dcf6feb1ac03813879864c998",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
