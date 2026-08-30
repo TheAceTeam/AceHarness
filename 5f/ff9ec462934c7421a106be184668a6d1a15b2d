@@ -1,0 +1,21 @@
+src/server/api-routes/workflow/status/route.ts
+  s_b1d3e5934ffbdc::t_b45004fc7e74ed 33-48,233,301
+tests/api-workflow-status-route.test.ts
+  s_b1d3e5934ffbdc::t_b45004fc7e74ed 68-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "5fff9ec462934c7421a106be184668a6d1a15b2d",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
