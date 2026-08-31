@@ -1,0 +1,41 @@
+templates/workflows/issue-fix/1.0.0/workflow.yaml
+  s_b1d3e5934ffbdc::t_0d2e52a5bb46cd 5,19-24,39-44,58-63,78-79,93-98,112-117
+tests/state-machine-workflow-manager.test.ts
+  s_b1d3e5934ffbdc::t_b54ffdd1a76670 2133-2180
+src/lib/core/schemas.ts
+  s_b1d3e5934ffbdc::t_191655aee54cbb 937
+  s_b1d3e5934ffbdc::t_6df30dc9fe8c4f 770-771,777-789,938,957
+  s_b1d3e5934ffbdc::t_fac95873ee94ab 764-769,772-776,805,840
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_9190a2ac5fec3c 3757
+  s_b1d3e5934ffbdc::t_bb0bd1a084ae5c 8887-8895,8897,8899
+  s_b1d3e5934ffbdc::t_f5503cee558e9a 8852-8854,8865
+  s_b1d3e5934ffbdc::t_770a6fb3442c2c 8874-8886,8896,8898,8900-8902
+  s_b1d3e5934ffbdc::t_13b68bce481b16 4666,4692,4698-4727
+  s_b1d3e5934ffbdc::t_450268386cef83 9284-9287
+  s_b1d3e5934ffbdc::t_0dddb2ef43746c 10459-10487
+  s_b1d3e5934ffbdc::t_a79135d75f184d 7121-7123,7139
+  s_b1d3e5934ffbdc::t_43361db36af9b4 6345-6364,6459-6460,6469-6471,6477-6479,6482,6491-6493,6508
+  s_b1d3e5934ffbdc::t_50dca63e0ccf7c 4728,10530-10588
+  s_b1d3e5934ffbdc::t_3b4f34ef1fa58a 48,383-384,406
+  s_b1d3e5934ffbdc::t_33d8abc53e2d15 9281-9283
+  s_b1d3e5934ffbdc::t_f710cd0bee028e 4729
+tests/workflow-templates.test.ts
+  s_b1d3e5934ffbdc::t_618194c5dd03a4 142-154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "68aae59d87438bbcab71655f757f3291471c01eb",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
