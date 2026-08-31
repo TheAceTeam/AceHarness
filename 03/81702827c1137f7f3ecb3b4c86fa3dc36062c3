@@ -1,0 +1,25 @@
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_b1d3e5934ffbdc::t_5fc8c2133ff02c 817-818,13784
+src/components/workflow/RuntimeStateStructurePanel.tsx
+  s_b1d3e5934ffbdc::t_a8c0c242ddeb1b 25,111-127,129-133,142,146-151,154-155,159,163-165,299-346,402-403
+  s_b1d3e5934ffbdc::t_c3513bf03fd852 8-16,24,110,128
+tests/components/RuntimeStateStructurePanel.test.tsx
+  s_b1d3e5934ffbdc::t_566b9311dc977c 50
+  s_b1d3e5934ffbdc::t_e5e8472bb34d55 102-136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "0381702827c1137f7f3ecb3b4c86fa3dc36062c3",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
