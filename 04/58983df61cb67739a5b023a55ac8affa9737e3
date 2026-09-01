@@ -1,0 +1,28 @@
+src/lib/workflow/gitcode-ci-command-policy.ts
+  s_b1d3e5934ffbdc::t_5f96d7626b6de0 59,183,187-189,203-205,416,418
+templates/workflows/issue-fix/1.0.0/workflow.yaml
+  s_b1d3e5934ffbdc::t_369046828e3d82 25,46,66,75,90,102,122,126,128-129,133-149
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_244d721280a2b9 10638-10644
+  s_b1d3e5934ffbdc::t_e71bbc281c0dfb 9014
+tests/workflow-templates.test.ts
+  s_b1d3e5934ffbdc::t_c7eab47a974e6d 141,153,173-174,183-200
+tests/gitcode-ci-command-policy.test.ts
+  s_b1d3e5934ffbdc::t_c7eab47a974e6d 132-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "0458983df61cb67739a5b023a55ac8affa9737e3",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
