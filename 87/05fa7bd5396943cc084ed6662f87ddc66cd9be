@@ -1,0 +1,29 @@
+src/components/brand/RobotLogo.tsx
+  s_28df87ecdecf9a::t_80c96e6866b77c 5-7,9-12
+src/routes/__root.tsx
+  s_b7b35e8b12db60::t_065e132556153d 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8705fa7bd5396943cc084ed6662f87ddc66cd9be",
+  "prompts": {},
+  "sessions": {
+    "s_28df87ecdecf9a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e317-3f3e-73c0-bf9a-14fe84e2669b",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_b7b35e8b12db60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1e317-3f3e-73c0-bf9a-14fe84e2669b",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
