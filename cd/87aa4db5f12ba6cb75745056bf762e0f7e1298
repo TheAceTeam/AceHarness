@@ -1,0 +1,133 @@
+src/lib/chat/persistence.ts
+  s_b7b35e8b12db60::t_f1e8945acb50c2 14,55
+src/server/api-routes/engine/models/route.ts
+  s_28df87ecdecf9a::t_b10516a62645eb 4
+  s_b7b35e8b12db60::t_149cde7129572b 127-129,140,142
+  s_28df87ecdecf9a::t_9c46de4dc46da4 124,133
+  s_b7b35e8b12db60::t_8ae2127edb4ed8 81-83,121,123,125,130
+  s_b7b35e8b12db60::t_e8190bd99fb706 1,111-115,126,134,139,143-164,167-191,193-196,210,222
+src/routes/__root.tsx
+  s_b7b35e8b12db60::t_065e132556153d 20
+src/lib/chat/request-options.ts
+  s_28df87ecdecf9a::t_887bba49ae46d4 140,161,173-175,179,203,210,212-214,218,233-237
+src/server/api-routes/chat/stream/route.ts
+  s_b7b35e8b12db60::t_f1e8945acb50c2 11,35,37,235,412-430,533,552,566,784,956-957,967-969
+  s_28df87ecdecf9a::t_887bba49ae46d4 160,197-203,265,305-307,338
+tests/components/NewConfigModal.test.tsx
+  s_b7b35e8b12db60::t_04a0c1b59d0d52 187,191,194
+src/lib/chat/system-prompt.ts
+  s_28df87ecdecf9a::t_887bba49ae46d4 13-24,26,30-31,49,69,102,116-117,124,127-128,134,137-138
+tests/components/ChatMessageCardRendering.test.tsx
+  s_b7b35e8b12db60::t_06d50c0c3db4c3 6,28-64
+src/components/chat/ChatWorkspaceToolbar.module.css
+  s_b7b35e8b12db60::t_fb5a6ffcfae852 1-85
+tests/components/ConversationControls.test.tsx
+  s_28df87ecdecf9a::t_e4d29368b8b3e5 1-2,4-50,52-60,62-74,82,96-98
+  s_28df87ecdecf9a::t_d86b0d82b0ea69 51,75,78-81
+  s_28df87ecdecf9a::t_ea479ef9d059c9 76-77
+  s_b7b35e8b12db60::t_71a85f346850c2 3,61,83-95
+src/contexts/ChatContext.tsx
+  s_b7b35e8b12db60::t_04247e56b3a1e7 7,1957,2018-2020
+  s_b7b35e8b12db60::t_f1e8945acb50c2 17,94,1130-1138,2778-2787
+  s_28df87ecdecf9a::t_887bba49ae46d4 9,2159,2534-2536,2549-2551,2722
+src/types/acpx-runtime.d.ts
+  s_b7b35e8b12db60::t_e8190bd99fb706 97-101,128
+src/lib/core/home-sidebar-state.ts
+  s_28df87ecdecf9a::t_887bba49ae46d4 289-290,367-378
+tests/api-models-route.test.ts
+  s_b7b35e8b12db60::t_8ae2127edb4ed8 15-16,95,98-99,101-102,104-105,108,112-113,115,126,128-129,135-136
+  s_b7b35e8b12db60::t_f47170b9fd7651 106
+  s_b7b35e8b12db60::t_e8190bd99fb706 7,69-94,96-97,100,103,107,109-111,114,116-125,127,130-134
+src/server/api-routes/chat/compact/route.ts
+  s_28df87ecdecf9a::t_887bba49ae46d4 158
+tests/components/ChatWorkspaceToolbar.test.tsx
+  s_b7b35e8b12db60::t_fb5a6ffcfae852 1-62
+src/lib/chat/actions.ts
+  s_b7b35e8b12db60::t_f1e8945acb50c2 653-660
+src/components/chat/VirtualMessageList.tsx
+  s_b7b35e8b12db60::t_04247e56b3a1e7 35-36
+package-lock.json
+  s_28df87ecdecf9a::t_88e7abea6c7ee8 84,175-177,204-232,234-236,238,240,314-466,2767-2948,5379-5386,8028-8030,8033-8034,8037-8038,8047-8055,11034-11041,12923-12937,13008-13010,17387-17398,18068-18075,18177-18179,19566-19568
+src/components/chat/ChatMessage.tsx
+  s_b7b35e8b12db60::t_f1e8945acb50c2 35,1851,1902-1910,2163,2365-2366,2385-2391
+  s_b7b35e8b12db60::t_04247e56b3a1e7 1873,2060,2194-2199,2377,2393-2396
+  s_b7b35e8b12db60::t_06d50c0c3db4c3 2367,2371,2403
+src/components/chat/ConversationOutline.tsx
+  s_28df87ecdecf9a::t_d86b0d82b0ea69 5-6,12,15-52,66-68,120,122-142,144-148,154-170
+  s_b7b35e8b12db60::t_71a85f346850c2 3,64,105-112,117,119,143,149-153
+  s_b7b35e8b12db60::t_04247e56b3a1e7 1-2,4,7-11,13-14,53-63,65,69-104,113-116,118,121,171-173
+src/components/chat/ChatSidebar.tsx
+  s_28df87ecdecf9a::t_2a7f781ba68ba4 1224-1236,1271
+  s_28df87ecdecf9a::t_ad0939da019057 1223
+  s_b7b35e8b12db60::t_71a85f346850c2 1274,1367,1385,2939
+tests/api-chat-stream-flow.test.ts
+  s_b7b35e8b12db60::t_f1e8945acb50c2 5-6,302-339
+src/components/chat/ChatWorkspaceToolbar.tsx
+  s_b7b35e8b12db60::t_fb5a6ffcfae852 1-98
+src/lib/workflow/runtime-facade.ts
+  s_28df87ecdecf9a::t_2ab36e319ec71d 40
+src/components/chat/ChatSessionMenu.tsx
+  s_b7b35e8b12db60::t_fb5a6ffcfae852 35,39
+  s_28df87ecdecf9a::t_887bba49ae46d4 18,26,45-56
+src/lib/runtime-agent/adapters/acpx-adapter.ts
+  s_28df87ecdecf9a::t_b10516a62645eb 178,195,238-245
+src/lib/chat/chat-engine-runtime.ts
+  s_b7b35e8b12db60::t_f1e8945acb50c2 14-15,105-108,416-420,513-514
+src/components/chat/QuickActions.tsx
+  s_b7b35e8b12db60::t_2d97e55e427c54 416,460,463-465,467-470,472-488
+src/components/chat/ChatPageContent.tsx
+  s_28df87ecdecf9a::t_887bba49ae46d4 67,2210,3097-3110,3177,3192,3653
+  s_b7b35e8b12db60::t_8ae2127edb4ed8 3305
+  s_b7b35e8b12db60::t_fb5a6ffcfae852 11,27,3642-3652,3654-3657
+  s_b7b35e8b12db60::t_04247e56b3a1e7 37,46,670-674,676-677,750,796-800,1154,1156,1166-1168,1177,2340,2366-2368,2411,2422,2485,2512-2536,2631,2637-2638,2652,2663,2673,2681-2682,2684,2696,2698-2702,2706-2711,2713,2766-2768,2843,2845,3591,3602,3690,3737-3743,3827,3838
+src/lib/chat/stream-assembly.ts
+  s_b7b35e8b12db60::t_f1e8945acb50c2 3-16
+tests/chat-request-options.test.ts
+  s_28df87ecdecf9a::t_887bba49ae46d4 164-200
+src/components/Markdown.module.css
+  s_b7b35e8b12db60::t_04247e56b3a1e7 151-206
+src/hooks/useConversationDraft.ts
+  s_b7b35e8b12db60::t_04247e56b3a1e7 1-109
+tests/components/ChatSessionMenu.test.tsx
+  s_28df87ecdecf9a::t_887bba49ae46d4 8,10,15,21,24,30,33,36-37
+src/components/brand/RobotLogo.tsx
+  s_28df87ecdecf9a::t_80c96e6866b77c 5-7,9-12
+src/server/api-routes/chat/sessions/route.ts
+  s_b7b35e8b12db60::t_f1e8945acb50c2 3,33
+package.json
+  s_28df87ecdecf9a::t_7e9f5ba0e058aa 139
+  s_b7b35e8b12db60::t_79db21669f0d65 250-253
+tests/runtime-adapters.test.ts
+  s_28df87ecdecf9a::t_b10516a62645eb 9,93-105
+src/lib/runtime-agent/adapters/acpx-runtime-client.ts
+  s_28df87ecdecf9a::t_b10516a62645eb 24,106
+src/components/NewConfigModal.tsx
+  s_b7b35e8b12db60::t_04a0c1b59d0d52 7934-7943,8190-8194
+  s_b7b35e8b12db60::t_d8699f1fefadf3 7831-7832
+  s_b7b35e8b12db60::t_4fa9d33d3009e6 7818
+  s_b7b35e8b12db60::t_8ae2127edb4ed8 5410,5702,6046,7802,7804,7806
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cd87aa4db5f12ba6cb75745056bf762e0f7e1298",
+  "prompts": {},
+  "sessions": {
+    "s_28df87ecdecf9a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e317-3f3e-73c0-bf9a-14fe84e2669b",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_b7b35e8b12db60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1e317-3f3e-73c0-bf9a-14fe84e2669b",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
