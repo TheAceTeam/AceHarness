@@ -1,0 +1,33 @@
+src/client/pages/NotebookPage.module.css
+  s_28df87ecdecf9a::t_4123ef042a8e78 1-70
+src/client/pages/NotebookPage.tsx
+  s_28df87ecdecf9a::t_536fabcd82852d 25,195,218-221,223-227,229-240,262,449-450,457,459
+src/components/notebook/NotebookEditor.tsx
+  s_28df87ecdecf9a::t_b714e6655c13c5 327,343,346,365,368
+src/components/notebook/RichNotebookEditor.tsx
+  s_28df87ecdecf9a::t_c52b39a0440060 19,22,65-83,643-644,656-661,744-746,749,753,769,775-781,792,798,807-815,817-818,824-828,832-843,845,847,1152,1209,1267,1323,1339,1348,1366,1384,1411,1427,1436,1456-1460,1551,1557,1584,1591,1595,1639,3392,3459,3464,3515,3520,3583-3584,3790,3849
+src/components/workspace/EditorPanel.tsx
+  s_28df87ecdecf9a::t_6ae000ca468828 739,1026,1035,1072,1075,1222,1235,1239
+src/components/workspace/FileTreeSidebar.module.css
+  s_28df87ecdecf9a::t_27e424d457218f 1-41
+src/components/workspace/FileTreeSidebar.tsx
+  s_28df87ecdecf9a::t_434f58afc1f431 45,2676,2698,2704,2706,2709,2711-2712,2715-2716,2720,2722-2723,2726-2727,2793,2803,2806,2809-2810,2814,2817,2820-2821
+src/components/workspace/WorkspaceEditor.tsx
+  s_28df87ecdecf9a::t_b9a84446556995 609-613,1186,1227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a0bd87645a7cd9d57982aa6c7697a2bd7a96a183",
+  "prompts": {},
+  "sessions": {
+    "s_28df87ecdecf9a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e317-3f3e-73c0-bf9a-14fe84e2669b",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
