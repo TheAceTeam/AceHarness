@@ -1,0 +1,32 @@
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_b6ebc0a96af4f8 71-72,75-76,79,226-227
+  s_b1d3e5934ffbdc::t_3f961b315aa7ae 3203,3207-3212,3220-3221,3223-3269,3272-3278,3280-3300,3302-3346,3392-3403,3414-3418,3420-3422
+  s_b1d3e5934ffbdc::t_26798ffd837534 3204-3206,3218-3219,3301,3347-3388,3404-3413
+  s_b1d3e5934ffbdc::t_6b8adb4f767cda 3213-3217,3222,3270-3271,3279
+tests/gitcode-ci-command-policy.test.ts
+  s_b1d3e5934ffbdc::t_7a35a1b05ea2b7 3-4,6,59-82,84,86
+  s_b1d3e5934ffbdc::t_1c7fb69796b598 83,85
+tests/state-machine-workflow-manager.test.ts
+  s_b1d3e5934ffbdc::t_0948ee5ac16bc6 5169-5173
+  s_b1d3e5934ffbdc::t_d26602a7e5f1c8 5136-5168,5174-5175
+src/lib/workflow/gitcode-ci-command-policy.ts
+  s_b1d3e5934ffbdc::t_56c10140086041 40-52,54-57,123-172,174-179,181-183
+  s_b1d3e5934ffbdc::t_ea2c19e7175dfb 53,173,180
+  s_b1d3e5934ffbdc::t_733e1dd9f85a62 184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "666439cb705cb33cbf953429f88a73a9ea25126a",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+src/lib/workflow/gitcode-ci-command-policy.ts
+  s_b1d3e5934ffbdc::t_fb7cf0e1dd9dd9 420
+  s_b1d3e5934ffbdc::t_d0cbd5d1b6c19d 263
+  s_b1d3e5934ffbdc::t_fb6c75799067f7 422
+  s_b1d3e5934ffbdc::t_bef67bb7e89087 31-38,163-180,416
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 41-53,56-61,63-70,145-148,161-162,181-227,411-415
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 103,343-346
+  s_b1d3e5934ffbdc::t_0b02235156acbd 258-262,264-276,419,421
+skills/aceharness-gitcode-ci-delivery/SKILL.md
+  s_b1d3e5934ffbdc::t_0b02235156acbd 62-66,68-70
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 32,36,39-43,47
+  s_b1d3e5934ffbdc::t_5bdd48f9adb49e 67,71-79
+  s_b1d3e5934ffbdc::t_bef67bb7e89087 44-45
+tests/state-machine-workflow-manager.test.ts
+  s_b1d3e5934ffbdc::t_78d9f2f26935c1 5221-5227
+  s_b1d3e5934ffbdc::t_8107619e74bd8c 5219-5220
+  s_b1d3e5934ffbdc::t_4570e60314ee39 5228
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 3210
+tests/gitcode-ci-command-policy.test.ts
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 198-208
+  s_b1d3e5934ffbdc::t_a51552e11e6f2f 14,17-21
+  s_b1d3e5934ffbdc::t_bef67bb7e89087 69-90
+  s_b1d3e5934ffbdc::t_0b02235156acbd 8,158-168,238
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 91-146,236
+  s_b1d3e5934ffbdc::t_ea8be7b428daba 237
+  s_b1d3e5934ffbdc::t_8107619e74bd8c 239
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_b1d3e5934ffbdc::t_2a0446dbc3b113 2854,3570-3572,10759-10761,10877-10880,11156-11167
+tests/workflow-task-input.test.ts
+  s_b1d3e5934ffbdc::t_8107619e74bd8c 88,110
+  s_b1d3e5934ffbdc::t_0b02235156acbd 93
+templates/workflows/issue-fix/1.0.0/manifest.yaml
+  s_b1d3e5934ffbdc::t_5bdd48f9adb49e 38
+src/lib/workflow/task-input.ts
+  s_b1d3e5934ffbdc::t_fb7cf0e1dd9dd9 163-168,207
+  s_b1d3e5934ffbdc::t_0b02235156acbd 205-206
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_3f961b315aa7ae 3686,3688
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 3531-3590,3681-3683
+  s_b1d3e5934ffbdc::t_0b02235156acbd 72,3294-3297,3311-3312,3314-3318,3320-3326,3328-3329,3331,3653-3671,3675-3676,3680,3684-3685,3689,3693-3694,3699-3705,3708
+  s_b1d3e5934ffbdc::t_fb7cf0e1dd9dd9 3327,3330
+  s_b1d3e5934ffbdc::t_d0cbd5d1b6c19d 3332
+  s_b1d3e5934ffbdc::t_74296ec0f57192 3687
+  s_b1d3e5934ffbdc::t_a51552e11e6f2f 916-926,9507,9521-9551,9891-9894,9976-9979
+tests/workflow-templates.test.ts
+  s_b1d3e5934ffbdc::t_0b02235156acbd 133,164-165
+  s_b1d3e5934ffbdc::t_bef67bb7e89087 158-161
+  s_b1d3e5934ffbdc::t_8107619e74bd8c 134-135,146-153
+  s_b1d3e5934ffbdc::t_ea8be7b428daba 154-157,162-163
+templates/workflows/issue-fix/1.0.0/workflow.yaml
+  s_b1d3e5934ffbdc::t_5bdd48f9adb49e 74,108
+  s_b1d3e5934ffbdc::t_4052cd1b9c079d 21,47-48,61
+  s_b1d3e5934ffbdc::t_bef67bb7e89087 87-88
+  s_b1d3e5934ffbdc::t_0b02235156acbd 22-23
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 89-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "3b4867e67ec36709e4f85fd55a73d101b57faa56",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": null
+    }
+  }
+}

@@ -1,0 +1,38 @@
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_3821cd933665b0::t_448da312fb1453 12974-12976
+  s_3821cd933665b0::t_47659adc1f4aca 9817-9818,9847,9850,14114-14115,14272,14275-14282
+  s_3821cd933665b0::t_2d905cb830ebb0 9844
+  s_3821cd933665b0::t_6e3e648f1c1fef 14283
+src/client/pages/EnginesPage.tsx
+  s_3821cd933665b0::t_862ad6d1cd8aa2 44,415
+  s_3821cd933665b0::t_3fd58fae70fef1 410-414,416-419,422
+src/lib/workflow/state-machine-design.ts
+  s_3821cd933665b0::t_448da312fb1453 1-18
+src/components/StateMachineDesignPanel.tsx
+  s_3821cd933665b0::t_448da312fb1453 38,1478,1480
+src/client/query/engines.ts
+  s_3821cd933665b0::t_862ad6d1cd8aa2 76-83
+  s_3821cd933665b0::t_3fd58fae70fef1 398-400
+tests/client-engine-availability.test.ts
+  s_3821cd933665b0::t_862ad6d1cd8aa2 5,121-136
+src/components/ui/toast.tsx
+  s_3821cd933665b0::t_448da312fb1453 34,40,47,69
+tests/state-machine-design.test.ts
+  s_3821cd933665b0::t_448da312fb1453 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.12",
+  "base_commit_sha": "178cacbdadc4e08eb8a9e6c7fed0323fc04d8e4c",
+  "prompts": {},
+  "sessions": {
+    "s_3821cd933665b0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f4ec7-f73d-7fb3-9bf6-8aef4fdd67b4",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

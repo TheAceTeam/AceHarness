@@ -1,0 +1,29 @@
+src/components/DocumentsPanel.tsx
+  s_b1d3e5934ffbdc::t_631106625a8d33 461
+  s_b1d3e5934ffbdc::t_57e2e73577c891 469-471,476,928
+  s_b1d3e5934ffbdc::t_ebf4f3b02a418b 1001-1004,1821-1824,1826,1829,1908-1911,1913,1916
+  s_b1d3e5934ffbdc::t_d68ef03fc2ff2e 926
+  s_b1d3e5934ffbdc::t_c764392bb2f68f 124-141,195-247,334-337,339-340,343-344,348,371-460,462-463
+tests/components/DocumentsPanel.test.ts
+  s_b1d3e5934ffbdc::t_736810ecbdcee1 4,107-131
+  s_b1d3e5934ffbdc::t_6b23854665ad03 132-133
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_338151cc9eadc3 4730-4812
+  s_b1d3e5934ffbdc::t_74feacf1eb0af7 6334,6402
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "e6aa4a4aeac17e91fe931fc73f77a887da9c0fea",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

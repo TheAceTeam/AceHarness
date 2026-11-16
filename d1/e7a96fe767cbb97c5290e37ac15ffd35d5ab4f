@@ -1,0 +1,40 @@
+src/lib/core/schemas.ts
+  s_8af3e0dc6cb91c::t_9ed299fc93f638 353-365,371,418-419
+src/lib/state-machine/workflow-manager.ts
+  s_8af3e0dc6cb91c::t_8acea5003f5392 141
+  s_8af3e0dc6cb91c::t_b4a3af1bdce535 6820-6823
+src/lib/workflow/task-input.ts
+  s_8af3e0dc6cb91c::t_f84e39412a21c4 7-8,11-22,28-58,67-80,86-87,90-93,105,119-120,124,126-197,201-204,209-219,221-250
+  s_8af3e0dc6cb91c::t_f221a088e21dc9 125
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_8af3e0dc6cb91c::t_c4177cea00ee23 15311
+  s_8af3e0dc6cb91c::t_1957e3e42c48c5 1210-1212,1235-1236,1238-1241,1246-1248,1252-1289,1308,1312-1314,1316-1320,1322,1465,1472
+  s_8af3e0dc6cb91c::t_66025e9ca94572 121-123,127-129,683
+  s_8af3e0dc6cb91c::t_eadb2bb012d635 2437-2440
+src/lib/workflow/manager.ts
+  s_8af3e0dc6cb91c::t_e6c60f02288448 73,2855-2858
+templates/workflows/software-delivery/1.0.0/workflow.yaml
+  s_8af3e0dc6cb91c::t_aa5b494c4fc07a 36-49
+templates/workflows/general-red-blue-review/1.0.0/workflow.yaml
+  s_8af3e0dc6cb91c::t_aa5b494c4fc07a 68-81
+tests/workflow-task-input.test.ts
+  s_8af3e0dc6cb91c::t_08e197fe8a9086 3,5,9-10,35-36,39,44-45,48-88
+templates/workflows/issue-fix/1.0.0/workflow.yaml
+  s_8af3e0dc6cb91c::t_aa5b494c4fc07a 78-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "d1e7a96fe767cbb97c5290e37ac15ffd35d5ab4f",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+tests/api-configs-archive.test.ts
+  s_3821cd933665b0::t_c80df27cbdcb52 315-410
+  s_3821cd933665b0::t_15067043822978 314
+src/client/pages/workbench/page.module.css
+  s_3821cd933665b0::t_cf00ac6ac51931 943-1052,1228
+  s_3821cd933665b0::t_0ea089ce3b5845 1251
+src/lib/workflow/run-timing.ts
+  s_3821cd933665b0::t_0ea089ce3b5845 54-55
+  s_3821cd933665b0::t_cf00ac6ac51931 1-53,56-66
+src/client/pages/WorkflowsPage.tsx
+  s_3821cd933665b0::t_74f4cd12c9f9a5 577,1124,1127,1169,1171
+src/server/api-routes/configs/archive/route.ts
+  s_3821cd933665b0::t_9ac494bb8646f6 72-80,190,213,219-261,566,574-575,583,585
+tests/workflow-run-timing.test.ts
+  s_3821cd933665b0::t_cf00ac6ac51931 1-55
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_3821cd933665b0::t_cf00ac6ac51931 98,4612-4625,5615-5616,11901-11903,11905,11910-11917,11919-11925,11927,11929,11931-11944,11955,12532-12558,12560
+  s_3821cd933665b0::t_0ea089ce3b5845 11928,11949-11954
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "9aa84ed8fa6c6967b0d764c66072d0550d348dd1",
+  "prompts": {},
+  "sessions": {
+    "s_3821cd933665b0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f4ec7-f73d-7fb3-9bf6-8aef4fdd67b4",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

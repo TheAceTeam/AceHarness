@@ -1,0 +1,37 @@
+templates/workflows/issue-fix/1.0.0/workflow.yaml
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 86
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 85,87-89
+tests/state-machine-workflow-manager.test.ts
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 3210
+tests/workflow-templates.test.ts
+  s_b1d3e5934ffbdc::t_ea8be7b428daba 143-148
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_3f961b315aa7ae 3639-3641,3643
+  s_b1d3e5934ffbdc::t_74296ec0f57192 3642
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 3499-3558,3635-3638
+skills/aceharness-gitcode-ci-delivery/SKILL.md
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 32,36,39-46
+src/lib/workflow/gitcode-ci-command-policy.ts
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 33-45,48-53,55-62,137-140,153-201,378-383
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 95,310-313
+tests/gitcode-ci-command-policy.test.ts
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 62-117,196
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 158-168
+  s_b1d3e5934ffbdc::t_ea8be7b428daba 197
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "ed17564e496af8a8c91748bc1b75c29c4e076f4d",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": null
+    }
+  }
+}

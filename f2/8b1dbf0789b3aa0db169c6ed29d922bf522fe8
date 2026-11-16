@@ -1,0 +1,35 @@
+src/lib/chat/chat-engine-runtime.ts
+  s_b1d3e5934ffbdc::t_ddffd582d53be0 154-165,180-181,269-313,382-397
+  s_b1d3e5934ffbdc::t_41e664f78810a6 398
+tests/runtime-adapters.test.ts
+  s_b1d3e5934ffbdc::t_dd4cd70977475d 343-357
+tests/chat-engine-runtime.test.ts
+  s_b1d3e5934ffbdc::t_dd4cd70977475d 1-66
+src/contexts/ChatContext.tsx
+  s_b1d3e5934ffbdc::t_3e641d6d73f318 2892-2899
+src/lib/runtime-agent/adapters/acpx-adapter.ts
+  s_b1d3e5934ffbdc::t_ddffd582d53be0 853-854,857-861,872-873
+  s_b1d3e5934ffbdc::t_0804343311508f 874-875
+tests/api-chat-stream-flow.test.ts
+  s_b1d3e5934ffbdc::t_f47c61ed681a25 157-169,171-181
+  s_b1d3e5934ffbdc::t_dd4a03118ef319 170
+src/server/api-routes/chat/stream/route.ts
+  s_b1d3e5934ffbdc::t_ddffd582d53be0 566-577
+  s_b1d3e5934ffbdc::t_dd4cd70977475d 929-933
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "f28b1dbf0789b3aa0db169c6ed29d922bf522fe8",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

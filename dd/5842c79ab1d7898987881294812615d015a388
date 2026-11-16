@@ -1,0 +1,27 @@
+tests/gitcode-ci-command-policy.test.ts
+  s_b1d3e5934ffbdc::t_fb6c75799067f7 8,88-95
+  s_b1d3e5934ffbdc::t_737a70f2d2a86d 96
+templates/workflows/issue-fix/1.0.0/workflow.yaml
+  s_b1d3e5934ffbdc::t_fb6c75799067f7 123
+skills/aceharness-gitcode-ci-delivery/SKILL.md
+  s_b1d3e5934ffbdc::t_fb6c75799067f7 49-58
+src/lib/workflow/gitcode-ci-command-policy.ts
+  s_b1d3e5934ffbdc::t_fb6c75799067f7 221-222,226-239
+  s_b1d3e5934ffbdc::t_1a48238e5ae93f 240-241
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "dd5842c79ab1d7898987881294812615d015a388",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

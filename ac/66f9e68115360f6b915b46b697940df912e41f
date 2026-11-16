@@ -1,0 +1,21 @@
+src/components/common/WorkspaceDirectoryPicker.tsx
+  s_3821cd933665b0::t_fb7bc224d4df47 366
+tests/components/WorkspaceDirectoryPicker.test.tsx
+  s_3821cd933665b0::t_fb7bc224d4df47 1-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.13",
+  "base_commit_sha": "ac66f9e68115360f6b915b46b697940df912e41f",
+  "prompts": {},
+  "sessions": {
+    "s_3821cd933665b0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f4ec7-f73d-7fb3-9bf6-8aef4fdd67b4",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

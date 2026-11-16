@@ -1,0 +1,21 @@
+package.json
+  s_c5a68c2f45c5cc::t_223a8a2a850e97 3
+package-lock.json
+  s_c5a68c2f45c5cc::t_c3119c841f22e2 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "64894e681c9b0da97592d138e1427b9e7bc472bb",
+  "prompts": {},
+  "sessions": {
+    "s_c5a68c2f45c5cc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a00438-8de9-7a40-a63f-88aa41cd6afb",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

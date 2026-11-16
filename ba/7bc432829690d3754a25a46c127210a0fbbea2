@@ -1,0 +1,30 @@
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_728b44592f54ae 10437
+  s_b1d3e5934ffbdc::t_a48600add895c9 10361-10382,10438,10442-10446,10590,10658-10675
+  s_b1d3e5934ffbdc::t_260cb76bef1671 10439-10441,10447,10498
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_b1d3e5934ffbdc::t_260cb76bef1671 736-739,795-806,6773-6774,6974-6975,7653-7654,9375-9377,9379-9381,13607-13609,13678-13680
+tests/workbench-history-live-sync.test.ts
+  s_b1d3e5934ffbdc::t_cd6fe2e8dab6ff 373
+  s_b1d3e5934ffbdc::t_260cb76bef1671 26,340-361
+  s_b1d3e5934ffbdc::t_39b6bc23abc14c 362
+tests/state-machine-workflow-manager.test.ts
+  s_b1d3e5934ffbdc::t_f5fbc5277439c9 2262-2267
+  s_b1d3e5934ffbdc::t_260cb76bef1671 2186-2191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "ba7bc432829690d3754a25a46c127210a0fbbea2",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

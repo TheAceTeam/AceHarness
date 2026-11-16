@@ -1,0 +1,52 @@
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_3f961b315aa7ae 3674,3676
+  s_b1d3e5934ffbdc::t_d0cbd5d1b6c19d 3320
+  s_b1d3e5934ffbdc::t_74296ec0f57192 3675
+  s_b1d3e5934ffbdc::t_0b02235156acbd 72,3283-3286,3300-3301,3303-3307,3309-3319,3641-3659,3663-3664,3668,3672-3673,3677,3681-3682,3687-3693,3696
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 3519-3578,3669-3671
+templates/workflows/issue-fix/1.0.0/workflow.yaml
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 88-90
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 87
+  s_b1d3e5934ffbdc::t_0b02235156acbd 21-23,47,73,86,125-129
+src/lib/workflow/gitcode-ci-command-policy.ts
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 33-45,48-53,55-62,137-140,153-201,385-390
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 95,317-320
+  s_b1d3e5934ffbdc::t_d0cbd5d1b6c19d 237
+  s_b1d3e5934ffbdc::t_0b02235156acbd 232-236,238-250,393-395
+  s_b1d3e5934ffbdc::t_fb6c75799067f7 396
+tests/state-machine-workflow-manager.test.ts
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 3210
+  s_b1d3e5934ffbdc::t_4570e60314ee39 5219-5226
+skills/aceharness-gitcode-ci-delivery/SKILL.md
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 32,36,39-44,46
+  s_b1d3e5934ffbdc::t_0b02235156acbd 61-69
+tests/workflow-templates.test.ts
+  s_b1d3e5934ffbdc::t_ea8be7b428daba 146-151
+  s_b1d3e5934ffbdc::t_0b02235156acbd 125,134-135,152-153
+src/lib/workflow/task-input.ts
+  s_b1d3e5934ffbdc::t_0b02235156acbd 171,201-204
+tests/gitcode-ci-command-policy.test.ts
+  s_b1d3e5934ffbdc::t_68c98a3a1e742c 63-118,208
+  s_b1d3e5934ffbdc::t_0b02235156acbd 8,130-140,210
+  s_b1d3e5934ffbdc::t_ea8be7b428daba 209
+  s_b1d3e5934ffbdc::t_fb80e739b08b29 170-180
+tests/workflow-task-input.test.ts
+  s_b1d3e5934ffbdc::t_0b02235156acbd 93
+  s_b1d3e5934ffbdc::t_d0cbd5d1b6c19d 104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "fd52cf3dc307ba7fc1e45928ba56b7cfc5442736",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": null
+    }
+  }
+}

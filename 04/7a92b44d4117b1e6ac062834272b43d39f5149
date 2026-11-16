@@ -1,0 +1,25 @@
+src/components/DocumentsPanel.tsx
+  s_b1d3e5934ffbdc::t_4c0ac30038d961 1012-1024,1596,1648-1650,1653-1662,1729-1731,1746,1754,1757-1766,1806-1807,1809-1810
+  s_b1d3e5934ffbdc::t_9611ef6c62f41b 962-968
+  s_b1d3e5934ffbdc::t_2063ee83d75596 961,969-970,1603,1646-1647,1651
+  s_b1d3e5934ffbdc::t_b79a4c68a270e2 96-97,487,491-513
+tests/components/DocumentsPanel.test.ts
+  s_b1d3e5934ffbdc::t_1339d3eca125ef 6,8,136-147
+  s_b1d3e5934ffbdc::t_c488d5b30ec4f8 148-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "047a92b44d4117b1e6ac062834272b43d39f5149",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

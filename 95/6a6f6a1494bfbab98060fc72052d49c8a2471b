@@ -1,0 +1,24 @@
+src/lib/core/process-manager.ts
+  s_8af3e0dc6cb91c::t_128c0f630125d8 116-120,122-131,152-155,181-209,296,435-437,486-489
+src/server/api-routes/workflow/stop/route.ts
+  s_8af3e0dc6cb91c::t_d6084516449182 4,7-9,73-129,138-140,143-144,147-149,151,155,165,174,181,194,201,215,218-219,223-224,226-227,233-238,243
+tests/process-manager.test.ts
+  s_8af3e0dc6cb91c::t_df42513d5da8f1 1-2,9-11,25-26,38-40,45-50,253-311
+  s_8af3e0dc6cb91c::t_40197e3e2ea8eb 312
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "956a6f6a1494bfbab98060fc72052d49c8a2471b",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

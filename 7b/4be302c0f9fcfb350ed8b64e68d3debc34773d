@@ -1,0 +1,27 @@
+src/lib/core/schemas.ts
+  s_b1d3e5934ffbdc::t_7d1c3de825c9b2 774-776
+tests/state-machine-workflow-manager.test.ts
+  s_b1d3e5934ffbdc::t_3ac771cac32fd8 5129-5153,5156-5184
+  s_b1d3e5934ffbdc::t_eb222a9b36f884 5154-5155,5600,5608,5610,5619-5623,5625,5631-5636
+src/components/workflow/HumanQuestionCard.tsx
+  s_b1d3e5934ffbdc::t_a240e9f6eda35d 29-32,86-88,90,96,166-181
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_6123a5a3b290d3 6516-6538,6542,6544,6547-6549,6551,6553-6560
+  s_b1d3e5934ffbdc::t_d511d756b4b94f 10460-10496
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "7b4be302c0f9fcfb350ed8b64e68d3debc34773d",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

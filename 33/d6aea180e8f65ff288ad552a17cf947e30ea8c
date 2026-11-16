@@ -1,0 +1,21 @@
+src/lib/state-machine/workflow-manager.ts
+  s_b1d3e5934ffbdc::t_e3528aa587eb2c 7716-7721
+tests/state-machine-workflow-manager.test.ts
+  s_b1d3e5934ffbdc::t_e3528aa587eb2c 1355,1358-1365,1370-1373,1376,1378-1380
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "33d6aea180e8f65ff288ad552a17cf947e30ea8c",
+  "prompts": {},
+  "sessions": {
+    "s_b1d3e5934ffbdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a03322-7f99-7513-a1e7-80b1eb0d5685",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

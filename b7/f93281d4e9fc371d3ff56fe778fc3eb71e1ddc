@@ -1,0 +1,62 @@
+src/server/api-routes/workflow/start/route.ts
+  s_8af3e0dc6cb91c::t_5d338fe9dc5e73 440-446
+  s_8af3e0dc6cb91c::t_8abf42e952f842 25-29,107,116,139,175-176,212,249-255
+src/lib/state-machine/workflow-manager.ts
+  s_8af3e0dc6cb91c::t_f9a539a7ffddb0 136-142,309,708
+  s_8af3e0dc6cb91c::t_df0ad39586ed4d 5602,5630
+  s_8af3e0dc6cb91c::t_0ca63efa1b3e81 1503,1585,1728-1729
+  s_8af3e0dc6cb91c::t_af0e252bb8cada 1319,3001
+  s_8af3e0dc6cb91c::t_b2563f8fcd573d 6819-6827,8370
+src/lib/workflow/task-input.ts
+  s_8af3e0dc6cb91c::t_bfea6ba84f8a11 1-80
+src/lib/run/summary-cache.ts
+  s_8af3e0dc6cb91c::t_b3de84f9a78981 7,38-39,227-228,284,297-298,338-339,369-370
+src/lib/run/state-persistence.ts
+  s_8af3e0dc6cb91c::t_8f7964ce9895e1 10,491
+src/lib/run/store.ts
+  s_8af3e0dc6cb91c::t_e6797ac813c120 24-25,50-51
+src/lib/core/api.ts
+  s_8af3e0dc6cb91c::t_114bdc0428253e 13,274,2025
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_8af3e0dc6cb91c::t_b6601c6d08071a 1226
+  s_8af3e0dc6cb91c::t_18a6f0f85a07ea 12613-12615
+  s_8af3e0dc6cb91c::t_36e3889a6b7cfb 7380
+  s_8af3e0dc6cb91c::t_5ad33add9e718c 2289
+  s_8af3e0dc6cb91c::t_0d04a704959e85 121-125
+  s_8af3e0dc6cb91c::t_2435a4b7a1b2e1 665,675-676
+  s_8af3e0dc6cb91c::t_e7edf04933da31 7665
+  s_8af3e0dc6cb91c::t_3d097ef47de418 1452,1459
+  s_8af3e0dc6cb91c::t_c8129bfa99b382 5626,5643-5645
+  s_8af3e0dc6cb91c::t_5d2fc39111c0da 15293-15294
+  s_8af3e0dc6cb91c::t_c047b723824104 1197,1217-1220,1225,1227-1235,1237,1249-1314
+  s_8af3e0dc6cb91c::t_bd90553dac3b86 12846-12876
+  s_8af3e0dc6cb91c::t_3cec9f5de29a09 7481,7587
+  s_8af3e0dc6cb91c::t_f1fffb8159e215 4661-4671
+  s_8af3e0dc6cb91c::t_54bb5d8eeb3c9d 120
+src/lib/workflow/manager.ts
+  s_8af3e0dc6cb91c::t_4341891792bb86 68-74,228,300-301
+  s_8af3e0dc6cb91c::t_4547a1d647f654 1268,1300,1336-1337
+  s_8af3e0dc6cb91c::t_a4e312f24089af 3440,3823
+  s_8af3e0dc6cb91c::t_3763499affe7f9 1071
+  s_8af3e0dc6cb91c::t_05db414280b835 2854-2862
+src/lib/workflow/live-status.ts
+  s_8af3e0dc6cb91c::t_2ac9fbc0d18884 254,314
+tests/workflow-task-input.test.ts
+  s_8af3e0dc6cb91c::t_3370924b48e673 1-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "b7f93281d4e9fc371d3ff56fe778fc3eb71e1ddc",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

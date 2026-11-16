@@ -1,0 +1,20 @@
+tests/components/NewConfigModal.test.tsx
+  s_8af3e0dc6cb91c::t_fd492d01394963 657
+  s_8af3e0dc6cb91c::t_460fc023f7b368 418,553,643,646-654,656
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "9181e9df25be626930918f181cef64be94f46a85",
+  "prompts": {},
+  "sessions": {
+    "s_8af3e0dc6cb91c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f64fb-5d7f-7cc0-b887-55e6a22351da",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}

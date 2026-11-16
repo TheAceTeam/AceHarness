@@ -1,0 +1,24 @@
+cangjie-ai-aceharness-platform-architecture.svg
+  s_dabce7059ea317::t_d35082d36ba22b 1-2,4-7,11-12,20-21,26,28-29,31,38-41,144-145,188
+  s_dabce7059ea317::t_2193892769df18 48,68,94-95,109
+  s_dabce7059ea317::t_499eb31b360326 3,8-10,13-19,22-25,27,30,32-37,42-47,49-67,69-93,96-108,110-143,146-151,155-162,166-187
+  s_dabce7059ea317::t_837aa411fead82 152-154,163-165
+aceharness-external-promotion-report.html
+  s_dabce7059ea317::t_e0b2dfc0392936 1-1140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "0126e84b36602331992c2492b8b3290a5946529f",
+  "prompts": {},
+  "sessions": {
+    "s_dabce7059ea317": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f360c-f139-73b0-9a0c-f9826442f105",
+        "model": "gpt-5.5"
+      },
+      "human_author": "wyq1213 <wangyinqiang2@huawei.com>"
+    }
+  }
+}
