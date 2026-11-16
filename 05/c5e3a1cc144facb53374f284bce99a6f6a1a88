@@ -1,0 +1,59 @@
+src/client/query/marketplace.ts
+  s_28df87ecdecf9a::t_f2f27a41f4e7b9 2,7,14-35,37,39-43,51,54,61,63,65
+src/client/query/query-keys.ts
+  s_28df87ecdecf9a::t_c3f707a4e7816b 170-171
+src/components/PaginationBar.tsx
+  s_28df87ecdecf9a::t_8fbc2897859309 113,145-146,191-192,197
+src/components/marketplace/MarketplaceSourcesDialog.tsx
+  s_28df87ecdecf9a::t_c2f75f144c58c4 1-127
+src/components/skills/SkillsManager.tsx
+  s_28df87ecdecf9a::t_d7afe581d4f0e3 78-79,81-86,102,105,1568-1569,1575,1585,1588,1593,1595-1608,1613,1615,1655,1685-1688,1918-1921,1938-1942,1944-1953,1958,1993,1995,1997,1999,2002-2011,2014-2015,2058-2063,2076-2077,2173,2194-2195,2373,2392-2414,2416-2420,2830,2832-2834,2845,2874,2876,2878,2884,2895,2898,2926-2927,2933-2938,2967-2968,3138-3151,3153,3155-3161,3164,3166
+src/constants/marketplace.ts
+  s_28df87ecdecf9a::t_d72b0444325792 1-2,4,6-21
+src/lib/marketplace/adapter.ts
+  s_28df87ecdecf9a::t_cfc42b9213d5c6 1,5,7
+src/lib/marketplace/catalog.ts
+  s_28df87ecdecf9a::t_fe9c1443f47703 1-88
+src/lib/marketplace/client.ts
+  s_28df87ecdecf9a::t_b5f26f854a52f7 2,5-6,8,10-11,32-35
+src/lib/marketplace/provider.ts
+  s_28df87ecdecf9a::t_84961e2e5eb194 1-39
+src/lib/marketplace/skillhub.ts
+  s_28df87ecdecf9a::t_807960751b8bb1 1-90
+src/lib/marketplace/sources.ts
+  s_28df87ecdecf9a::t_96eac38b5a1df7 1-67
+src/lib/marketplace/validators.ts
+  s_28df87ecdecf9a::t_00be2ff0faddf5 1-6,9-11,14,28,30-32,38-40
+src/routeTree.gen.ts
+  s_28df87ecdecf9a::t_97c6c6c0b12380 116,766-770,1481,1705,1930,2156,2380,2604,2806,3610-3616,5139
+src/routes/api.marketplace.sources.ts
+  s_28df87ecdecf9a::t_dbce26876c8f83 1-13
+src/server/api-routes/marketplace/categories/route.ts
+  s_28df87ecdecf9a::t_64a014abfb585a 1-3,5,7,9,11-15,17-19,22-31,33
+src/server/api-routes/marketplace/install/route.ts
+  s_28df87ecdecf9a::t_fda105c54eee53 4-7,10,13,15-16,19-85,87-88,99,101,108-114,116-124,126,128-130,133,168-173,176-178,184,190,197-199
+src/server/api-routes/marketplace/search/route.ts
+  s_28df87ecdecf9a::t_7cae86373c47b4 2-5,12,15-19,21-24,26-33,37-39,42,45,47
+src/server/api-routes/marketplace/sources/route.ts
+  s_28df87ecdecf9a::t_2098c85e0ace68 1-41
+src/types/marketplace.ts
+  s_28df87ecdecf9a::t_15062eca82590b 58-75,77-79,109-110,123,136,145-147
+tests/marketplace-sources.test.ts
+  s_28df87ecdecf9a::t_7b7d8900a67405 1-167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "05c5e3a1cc144facb53374f284bce99a6f6a1a88",
+  "prompts": {},
+  "sessions": {
+    "s_28df87ecdecf9a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e317-3f3e-73c0-bf9a-14fe84e2669b",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
