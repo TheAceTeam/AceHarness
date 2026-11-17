@@ -1,0 +1,46 @@
+src/client/pages/EnginesPage.tsx
+  s_28df87ecdecf9a::t_4908635831e241 36,117-119,260-277,293,668
+  s_28df87ecdecf9a::t_8d61bc8abb3a20 11,37,357-363,657-667,671-674
+tests/runtime-adapters.test.ts
+  s_28df87ecdecf9a::t_4908635831e241 126,131-147
+tests/agent-registry.test.ts
+  s_28df87ecdecf9a::t_4908635831e241 33-35
+src/client/query/engines.ts
+  s_28df87ecdecf9a::t_4908635831e241 122-124
+scripts/check-acp-connectivity.mjs
+  s_28df87ecdecf9a::t_4908635831e241 48-50
+public/engines/grok-build.svg
+  s_28df87ecdecf9a::t_b5f504a625448f 1-7
+src/lib/runtime-agent/agent-registry.ts
+  s_28df87ecdecf9a::t_4908635831e241 23-25,342-365
+src/lib/core/engine-metadata.ts
+  s_28df87ecdecf9a::t_4908635831e241 31-33,177-191
+src/lib/runtime-agent/adapters/acpx-adapter.ts
+  s_28df87ecdecf9a::t_4908635831e241 201,229-231
+public/engines/junie.svg
+  s_28df87ecdecf9a::t_b5f504a625448f 1-4
+scripts/check-runtime-availability.mjs
+  s_28df87ecdecf9a::t_4908635831e241 27-29
+scripts/check-engine-availability.mjs
+  s_28df87ecdecf9a::t_4908635831e241 43-45
+public/engines/deepseek-harness.svg
+  s_28df87ecdecf9a::t_b5f504a625448f 1-5
+src/lib/runtime-agent/agent-icons.ts
+  s_28df87ecdecf9a::t_4908635831e241 23-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a99cf6ff0e98fda92b9434ecf3e256622c480ecc",
+  "prompts": {},
+  "sessions": {
+    "s_28df87ecdecf9a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e317-3f3e-73c0-bf9a-14fe84e2669b",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
