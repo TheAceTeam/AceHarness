@@ -1,0 +1,33 @@
+src/components/StateMachineDiagram.tsx
+  s_ace07cc7186e10::t_790d5a86a693d9 3,23,35-38,44-53,194-332,339,341-357,371-373,412-418,445-447,696-703,1145-1223,1376-1379,1449,1475,1501-1506,1512-1513,1531,1534,1536-1537,1541-1544,1555-1558,1711-1714,1749-1755,1805-1810,1812-1815,1817,1832,1834-1840,1868-1874
+src/components/workflow/WorkflowSupervisorAgoraPanel.tsx
+  s_ace07cc7186e10::t_ff9fed120458ca 3,15,97-98,107,120,123-132,134-140,151-157,217-219,221-222,321-322,335-336
+tests/components/WorkflowSupervisorAgoraPanel.test.tsx
+  s_ace07cc7186e10::t_5639551f9685b8 1-93
+tests/state-machine-diagram-parallel-transitions.test.ts
+  s_cfb139a2872667::t_024ef8a831a057 1-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7b587b85079ded7157a7800e38bc9ad550a3407f",
+  "prompts": {},
+  "sessions": {
+    "s_ace07cc7186e10": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1c8d4-5079-75a0-a4c0-34e15089e87b",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_cfb139a2872667": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c8d4-5079-75a0-a4c0-34e15089e87b",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
