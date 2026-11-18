@@ -1,0 +1,89 @@
+package-lock.json
+  s_0282d5c80cfd36::t_6b772862cd5528 96,111,128,7892,11089-11104,11422-11424,11439,11693-11695,14777-14785,15958-15960,16139-16141,16801-16803,16807,16809-16810,16816-16817,16819-16820,16828-16830,17021-17023,17026,17113-17115,17264,17827-17829,17834,17842-17844
+package.json
+  s_0282d5c80cfd36::t_feb6b479bd0440 151,166,183
+skills/aceharness-workflow-board/SKILL.md
+  s_3b12cc70fd4a75::t_7d77434aa40a4b 1-33
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_0282d5c80cfd36::t_4056faad6ae1e4 49-50,257-258,308,313,324,329,351-353,957,1003,2504-2506,6013-6044,12979,12985,13019-13022,13637-13650,13652,14144-14145
+src/client/pages/workbench/WorkflowBoardGrid.tsx
+  s_3b12cc70fd4a75::t_ce96844b9a2766 1-144
+src/client/pages/workbench/WorkflowBoardMarkdown.tsx
+  s_3b12cc70fd4a75::t_d53441fa4a94e9 1-48
+src/client/pages/workbench/WorkflowBoardPanel.tsx
+  s_0282d5c80cfd36::t_5cccccddec0cf5 1-358
+src/client/query/query-keys.ts
+  s_0282d5c80cfd36::t_f0c79954a9ebc0 132
+src/components/Markdown.tsx
+  s_0282d5c80cfd36::t_23b46c8bab63ae 4,223,233
+src/components/ai-elements/reasoning.tsx
+  s_0282d5c80cfd36::t_284e1261a313dd 13,207
+src/components/models/ModelDiagnosticsWorkbench.tsx
+  s_0282d5c80cfd36::t_70ca16508739bc 8
+src/lib/core/api.ts
+  s_0282d5c80cfd36::t_fa7082dc33e563 3239-3247
+src/lib/markdown/pele.ts
+  s_cfb139a2872667::t_10c263a37553ea 1-23
+src/lib/state-machine/workflow-manager.ts
+  s_0282d5c80cfd36::t_8e4f15f69a7c32 8508-8509
+src/lib/workspace/workflow-boards.ts
+  s_3b12cc70fd4a75::t_2165e03701c6e6 1-26
+src/server/api-route-runtime/workflow-boards.ts
+  s_0282d5c80cfd36::t_b3b2d0488b979f 1-100
+src/server/api-routes/workspace/file/route.ts
+  s_0282d5c80cfd36::t_0a5917814895c2 1-3,160-164,186-195
+src/server/api-routes/workspace/tree/route.ts
+  s_0282d5c80cfd36::t_db889d1209b2ee 22,352,363-371,377-380
+src/styles/globals.css
+  s_0282d5c80cfd36::t_48f20916d01b13 1328-1339
+tests/components/WorkflowBoardPanel.test.tsx
+  s_ace07cc7186e10::t_8d9f91e364521c 1-71
+src/client/pages/workbench/WorkflowBoardDiagram.tsx
+  s_3b12cc70fd4a75::t_5c657ffbbe8d3f 1-29
+src/lib/workspace/workflow-board-layout.ts
+  s_3b12cc70fd4a75::t_8405196887c52e 1-113
+tests/workflow-board-layout.test.ts
+  s_3b12cc70fd4a75::t_500ef3be0c2f64 1-34
+tests/workflow-boards.test.ts
+  s_3b12cc70fd4a75::t_42f5217e0e3d84 1-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "70f1f788d87c2b74c46644b29bbe637aeae8f443",
+  "prompts": {},
+  "sessions": {
+    "s_0282d5c80cfd36": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e71a-945f-7052-9cf8-474a18593c63",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_3b12cc70fd4a75": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1e71a-945f-7052-9cf8-474a18593c63",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_ace07cc7186e10": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1c8d4-5079-75a0-a4c0-34e15089e87b",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_cfb139a2872667": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c8d4-5079-75a0-a4c0-34e15089e87b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
