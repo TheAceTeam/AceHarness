@@ -1,0 +1,101 @@
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_0282d5c80cfd36::t_f7d8eca478d2a5 35-36,49,241-244,2828-2835,2843,3135-3136,3238-3240,6357,6436-6449,8065-8079,9366,13328,14313-14316,14355,14556-14633,14637-14690,14692
+src/client/pages/workbench/page.module.css
+  s_0282d5c80cfd36::t_d1bd819be74e36 379,1341-1343
+src/components/EditNodeModal.tsx
+  s_0282d5c80cfd36::t_feb07c7fbeb600 12-15,31-37,58-66,83-93,260-261,290-291,317,322-323,356,424-425,456-471,545,571,575,580-582,590,596-634,994
+src/components/StateMachineDesignPanel.tsx
+  s_0282d5c80cfd36::t_e72f8d7adc5b3a 33,35,43-47,57-59,233,402,471,474-475,540-541,1099,1383,1385,1397,1403,1405-1413,1415,1429,1571,2187-2188,2192,2217-2218,2221,2312-2313
+src/components/StateMachineDiagram.tsx
+  s_0282d5c80cfd36::t_9aa2ee2734c66c 3,27-28,36,67,109,111,565,749,758,767,800,817-821,824,831-832,836,840,849-850,1346,1355-1356,1419-1420,1457-1458,1471,1880,1904,1907
+src/components/StateMachineExecutionView.tsx
+  s_0282d5c80cfd36::t_126b2643b247e2 12-13,126,248,726,890
+src/components/StateMachineGraphPanel.tsx
+  s_cfb139a2872667::t_21b27016c3166d 1-1568
+src/components/ui/dialog.tsx
+  s_0282d5c80cfd36::t_56be0192151825 30,41,81-83
+src/components/workflow/LightweightTaskExecutionGraph.tsx
+  s_0282d5c80cfd36::t_80ce4353ca150f 3,420,432
+src/components/workflow/WorkflowCanvasInspector.tsx
+  s_cfb139a2872667::t_7dfcbd9eb92869 1-370
+src/components/workflow/WorkflowCanvasViewport.tsx
+  s_cfb139a2872667::t_3121da655139bf 1-21
+src/components/workflow/WorkflowGraphLegend.tsx
+  s_cfb139a2872667::t_d1b0b529b6993c 1-18
+src/components/workflow/WorkflowScriptEditor.tsx
+  s_cfb139a2872667::t_dc3e1d855025a5 1-54
+src/components/workflow/WorkflowScriptExecution.tsx
+  s_cfb139a2872667::t_b26d637c4a2b26 1-81
+src/lib/core/command-runner.ts
+  s_0282d5c80cfd36::t_4db6386ee3b197 43,46,50-58,81,87,99-101,109-114,120,122-136,139,141,144,146,150,155,159
+src/lib/core/creator-validation.ts
+  s_0282d5c80cfd36::t_8eff9a3ec0e872 268-274,284
+src/lib/core/resolved-command.ts
+  s_0282d5c80cfd36::t_b2a8eaece7cd22 48,243
+src/lib/core/schemas.ts
+  s_0282d5c80cfd36::t_6304319a106760 163-177,184-185,213-214,231-237,785-791,840-850,913,917
+src/lib/run/state-persistence.ts
+  s_0282d5c80cfd36::t_ff837e4d62478f 11,242-249,506,951-957
+src/lib/state-machine/workflow-manager.ts
+  s_0282d5c80cfd36::t_0b6cf3845d9ca5 45-46,352,997-998,1690,2246,2620,3664-3666,3760-3761,3790,3844,5458-5459,5467-5469,5479,6230,6316-6326,6400,6536-6648,9489-9490,10097
+src/lib/workflow/canvas-shortcuts.ts
+  s_cfb139a2872667::t_80c567769336a5 1-5
+src/lib/workflow/live-status.ts
+  s_0282d5c80cfd36::t_2666eb9605d307 150-156,347
+src/lib/workflow/registry.ts
+  s_0282d5c80cfd36::t_e08fdaa2349c01 86,169
+src/lib/workflow/script-presentation.ts
+  s_cfb139a2872667::t_96d6d704dd7bdb 1-33
+src/lib/workflow/script-step.ts
+  s_cfb139a2872667::t_7ac6fd83fed82c 1-111
+src/lib/workflow/state-machine-canvas.ts
+  s_cfb139a2872667::t_53b055d37ef9d1 1-203
+src/lib/workflow/state-machine-design.ts
+  s_0282d5c80cfd36::t_1dab475e530c93 1-30,41-46,54-336
+src/server/api-routes/workflow/events/route.ts
+  s_0282d5c80cfd36::t_8d48c2e8d3a427 128,140
+src/server/api-routes/workflow/status/route.ts
+  s_0282d5c80cfd36::t_9e35b0dff8c1df 332
+src/types/monaco-worker.d.ts
+  s_cfb139a2872667::t_f51eb3be6c91f9 1-4
+tests/api-workflow-events-route.test.ts
+  s_0282d5c80cfd36::t_35e3a4ac0da2b2 197-202
+tests/components/WorkflowScriptExecution.test.tsx
+  s_cfb139a2872667::t_ccc49affb35f77 1-41
+tests/state-machine-canvas.test.ts
+  s_cfb139a2872667::t_a91218cdcddd3b 1-236
+tests/state-machine-design.test.ts
+  s_0282d5c80cfd36::t_c96ac8db5b35a2 140-162
+tests/state-machine-diagram-step-matching.test.ts
+  s_0282d5c80cfd36::t_1befe278e2e7a5 105-109
+tests/state-machine-workflow-manager.test.ts
+  s_0282d5c80cfd36::t_0ed0dbf33f3d98 5258-5334
+tests/workflow-live-status.test.ts
+  s_0282d5c80cfd36::t_d988510ba3b08b 5,108-114
+tests/workflow-script-step.test.ts
+  s_cfb139a2872667::t_632acd749beb8c 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a15c3891ca8ebe1a4b9358f244cb3ab60580d30a",
+  "prompts": {},
+  "sessions": {
+    "s_0282d5c80cfd36": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e71a-945f-7052-9cf8-474a18593c63",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_cfb139a2872667": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c8d4-5079-75a0-a4c0-34e15089e87b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
