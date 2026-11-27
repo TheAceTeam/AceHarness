@@ -1,0 +1,117 @@
+src/lib/runtime-agent/adapters/acpx-runtime-client.ts
+  s_585dd191e31533::t_441aa7445af82d 1,1016-1031,1034-1038
+tests/api-models-route.test.ts
+  s_58a4ea7d44b3c4::t_8cbabf77becac2 183
+  s_58a4ea7d44b3c4::t_c2f4f2fce1cb00 153,163,185
+tests/runtime-adapters.test.ts
+  s_58a4ea7d44b3c4::t_10f63d100ec8b7 7,1027
+  s_58a4ea7d44b3c4::t_c2f4f2fce1cb00 978,1004,1023
+  s_58a4ea7d44b3c4::t_dc15358533d72e 1028-1043
+src/lib/models/import-merge.ts
+  s_58a4ea7d44b3c4::t_8b705cd4e4efa3 28,35,45
+src/lib/models/model-config.ts
+  s_58a4ea7d44b3c4::t_90433d8e7883df 1-18
+src/client/pages/AccountPage.tsx
+  s_58a4ea7d44b3c4::t_7e846e33069e2e 203,211
+tests/components/EnvVarsDialog.test.tsx
+  s_58a4ea7d44b3c4::t_7e846e33069e2e 62,65
+  s_58a4ea7d44b3c4::t_3ceee1420b55cc 34,53-61,63-64,66-70
+src/server/api-routes/engine/models/route.ts
+  s_58a4ea7d44b3c4::t_8b705cd4e4efa3 108-111
+  s_58a4ea7d44b3c4::t_2a3ddda46ab9ca 112-119,121,194-202
+  s_58a4ea7d44b3c4::t_8cbabf77becac2 120
+package.json
+  s_58a4ea7d44b3c4::t_e7051d69ca24f5 139
+  s_58a4ea7d44b3c4::t_7ed4da43d09a47 73,253
+tests/model-import-merge.test.ts
+  s_58a4ea7d44b3c4::t_a59d9e00247c98 24,31,33-34,36-38
+  s_58a4ea7d44b3c4::t_c2f4f2fce1cb00 30,32,35
+src/client/pages/ModelsPage.tsx
+  s_58a4ea7d44b3c4::t_8b705cd4e4efa3 703
+src/lib/runtime-agent/models/models-yaml-seed.ts
+  s_585dd191e31533::t_441aa7445af82d 1
+src/routeTree.gen.ts
+  s_585dd191e31533::t_53fad0162536b6 1385,1607,1830,2721,5028
+src/components/EnvVarsDialog.tsx
+  s_58a4ea7d44b3c4::t_075c19e201e102 42,46,88,114-116,120,145-151,159,195-196,200,234-235,239,245,258
+configs/agents/analyst.yaml
+  s_58a4ea7d44b3c4::t_22c0b5b6efad4a 35-38
+configs/agents/architect.yaml
+  s_58a4ea7d44b3c4::t_820e48bb1fbc91 35-38
+configs/agents/code-hunter.yaml
+  s_58a4ea7d44b3c4::t_a748edaa7efdce 35-39
+configs/agents/code-judge.yaml
+  s_58a4ea7d44b3c4::t_9818ba4c04a50b 35-39
+configs/agents/copywriter.yaml
+  s_58a4ea7d44b3c4::t_0e44a618ec5eaa 35-38
+configs/agents/default-supervisor.yaml
+  s_58a4ea7d44b3c4::t_b946afd7f2e953 36-40
+configs/agents/design-judge.yaml
+  s_58a4ea7d44b3c4::t_e004aabf9b6d92 35-39
+configs/agents/developer.yaml
+  s_58a4ea7d44b3c4::t_de4ded782493e4 35-38
+configs/agents/documentation-writer.yaml
+  s_58a4ea7d44b3c4::t_9d5f45690c4272 35-38
+configs/agents/evidence-judge.yaml
+  s_58a4ea7d44b3c4::t_d5334a1e4f9810 35-39
+configs/agents/experience-designer.yaml
+  s_58a4ea7d44b3c4::t_de0ac75aaf7c0d 35-38
+configs/agents/fact-checker.yaml
+  s_58a4ea7d44b3c4::t_a71569a3aae4ad 35-39
+configs/agents/generalist.yaml
+  s_58a4ea7d44b3c4::t_d7f5a410b74298 35-38
+configs/agents/issue-reproducer.yaml
+  s_58a4ea7d44b3c4::t_35d2b85446a8e2 35-38
+configs/agents/performance-breaker.yaml
+  s_58a4ea7d44b3c4::t_8a2122d3b2dcab 35-39
+configs/agents/performance-judge.yaml
+  s_58a4ea7d44b3c4::t_e28829188c30af 35-39
+configs/agents/product-manager.yaml
+  s_58a4ea7d44b3c4::t_2d422f00df35d8 35-38
+configs/agents/researcher.yaml
+  s_58a4ea7d44b3c4::t_eea8f2077dfb21 35-38
+configs/agents/solution-breaker.yaml
+  s_58a4ea7d44b3c4::t_1e66fadf4a77dc 35-39
+configs/agents/stress-tester.yaml
+  s_58a4ea7d44b3c4::t_f6791e319b3200 35-38
+configs/agents/tester.yaml
+  s_58a4ea7d44b3c4::t_1aac30f6c890b8 35-38
+configs/agents/writer.yaml
+  s_58a4ea7d44b3c4::t_788a16fea12e3c 35-38
+package-lock.json
+  s_58a4ea7d44b3c4::t_465b144f625f09 18,84,178,234-275,2728-2849,2851-2853,2859-2868,2873-2875,2889-2891,2905-2907,2921-2923,2937-2939,2953-2955,2969-2971,2985-2987,3001-3003,3017-3019,8090-8092,8096,8932-8946,9792-9819,9838-9849,12146-12160,12244-12273,12508-12522,14849-14868,15375-15386,16578-16589,18706-18714,19011-19026
+src/lib/ai/workflow-creation-review-protocol.ts
+  s_58a4ea7d44b3c4::t_63ca4486ffcf23 211-213
+src/lib/core/default-supervisor.ts
+  s_58a4ea7d44b3c4::t_8eabca56a88d58 22-23
+src/lib/state-machine/workflow-manager.ts
+  s_58a4ea7d44b3c4::t_1d770fdd334395 47,5317-5318,8230-8231,8316,8345,8353,8388,8439,8618,8623
+src/lib/workflow/convergence-guidance.ts
+  s_58a4ea7d44b3c4::t_bbd290308e25ce 1-18
+tests/state-machine-workflow-manager.test.ts
+  s_58a4ea7d44b3c4::t_3deff23a7e6ee6 1775-1777,1786-1812,1953
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bf6fe2346fcd22adf43725e04875bf6bc1c48396",
+  "prompts": {},
+  "sessions": {
+    "s_585dd191e31533": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
