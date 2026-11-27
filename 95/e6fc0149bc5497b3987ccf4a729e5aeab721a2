@@ -1,0 +1,62 @@
+src/lib/core/models.ts
+  s_58a4ea7d44b3c4::t_184368f80ff6df 14
+src/client/pages/EnginesPage.tsx
+  s_585dd191e31533::t_340ad7c506fd59 807
+  s_58a4ea7d44b3c4::t_402a27edd744ff 38,801,803-805
+  s_58a4ea7d44b3c4::t_184368f80ff6df 61,516
+src/lib/runtime-agent/models/model-routes.ts
+  s_58a4ea7d44b3c4::t_bfe8345a10a3f1 2,305-318
+src/client/query/engines.ts
+  s_58a4ea7d44b3c4::t_740c7b9b0db418 58
+src/lib/models/import-merge.ts
+  s_58a4ea7d44b3c4::t_184368f80ff6df 9,38,49
+tests/api-models-route.test.ts
+  s_58a4ea7d44b3c4::t_740c7b9b0db418 185
+src/components/ModelEffortSelect.tsx
+  s_58a4ea7d44b3c4::t_971c5b9f3df32a 1-14
+tests/model-selection.test.ts
+  s_58a4ea7d44b3c4::t_740c7b9b0db418 1-14
+src/lib/runtime-agent/models/models-yaml-seed.ts
+  s_58a4ea7d44b3c4::t_184368f80ff6df 17,222
+tests/components/ModelEffortSelect.test.tsx
+  s_58a4ea7d44b3c4::t_7bdb7552c52cde 1-15
+tests/model-routes-sqlite.test.ts
+  s_58a4ea7d44b3c4::t_7bdb7552c52cde 40-50
+src/server/api-routes/engine/models/route.ts
+  s_58a4ea7d44b3c4::t_184368f80ff6df 10,35,121
+src/components/EngineModelSelect.tsx
+  s_58a4ea7d44b3c4::t_971c5b9f3df32a 15-16,32-34,75-76,116,255,267-268
+src/lib/models/model-selection.ts
+  s_58a4ea7d44b3c4::t_971c5b9f3df32a 1-32
+src/client/pages/ModelsPage.tsx
+  s_58a4ea7d44b3c4::t_740c7b9b0db418 72,457
+  s_58a4ea7d44b3c4::t_402a27edd744ff 131
+src/components/ModelSelect.tsx
+  s_58a4ea7d44b3c4::t_971c5b9f3df32a 11-12,40-43,121,123,131-132
+src/lib/runtime-agent/models/model-routes-api.ts
+  s_58a4ea7d44b3c4::t_184368f80ff6df 94,136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "95e6fc0149bc5497b3987ccf4a729e5aeab721a2",
+  "prompts": {},
+  "sessions": {
+    "s_585dd191e31533": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
