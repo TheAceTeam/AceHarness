@@ -1,0 +1,26 @@
+src/client/db/collections.ts
+  s_58a4ea7d44b3c4::t_170ae751546937 222,237,1104
+src/components/ModelEffortSelect.tsx
+  s_58a4ea7d44b3c4::t_daab89ba539978 9-10
+src/client/pages/ModelsPage.tsx
+  s_58a4ea7d44b3c4::t_daab89ba539978 272,713-717
+  s_58a4ea7d44b3c4::t_0276a10305ea8a 1188-1192
+tests/components/ModelEffortSelect.test.tsx
+  s_58a4ea7d44b3c4::t_170ae751546937 8-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "321e9b73a20320fc1081a74b0c5ac34f46305e62",
+  "prompts": {},
+  "sessions": {
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
