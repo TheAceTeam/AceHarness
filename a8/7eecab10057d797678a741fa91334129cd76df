@@ -1,0 +1,21 @@
+tests/components/EnvVarsDialog.test.tsx
+  s_58a4ea7d44b3c4::t_36194a67764f6d 47
+src/components/ui/environment-variables.tsx
+  s_58a4ea7d44b3c4::t_cea91244a80ffc 167-177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a87eecab10057d797678a741fa91334129cd76df",
+  "prompts": {},
+  "sessions": {
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
