@@ -1,0 +1,23 @@
+src/lib/runtime-agent/models/model-routes.ts
+  s_58a4ea7d44b3c4::t_61f26e8d1a007a 314
+src/lib/run/runtime-skills.ts
+  s_58a4ea7d44b3c4::t_0e122dc62317ea 61,85-89,97-101,219
+tests/runtime-skills-dangling-symlink.test.ts
+  s_58a4ea7d44b3c4::t_0e122dc62317ea 81,136,141,146-148,155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e0e9939a070a8b1a783b551d72b76069ecba71ea",
+  "prompts": {},
+  "sessions": {
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
