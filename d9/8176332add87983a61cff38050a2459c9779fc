@@ -1,0 +1,49 @@
+tests/runtime-adapters.test.ts
+  s_58a4ea7d44b3c4::t_82c945b0e57eb6 1025-1046
+src/lib/runtime-agent/adapters/acpx-runtime-client.ts
+  s_58a4ea7d44b3c4::t_dfeed3a4d466e4 149
+  s_58a4ea7d44b3c4::t_0dc9674e9d98b6 101,1017,1038-1039,1042-1046
+src/client/pages/ApiDocsPage.tsx
+  s_58a4ea7d44b3c4::t_3cb7aa0f96eabd 96,104
+src/lib/workflow/run-review-plan.ts
+  s_58a4ea7d44b3c4::t_1eee1f88235e6b 584
+  s_58a4ea7d44b3c4::t_79251ea92c11ee 336
+  s_58a4ea7d44b3c4::t_c09b17e84c01df 505-507,523,541,563,567-570,582-583,585-588,644
+tests/run-review-plan.test.ts
+  s_58a4ea7d44b3c4::t_48647d43a41ccd 124-154
+src/server/api-routes/workflow/start/plan/route.ts
+  s_58a4ea7d44b3c4::t_e29afe9d3f2908 74-75
+tests/workbench-history-live-sync.test.ts
+  s_58a4ea7d44b3c4::t_f814eb594fa80e 16
+  s_58a4ea7d44b3c4::t_16e579d8fcfdb7 46,141
+  s_58a4ea7d44b3c4::t_874f01412b5b00 14,134-140
+  s_58a4ea7d44b3c4::t_7a826e7fc73a2a 132-133
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_58a4ea7d44b3c4::t_dc915613aa9c95 2428,3528,6411,7519-7520,7523-7525,7580,7582
+  s_58a4ea7d44b3c4::t_c07747ef457855 295-299,305-306,6932
+  s_58a4ea7d44b3c4::t_911c07e59ecc05 293-294,7521-7522
+  s_58a4ea7d44b3c4::t_4537c41009a4e1 1882,1924-1926,1930,1936-1938,1942,1960-1962,2004-2006,2010,2016-2018,2022
+  s_58a4ea7d44b3c4::t_3cb7aa0f96eabd 1762
+  s_58a4ea7d44b3c4::t_ec8e618160debf 1861-1863,1919,1943,1945,1948,1999,2025,2028,2100-2102,2105-2107,2109-2113
+  s_58a4ea7d44b3c4::t_2b74df0407aa3b 291-292,300-304
+src/lib/workflow/state-review-policy.ts
+  s_58a4ea7d44b3c4::t_3cb7aa0f96eabd 867,872,876-882
+src/lib/workflow/run-review-types.ts
+  s_58a4ea7d44b3c4::t_e29afe9d3f2908 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d98176332add87983a61cff38050a2459c9779fc",
+  "prompts": {},
+  "sessions": {
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
