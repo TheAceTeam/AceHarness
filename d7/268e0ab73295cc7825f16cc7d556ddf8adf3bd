@@ -1,0 +1,39 @@
+messages/en.json
+  s_58a4ea7d44b3c4::t_60b99c27ba106e 2-9
+src/client/pages/ModelsPage.tsx
+  s_58a4ea7d44b3c4::t_39796a05082b83 70-71
+  s_585dd191e31533::t_15fe4f2a760f39 773
+  s_585dd191e31533::t_c99a08457878d3 229,275,372,719-720,1193-1195
+tests/components/ModelEffortSelect.test.tsx
+  s_58a4ea7d44b3c4::t_e369ad56361e4e 10-11,16,18-19
+src/components/ModelEffortSelect.tsx
+  s_58a4ea7d44b3c4::t_fc6db5cf623896 2-3,10,12-19
+src/components/ui/combobox.tsx
+  s_58a4ea7d44b3c4::t_fc6db5cf623896 363-364,377-378,387-392,394-395,402-407,409-411,424
+messages/zh.json
+  s_58a4ea7d44b3c4::t_60b99c27ba106e 2-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d7268e0ab73295cc7825f16cc7d556ddf8adf3bd",
+  "prompts": {},
+  "sessions": {
+    "s_585dd191e31533": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
