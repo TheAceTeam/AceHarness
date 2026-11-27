@@ -1,0 +1,25 @@
+tests/chat-context.test.tsx
+  s_58a4ea7d44b3c4::t_b0c346b26e88dd 98-108,271-283
+src/components/chat/ChatPageContent.tsx
+  s_58a4ea7d44b3c4::t_0eb3b8e1c74e1b 8,2748-2749
+tests/composer-focus.test.ts
+  s_58a4ea7d44b3c4::t_0eb3b8e1c74e1b 1-13
+src/lib/chat/composer-focus.ts
+  s_58a4ea7d44b3c4::t_0eb3b8e1c74e1b 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "95b83bfeb7a37bb8f198d16b9a59448c0f564e07",
+  "prompts": {},
+  "sessions": {
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
