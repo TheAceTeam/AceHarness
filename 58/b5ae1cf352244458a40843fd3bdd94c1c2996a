@@ -1,0 +1,19 @@
+tests/api-workflow-status-route.test.ts
+  s_58a4ea7d44b3c4::t_ab112d4f13c637 62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "58b5ae1cf352244458a40843fd3bdd94c1c2996a",
+  "prompts": {},
+  "sessions": {
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
