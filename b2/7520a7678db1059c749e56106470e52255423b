@@ -1,0 +1,36 @@
+src/lib/core/env-manager.ts
+  s_58a4ea7d44b3c4::t_cf1d7e16e340c8 20
+src/components/ui/environment-variables.tsx
+  s_58a4ea7d44b3c4::t_88a25d7e5be3db 177,179
+  s_58a4ea7d44b3c4::t_b127c7bce33601 1-11,16,20-21,23-31,35-36,39-47,50-57,62,64-65,67,70-71,73-76,79-85,87-88,91-102,106-116,118-148,151-154,156,158-165,167-171,174-176,178,180-184,186-189,191-210,212-231,233-242,244,247,249,253-254
+src/components/EnvVarsDialog.tsx
+  s_58a4ea7d44b3c4::t_09512075290e8d 13,240-241,244,251,271
+  s_58a4ea7d44b3c4::t_98735dbfcdbaa6 104-107
+  s_58a4ea7d44b3c4::t_cf1d7e16e340c8 27,262-265
+  s_58a4ea7d44b3c4::t_e69116107dcac6 108,266
+tests/components/EnvVarsDialog.test.tsx
+  s_58a4ea7d44b3c4::t_88a25d7e5be3db 63,104,129
+  s_58a4ea7d44b3c4::t_081ca493347d3e 74-78,81-92,95-96
+  s_58a4ea7d44b3c4::t_7eff16cf6cf49d 79,94
+  s_58a4ea7d44b3c4::t_c887464cf706f1 34,41-46
+  s_58a4ea7d44b3c4::t_61f026213fa5bc 103,128
+  s_58a4ea7d44b3c4::t_ca364da581a980 62,80,93
+src/lib/core/api.ts
+  s_58a4ea7d44b3c4::t_cf1d7e16e340c8 2574,2583
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b27520a7678db1059c749e56106470e52255423b",
+  "prompts": {},
+  "sessions": {
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
