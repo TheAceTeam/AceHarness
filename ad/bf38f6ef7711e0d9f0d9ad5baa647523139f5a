@@ -1,0 +1,31 @@
+src/lib/runtime-agent/models/models-yaml-seed.ts
+  s_58a4ea7d44b3c4::t_9ab0f8493c559c 15-17,207-210,218-220
+src/lib/core/models.ts
+  s_58a4ea7d44b3c4::t_9ab0f8493c559c 11-14
+src/client/pages/ModelsPage.tsx
+  s_58a4ea7d44b3c4::t_fc160dba9af366 269,1177
+tests/model-routes-sqlite.test.ts
+  s_58a4ea7d44b3c4::t_9ab0f8493c559c 180
+src/server/api-routes/engine/models/route.ts
+  s_58a4ea7d44b3c4::t_fc160dba9af366 120
+src/lib/runtime-agent/models/model-routes-api.ts
+  s_58a4ea7d44b3c4::t_9ab0f8493c559c 91-94,132-135
+tests/api-models-route.test.ts
+  s_58a4ea7d44b3c4::t_fc160dba9af366 186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "adbf38f6ef7711e0d9f0d9ad5baa647523139f5a",
+  "prompts": {},
+  "sessions": {
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
