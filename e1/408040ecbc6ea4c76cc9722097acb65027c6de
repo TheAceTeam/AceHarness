@@ -1,0 +1,84 @@
+docs/lightweight-workflow-v2/09-run-board.md
+  s_a75ff9f664ac55::t_c399e678f86db5 1-33
+docs/lightweight-workflow-v2/00-design-locks.md
+  s_a75ff9f664ac55::t_66ad76178fdd11 30-32
+  s_78cbc4d976c684::t_55cd66d0f31125 39
+  s_78cbc4d976c684::t_302ceae706a9d7 1-29,33,36-38,40-45,47-57
+  s_78cbc4d976c684::t_4330f1e027efbc 34-35,46
+docs/lightweight-workflow-v2/README.md
+  s_a75ff9f664ac55::t_f6a3d368679bc9 31-32,48,53-55
+  s_78cbc4d976c684::t_55cd66d0f31125 39
+  s_78cbc4d976c684::t_9683bd84b5a269 41
+  s_78cbc4d976c684::t_302ceae706a9d7 1-30,33-38,40,42-47,49-52
+docs/lightweight-workflow-v2/03-lightweight-execution.md
+  s_78cbc4d976c684::t_37f4b836d34cf3 15,29-31,38-39,42
+  s_a75ff9f664ac55::t_2511d09ad07921 34
+  s_78cbc4d976c684::t_302ceae706a9d7 1-7,9-14,16-24,27-28,32-33,35-37,40-41,43-48
+  s_a75ff9f664ac55::t_2dc91ffdfbcc3d 8,25-26
+docs/lightweight-workflow-v2/04-state-machine-canvas.md
+  s_78cbc4d976c684::t_302ceae706a9d7 1-28,30-34,36-41
+  s_78cbc4d976c684::t_37f4b836d34cf3 29,35
+docs/lightweight-workflow-v2/02-graph-compiler-boundary.md
+  s_78cbc4d976c684::t_9683bd84b5a269 28,38
+  s_78cbc4d976c684::t_302ceae706a9d7 1-7,10-27,29-37,39-43
+  s_a75ff9f664ac55::t_69eb876946200d 8-9
+docs/lightweight-workflow-v2/architecture-design.md
+  s_a75ff9f664ac55::t_1beb818678b91f 418,420-442,457,465-466,468
+  s_78cbc4d976c684::t_55cd66d0f31125 12,319-328,408,410,412-414,416
+  s_78cbc4d976c684::t_302ceae706a9d7 1-10,14-27,29-32,35-121,131-186,192-193,195-215,217-218,221,230-248,251-262,264-285,287-294,296-318,329-407,409,411,415,417,419,443-450,452-456,458-460,462-464,467,469-474
+  s_78cbc4d976c684::t_43a6c88064d5a3 11,28,122-130,219,222-229,249-250,263,286,295,451,461,475
+  s_78cbc4d976c684::t_68386e3cd29608 13,33-34
+  s_a75ff9f664ac55::t_2511d09ad07921 187-191,194,216,220
+docs/lightweight-workflow-v2/01-graph-contract.md
+  s_78cbc4d976c684::t_302ceae706a9d7 1-26,28-37,39-42
+  s_78cbc4d976c684::t_9683bd84b5a269 27,38
+docs/lightweight-workflow-v2/05-shared-canvas-editor.md
+  s_a75ff9f664ac55::t_d7ddef62a5c0ab 8
+  s_78cbc4d976c684::t_37f4b836d34cf3 29,37
+  s_a75ff9f664ac55::t_2511d09ad07921 28
+  s_78cbc4d976c684::t_302ceae706a9d7 1-7,9-27,30-36,38-43
+docs/lightweight-workflow-v2/06-agent-marketplace.md
+  s_78cbc4d976c684::t_302ceae706a9d7 1-14,16-30,33-40,42-45
+  s_78cbc4d976c684::t_55cd66d0f31125 15,31-32,41
+docs/lightweight-workflow-v2/07-integration-verification.md
+  s_78cbc4d976c684::t_302ceae706a9d7 1-6,8,10-24,29-30,32-45
+  s_a75ff9f664ac55::t_c399e678f86db5 7,9,26-28,46
+  s_78cbc4d976c684::t_37f4b836d34cf3 25,31
+docs/lightweight-workflow-v2/out-of-scope.md
+  s_78cbc4d976c684::t_302ceae706a9d7 1-12
+docs/lightweight-workflow-v2/verification-log.md
+  s_78cbc4d976c684::t_302ceae706a9d7 1-2,8-22
+  s_a75ff9f664ac55::t_f6a3d368679bc9 3-7
+docs/lightweight-workflow-v2/08-skill-to-workflow.md
+  s_a75ff9f664ac55::t_c399e678f86db5 1-33
+docs/lightweight-workflow-v2/implementation-order.md
+  s_a75ff9f664ac55::t_f6a3d368679bc9 10-12,21-22,30
+  s_78cbc4d976c684::t_302ceae706a9d7 1-9,13-20,23-29,31
+docs/lightweight-workflow-v2/verification-gaps.md
+  s_a75ff9f664ac55::t_f6a3d368679bc9 13-15
+  s_78cbc4d976c684::t_302ceae706a9d7 1-12,16-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e1408040ecbc6ea4c76cc9722097acb65027c6de",
+  "prompts": {},
+  "sessions": {
+    "s_78cbc4d976c684": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21ffc-71b9-7a02-92b4-3940aa867c16",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_a75ff9f664ac55": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a221dd-f1f9-73b2-a955-ee1a730ef6a3",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
