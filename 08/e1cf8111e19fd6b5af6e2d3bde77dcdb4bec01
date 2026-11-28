@@ -1,0 +1,28 @@
+src/components/dashboard/DashboardDockWorkspace.tsx
+  s_58a4ea7d44b3c4::t_c112ebfdcfd90d 812,816
+  s_58a4ea7d44b3c4::t_eae6ba71052bba 32-36,66,809-811,813-815,817-826,828-835
+  s_58a4ea7d44b3c4::t_c01fd4e64180df 827
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_58a4ea7d44b3c4::t_946a3bcb340849 2376-2377,2382,3706,3713-3714,7537
+  s_58a4ea7d44b3c4::t_7995876914b421 3831,3846
+src/client/navigation/workbench-links.ts
+  s_58a4ea7d44b3c4::t_af7ae23d80b573 15-28
+tests/workbench-history-live-sync.test.ts
+  s_58a4ea7d44b3c4::t_93656d507541e7 2,39-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "08e1cf8111e19fd6b5af6e2d3bde77dcdb4bec01",
+  "prompts": {},
+  "sessions": {
+    "s_58a4ea7d44b3c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a217c7-5f56-7ef1-99a2-e2a089436b5f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
