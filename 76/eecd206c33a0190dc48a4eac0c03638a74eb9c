@@ -1,0 +1,20 @@
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_78cbc4d976c684::t_2c50f9d8da8b58 6932
+  s_78cbc4d976c684::t_57aa7ddfbbea56 6642,6951,7022-7023,7274,7281,7336,7734,7777,7816,7834,7843,9129-9131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "76eecd206c33a0190dc48a4eac0c03638a74eb9c",
+  "prompts": {},
+  "sessions": {
+    "s_78cbc4d976c684": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21ffc-71b9-7a02-92b4-3940aa867c16",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
