@@ -5,7 +5,7 @@ Updated: 2026-11-30
 - The authenticated workbench design route and Agent market search, preview and install flows now have Playwright coverage. The authenticated case requires `ACE_E2E_AUTH_TOKEN` in the environment.
 - External Git provider authentication, remote repository updates and cross-process Subworkflow recovery still require deployment credentials and runtime infrastructure.
 - The local integration contract proves snapshot isolation and prompt shape; it does not claim a long-running provider or browser session is healthy.
-- Repository-wide Vitest passes after rebuilding the existing dependency tree. `npm run build:start` still reports pre-existing client-bundle errors from the shared chat action module importing Node `fs` and `path` through a guarded `require`.
+- Repository-wide Vitest passes after rebuilding the existing dependency tree. The production bundle now builds after the shared chat action module switched to the repository's static Material Icons JSON. The homepage production smoke still reports a React hydration error that predates this workflow work.
 
 ## Must-Run Verification
 

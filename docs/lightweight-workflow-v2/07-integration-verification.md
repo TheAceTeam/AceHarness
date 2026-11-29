@@ -41,10 +41,11 @@ Status: Done
 
 - `npx vitest run tests/workflow-v2-integration.test.ts`：通过，2 tests。
 - `npm test -- --reporter=json --outputFile=/tmp/ace-vitest-20261130c.json`：通过，1496 passed、1 skipped。
-- `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5190 npx playwright test tests/e2e/start-production-smoke.spec.ts`：通过，5 tests。该验证使用现有开发服务器，因为当前安装树的生产构建仍受共享聊天模块 Node-only import 影响。
+- `npm run build:start`：通过，生产 client/SSR bundle 均构建成功。
+- `npx playwright test tests/e2e/start-production-smoke.spec.ts`：接口与路由检查通过 4 tests。首页 hydration 检查仍暴露 React error #421，属于既有生产页面问题。
 - `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5190 npx playwright test tests/e2e/lightweight-workflow-marketplace.spec.ts --workers=1`：通过，2 tests、1 skipped。设置 `ACE_E2E_AUTH_TOKEN` 后已额外跑通已登录工作台用例。
 - `npx vitest run tests/workflow-canvas-contract.test.ts tests/workflow-canvas-compiler.test.ts tests/workflow-step-review.test.ts tests/components/WorkflowCanvasShell.test.tsx tests/agent-marketplace.test.ts tests/marketplace-sources.test.ts tests/workbuddy-expert-fixtures.test.ts tests/skill-to-workflow.test.ts tests/markdown-run-board.test.ts tests/state-machine-canvas.test.ts tests/state-review-policy.test.ts tests/workflow-v2-integration.test.ts`：通过，12 files / 72 tests。
 - `npx eslint` 覆盖本次新增及修改的 Canvas、运行时、市场、路由和测试文件：通过。
 - `git diff --check`：通过。
-- `npm run build:start`：未通过。Vite 报告 `src/lib/chat/actions.ts` 的受保护 `require('fs')` 和 `require('path')` 被客户端构建解析为 Node-only dependency。这是当前生产构建的既有问题，未在本次工作流验证中引入新的依赖。
+- `npx tsc --noEmit`：未通过。剩余错误集中在既有 `effort-slider` 可空状态、引擎路由调用签名和旧 ACPX 测试 mock，新增工作流文件没有产生新的类型错误。
 - 未新增依赖；仍使用仓库已有 `reactflow`、Zod、Vitest 和 ESLint 配置。
