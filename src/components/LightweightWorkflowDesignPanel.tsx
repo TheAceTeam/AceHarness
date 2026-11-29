@@ -1,16 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { SingleCombobox } from '@/components/ui/combobox';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StateMachineState, WorkflowStep } from '@/lib/core/schemas';
-import { configApi } from '@/lib/core/api';
 import {
   LIGHTWEIGHT_TASKLIST_SKILL,
   LIGHTWEIGHT_WORKFLOW_DESCRIPTION,
 } from '@/lib/workflow/lightweight';
 import { isWorkflowStepSelectableAgent } from '@/lib/agent/catalog';
+import WorkflowCanvasShell from '@/components/workflow/WorkflowCanvasShell';
+import { compileCanvasDocument } from '@/lib/workflow/canvas-compiler';
+import type { WorkflowCanvasDocument, WorkflowCanvasNode } from '@/lib/workflow/canvas-contract';
 
 type AgentOption = {
   name: string;
@@ -45,36 +44,71 @@ export function hasLightweightWorkflowTopology(states: StateMachineState[]): boo
     && step.skills.includes(LIGHTWEIGHT_TASKLIST_SKILL);
 }
 
-function buildFixedState(state: StateMachineState | undefined, changes: Partial<WorkflowStep>): StateMachineState {
-  const currentStep = state?.steps?.[0] || ({} as WorkflowStep);
-  const {
-    parallelGroup: _parallelGroup,
-    concurrency: _concurrency,
-    workflow: _workflow,
-    subworkflow: _subworkflow,
-    specTaskBinding: _specTaskBinding,
-    inputs: _inputs,
-    result: _result,
-    runtime: _runtime,
-    ...agentStep
-  } = currentStep as any;
+function nodeFromStep(step: WorkflowStep, index: number): WorkflowCanvasNode {
+  const kind = step.type === 'script' ? 'script' : step.type === 'subworkflow' ? 'subworkflow' : 'agent';
   return {
-    ...state,
-    name: state?.name || '执行',
-    description: state?.description || LIGHTWEIGHT_WORKFLOW_DESCRIPTION,
+    id: step.id || `step:${index + 1}`,
+    kind,
+    title: step.name || `步骤 ${index + 1}`,
+    description: step.task,
+    position: { x: 180 + index * 220, y: 120 },
+    ...(kind === 'agent' ? {
+      agent: {
+        name: step.agent || 'generalist',
+        skills: step.skills || [LIGHTWEIGHT_TASKLIST_SKILL],
+        review: step.review || { reviewEnabled: false, scoreThreshold: 60, maxIterations: 3, noProgressLimit: 2, onExhausted: 'escalate' as const },
+      },
+    } : {}),
+    ...(kind === 'script' ? {
+      script: {
+        interpreter: step.script?.interpreter || 'shell',
+        command: step.script?.source || '',
+        onFailure: step.script?.onFailure?.action === 'continue' ? 'continue' as const : 'stop' as const,
+      },
+    } : {}),
+    ...(kind === 'subworkflow' ? {
+      subworkflow: {
+        workflowRef: step.workflow || step.subworkflow?.configFile || '',
+        workflowMode: step.subworkflow?.workflowMode || 'state-machine',
+        version: step.subworkflow?.version,
+        snapshotPolicy: step.subworkflow?.snapshotPolicy || 'pin-content-hash',
+        inputMapping: step.inputMapping || step.subworkflow?.inputMapping || {},
+        outputMapping: step.outputMapping || step.subworkflow?.outputMapping || {},
+        onFailure: step.onFailure || step.subworkflow?.onFailure || 'stop',
+      },
+    } : {}),
+  } as WorkflowCanvasNode;
+}
+
+function statesToCanvas(states: StateMachineState[]): WorkflowCanvasDocument {
+  const state = states[0] || {
+    name: '执行',
+    description: LIGHTWEIGHT_WORKFLOW_DESCRIPTION,
     isInitial: true,
     isFinal: true,
-    steps: [{
-      ...agentStep,
-      ...changes,
-      type: 'agent',
-      name: changes.name || agentStep.name || '执行任务',
-      agent: changes.agent || agentStep.agent || '',
-      task: changes.task || agentStep.task || '',
-      skills: [LIGHTWEIGHT_TASKLIST_SKILL],
-    }],
+    steps: [],
     transitions: [],
   } as StateMachineState;
+  const stepNodes = state.steps.map(nodeFromStep);
+  const nodes: WorkflowCanvasNode[] = [
+    { id: 'start', kind: 'start', title: '开始', position: { x: 0, y: 120 } },
+    ...stepNodes,
+    { id: 'end', kind: 'end', title: '完成', position: { x: 260 + stepNodes.length * 220, y: 120 } },
+  ];
+  const edges: WorkflowCanvasDocument['edges'] = [];
+  let previous = 'start';
+  stepNodes.forEach((node) => {
+    edges.push({ id: `edge:${previous}:${node.id}`, source: previous, target: node.id });
+    previous = node.id;
+  });
+  edges.push({ id: `edge:${previous}:end`, source: previous, target: 'end' });
+  return {
+    schemaVersion: 1,
+    executionProfile: 'state-machine-canonical',
+    nodes,
+    edges,
+    metadata: { title: state.name || '轻量工作流', description: state.description || LIGHTWEIGHT_WORKFLOW_DESCRIPTION },
+  };
 }
 
 export default function LightweightWorkflowDesignPanel({
@@ -83,101 +117,51 @@ export default function LightweightWorkflowDesignPanel({
   availableAgents,
   metadata,
 }: LightweightWorkflowDesignPanelProps) {
-  const [resolvedMetadata, setResolvedMetadata] = useState<LightweightWorkflowDesignMetadata | null>(null);
-  const state = states[0];
-  const step = state?.steps?.[0];
-  const workflowStepAgents = useMemo(
-    () => availableAgents.filter(isWorkflowStepSelectableAgent),
-    [availableAgents],
-  );
-  const agentOptions = useMemo(() => workflowStepAgents.map((agent) => ({
-    value: agent.name,
-    label: agent.name,
-    description: [agent.description, agent.team, agent.roleType].filter(Boolean).join(' · '),
-  })), [workflowStepAgents]);
-  const updateStep = (changes: Partial<WorkflowStep>) => {
-    onStatesChange([buildFixedState(state, changes)]);
-  };
+  const initialDocument = useMemo(() => statesToCanvas(states), [states]);
+  const [document, setDocument] = useState<WorkflowCanvasDocument>(initialDocument);
+  const localChangeRef = useRef(false);
+  const workflowStepAgents = useMemo(() => availableAgents.filter(isWorkflowStepSelectableAgent), [availableAgents]);
 
   useEffect(() => {
-    if (metadata || typeof window === 'undefined') return;
-    const route = new URLSearchParams(window.location.search).get('route') || window.location.pathname;
-    const match = route.match(/\/workbench\/([^/?]+)/);
-    if (!match?.[1]) return;
-    let cancelled = false;
-    let configFile = '';
-    try {
-      configFile = decodeURIComponent(match[1]);
-    } catch {
+    if (localChangeRef.current) {
+      localChangeRef.current = false;
       return;
     }
-    void configApi.getConfig(configFile).then((result) => {
-      if (cancelled) return;
-      const config = result?.config;
-      setResolvedMetadata({
-        workflowName: config?.workflow?.name,
-        workspace: config?.context?.projectRoot,
-      });
-    }).catch(() => {
-      // The editor remains usable when its parent does not expose a config route.
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [metadata]);
+    setDocument(initialDocument);
+  }, [initialDocument]);
 
-  const displayMetadata = metadata || resolvedMetadata;
+  const handleDocumentChange = (next: WorkflowCanvasDocument) => {
+    localChangeRef.current = true;
+    setDocument(next);
+    const compiled = compileCanvasDocument(next, { lightweight: true, workflowName: metadata?.workflowName });
+    if (!compiled.ok || !compiled.config) return;
+    const nextStates = compiled.config.workflow.states.map((state) => ({
+      ...state,
+      steps: state.steps.map((step) => ({
+        ...step,
+        skills: step.type === 'agent'
+          ? Array.from(new Set([...(step.skills || []), LIGHTWEIGHT_TASKLIST_SKILL]))
+          : step.skills,
+      })),
+    }));
+    onStatesChange(nextStates);
+  };
 
   return (
-    <div className="h-full overflow-auto p-4">
-      <div className="mx-auto max-w-3xl space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
+    <div className="h-full min-h-0 overflow-auto p-4">
+      <div className="mx-auto max-w-[1680px] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3">
           <div>
             <h2 className="text-base font-semibold">轻量工作流设计</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Canvas 编辑入口 · 状态机 canonical runtime · 可添加 Agent、Script、Subworkflow、Branch 和 Join</p>
           </div>
+          <div className="text-xs text-muted-foreground">可用执行 Agent：{workflowStepAgents.length}</div>
         </div>
-
-        <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-muted/20 p-4 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-xs text-muted-foreground">名称</dt>
-            <dd className="mt-1 break-words font-medium">{displayMetadata?.workflowName || '当前工作流'}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">工作区</dt>
-            <dd className="mt-1 break-all font-medium">{displayMetadata?.workspace || '由工作流配置定义'}</dd>
-          </div>
-        </dl>
-
-        <section className="space-y-4 rounded-lg border p-4">
-          <div>
-            <div>
-              <h3 className="text-sm font-semibold">执行设置</h3>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>执行 Agent</Label>
-            <SingleCombobox
-              value={step?.agent || ''}
-              onValueChange={(agent) => updateStep({ agent })}
-              options={agentOptions}
-              placeholder="选择执行 Agent"
-              emptyText="没有可用 Agent"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="lightweight-step-task">完整目标</Label>
-            <Textarea
-              id="lightweight-step-task"
-              value={step?.task || ''}
-              onChange={(event) => updateStep({ task: event.target.value })}
-              rows={6}
-              placeholder="描述要完成的任务、目标产物和验收条件..."
-            />
-          </div>
-
-        </section>
+        <WorkflowCanvasShell
+          document={document}
+          mode="lightweight"
+          onChange={handleDocumentChange}
+        />
       </div>
     </div>
   );

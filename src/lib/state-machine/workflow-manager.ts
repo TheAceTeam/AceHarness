@@ -69,6 +69,7 @@ import {
 } from '@/lib/workflow/runtime-facade';
 import { getRuntimeAgentsDirPath, getRuntimeWorkflowConfigPath } from '@/lib/run/runtime-configs';
 import { getRuntimeSkillsDirPath } from '@/lib/run/runtime-skills';
+import { buildRunBoardMarkdownPrompt } from '@/lib/workflow/markdown-run-board';
 import { getWorkspaceRoot, getWorkspaceRunsDir } from '@/lib/core/app-paths';
 import {
   buildDatabaseCapabilityPrompt,
@@ -728,6 +729,13 @@ type ParallelBranchResult = {
   childRunId?: string;
   childConfigFile?: string;
   childStatus?: string;
+};
+
+type AgentStepReviewResult = {
+  score: number;
+  reason: string;
+  nextIterationPrompt: string;
+  decision: 'complete' | 'iterate' | 'escalate';
 };
 
 type SpecRevisionVoteTrigger = WorkflowSpecRevisionVoteRecord['trigger'];
@@ -5253,6 +5261,133 @@ try {
     });
   }
 
+  private async reviewAgentStepWithSupervisor(
+    step: WorkflowStep,
+    state: StateMachineState,
+    config: StateMachineWorkflowConfig,
+    requirements: string | undefined,
+    evidenceContext: string,
+    useVerdict: boolean,
+  ): Promise<string> {
+    const review = step.review;
+    const reviewEnabled = Boolean(review?.reviewEnabled);
+    if (!reviewEnabled || !this.isSupervisorEnabled(config) || step.type === 'script' || step.type === 'subworkflow') {
+      return this.executeWorkflowStepDispatch(step, state, config, requirements, evidenceContext, useVerdict);
+    }
+
+    const maxIterations = Math.max(1, review?.maxIterations || 3);
+    const scoreThreshold = Math.max(0, Math.min(100, review?.scoreThreshold ?? 60));
+    const noProgressLimit = Math.max(1, review?.noProgressLimit || 2);
+    const seenOutputs = new Set<string>();
+    let noProgressCount = 0;
+    let iterationPrompt = '';
+    let output = '';
+
+    for (let iteration = 1; iteration <= maxIterations; iteration += 1) {
+      const iterationContext = [
+        evidenceContext,
+        `这是第 ${iteration}/${maxIterations} 次执行。`,
+        iterationPrompt ? `Supervisor 上一轮反馈：${iterationPrompt}` : '',
+      ].filter(Boolean).join('\n');
+      output = await this.executeWorkflowStepDispatch(step, state, config, requirements, iterationContext, useVerdict);
+      const fingerprint = createHash('sha1').update(normalizeGuardText(output)).digest('hex');
+      if (seenOutputs.has(fingerprint)) noProgressCount += 1;
+      else {
+        seenOutputs.add(fingerprint);
+        noProgressCount = 0;
+      }
+
+      const reviewResult = await this.collectAgentStepReview(step, state, config, output, requirements, iteration);
+      this.emit('step-supervisor-review', {
+        state: state.name,
+        step: step.name,
+        score: reviewResult.score,
+        reason: reviewResult.reason,
+        decision: reviewResult.decision,
+        iteration,
+      });
+      await this.appendRuntimeTranscriptEvent({
+        type: 'agent-step-review',
+        title: `Agent 节点评审：${step.name}`,
+        body: `评分 ${reviewResult.score}/100。${reviewResult.reason}`,
+        tags: ['supervisor-review', reviewResult.decision],
+        speakerName: this.currentSupervisorAgent,
+        dedupeKey: `agent-step-review-${this.currentRunId || 'run'}-${state.name}-${step.id || step.name}-${iteration}`,
+      });
+      await this.persistState();
+
+      if (reviewResult.score >= scoreThreshold || reviewResult.decision === 'complete') return output;
+      if (reviewResult.decision === 'escalate' || noProgressCount >= noProgressLimit) {
+        this.emit('log', {
+          level: 'warning',
+          message: `Agent 节点 ${step.name} 未取得足够进展，停止自动迭代并升级处理。`,
+        });
+        if (review?.onExhausted === 'fail') {
+          throw new Error(`Agent 节点 ${step.name} 的 Supervisor 评审未通过：${reviewResult.reason}`);
+        }
+        return output;
+      }
+      iterationPrompt = reviewResult.nextIterationPrompt || reviewResult.reason;
+    }
+
+    this.emit('log', {
+      level: 'warning',
+      message: `Agent 节点 ${step.name} 达到 Supervisor 最大迭代次数 ${maxIterations}，按 ${review?.onExhausted || 'escalate'} 处理。`,
+    });
+    if (review?.onExhausted === 'fail') {
+      throw new Error(`Agent 节点 ${step.name} 达到 Supervisor 最大迭代次数 ${maxIterations}。`);
+    }
+    return output;
+  }
+
+  private async collectAgentStepReview(
+    step: WorkflowStep,
+    state: StateMachineState,
+    config: StateMachineWorkflowConfig,
+    output: string,
+    requirements: string | undefined,
+    iteration: number,
+  ): Promise<AgentStepReviewResult> {
+    const fallback: AgentStepReviewResult = {
+      score: 60,
+      reason: 'Supervisor 未返回结构化评分，当前输出按已有验收证据继续。',
+      nextIterationPrompt: '',
+      decision: 'complete',
+    };
+    if (!this.currentSupervisorAgent) return fallback;
+    const prompt = [
+      `你是工作流 Supervisor ${this.currentSupervisorAgent}，请审查 Agent 节点「${step.name}」第 ${iteration} 轮执行结果。`,
+      '基于当前任务、输出和证据评分，不要求绝对正确。只指出会影响验收的具体问题。',
+      '当最低验收标准已经满足时直接 complete。只有存在可修复且影响结果的缺陷时才 iterate。',
+      '请严格输出 JSON，不要附加 Markdown：',
+      '{"score":0,"reason":"","nextIterationPrompt":"","decision":"complete|iterate|escalate"}',
+      `任务要求：${requirements || step.task || step.name}`,
+      `Agent 输出：\n${String(output || '[无输出]').slice(0, 12000)}`,
+    ].join('\n\n');
+    try {
+      const response = await this.queryAgentWithTranscript(this.currentSupervisorAgent, prompt, config);
+      const parsed = this.extractJsonObject(response.content);
+      const score = Number(parsed?.score);
+      if (!Number.isFinite(score)) return fallback;
+      const normalized = Math.max(0, Math.min(100, Math.round(score)));
+      const decision = parsed?.decision === 'iterate' || parsed?.decision === 'escalate' || parsed?.decision === 'complete'
+        ? parsed.decision
+        : normalized < (step.review?.scoreThreshold ?? 60) ? 'iterate' : 'complete';
+      return {
+        score: normalized,
+        reason: typeof parsed?.reason === 'string' && parsed.reason.trim() ? parsed.reason.trim() : fallback.reason,
+        nextIterationPrompt: typeof parsed?.nextIterationPrompt === 'string' ? parsed.nextIterationPrompt.trim() : '',
+        decision,
+      };
+    } catch (error) {
+      this.emit('log', {
+        level: 'warning',
+        message: `Agent 节点评审失败，按当前证据继续：${error instanceof Error ? error.message : String(error)}`,
+      });
+      return fallback;
+    }
+  }
+
   private async collectSupervisorReview(
     type: 'state-review' | 'checkpoint-advice',
     state: StateMachineState,
@@ -5904,7 +6039,7 @@ try {
         '并发执行不会等待兄弟分支输出；请只基于当前上下文完成本分支，后续串行步骤通过 Memory V2 接收已解析的交接。',
       ].filter(Boolean).join('\n');
       try {
-        const output = await this.executeWorkflowStepDispatch(step, state, config, requirements, extraContext, useVerdict);
+        const output = await this.reviewAgentStepWithSupervisor(step, state, config, requirements, extraContext, useVerdict);
         const parsed = isSubworkflowStep(step)
           ? this.extractJsonObject(extractTaggedBlock(output, 'subworkflow-result') || '')
           : this.extractJsonObject(output);
@@ -6328,7 +6463,7 @@ try {
           break;
         }
         const evidenceContext = this.buildAdversarialEvidenceContext(step, runtimeEvidence);
-        const output = await this.executeWorkflowStepDispatch(step, state, config, requirements, evidenceContext, useSegmentVerdict);
+        const output = await this.reviewAgentStepWithSupervisor(step, state, config, requirements, evidenceContext || '', useSegmentVerdict);
         if (stepGeneration !== this.runtimeGeneration || stateGeneration !== this.runtimeGeneration) {
           this.emit('log', {
             level: 'warning',
@@ -6535,6 +6670,14 @@ try {
   ): Promise<string> {
     if (isSubworkflowStep(step)) {
       return this.executeSubworkflowStep(step, state, config, requirements, extraContext, useVerdict);
+    }
+    if (step.type === 'script') {
+      const outcome = await this.executeScriptStep(step, state, config);
+      if (outcome.cancelled) return '';
+      if (outcome.action === 'stop' || outcome.action === 'transition') {
+        throw new Error(outcome.summary);
+      }
+      return outcome.summary;
     }
     const pending = this.pendingScriptResults;
     if (!pending.length) return this.executeStep(step, state, config, requirements, extraContext);
@@ -8419,7 +8562,22 @@ try {
     callerRunId?: string | null,
   ): Promise<string> {
     if (isLightweightWorkflowConfig(config)) {
-      return this.buildLightweightTasklistContext(step, state, config, requirements, extraContext, memoryContext);
+      const taskContext = await this.buildLightweightTasklistContext(step, state, config, requirements, extraContext, memoryContext);
+      const runId = callerRunId || this.currentRunId || 'pending-run';
+      const boardPrompt = buildRunBoardMarkdownPrompt({
+        runId,
+        workflowTitle: config.workflow.name || state.name,
+        workflowStatus: this.status || 'running',
+        requirements,
+        nodes: [{
+          id: step.id || `${state.name}:${step.name}`,
+          title: step.name,
+          kind: step.type === 'script' ? 'script' : step.type === 'subworkflow' ? 'subworkflow' : 'agent',
+          status: 'running',
+          attempt: 1,
+        }],
+      });
+      return `${taskContext}\n\n# Markdown 运行看板提示词\n${boardPrompt}`;
     }
 
     const stepRunId = callerRunId !== undefined ? callerRunId : this.currentRunId;

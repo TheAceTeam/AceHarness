@@ -76,7 +76,7 @@ describe('LightweightWorkflowDesignPanel', () => {
     expect(hasLightweightWorkflowTopology(states)).toBe(true);
   });
 
-  test('does not offer the system Supervisor as a lightweight execution Agent', () => {
+  test('uses the shared canvas entry and keeps the system Supervisor out of executable nodes', () => {
     render(
       <LightweightWorkflowDesignPanel
         states={createStates()}
@@ -88,50 +88,23 @@ describe('LightweightWorkflowDesignPanel', () => {
       />,
     );
 
-    const selector = screen.getByLabelText('执行 Agent') as HTMLSelectElement;
-    const optionValues = Array.from(selector.options, (option) => option.value);
-    expect(optionValues).toContain('developer');
-    expect(optionValues).not.toContain('default-supervisor');
+    expect(screen.getByRole('region', { name: '轻量工作流画布' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Agent' })).toBeInTheDocument();
+    expect(screen.queryByText('default-supervisor')).not.toBeInTheDocument();
   });
 
-  test('normalizes edits without allowing topology or required-skill removal', () => {
-    const onStatesChange = vi.fn();
-    function StatefulPanel() {
-      const [states, setStates] = React.useState(createStates());
-      return (
-        <LightweightWorkflowDesignPanel
-          states={states}
-          onStatesChange={(nextStates) => {
-            onStatesChange(nextStates);
-            setStates(nextStates);
-          }}
-          availableAgents={[{ name: 'developer' }, { name: 'tester' }]}
-        />
-      );
-    }
-
+  test('exposes branch, join and review controls through the shared canvas', () => {
     render(
-      <StatefulPanel />,
+      <LightweightWorkflowDesignPanel
+        states={createStates()}
+        onStatesChange={vi.fn()}
+        availableAgents={[{ name: 'developer' }]}
+      />,
     );
 
-    fireEvent.change(screen.getByLabelText('执行 Agent'), { target: { value: 'tester' } });
-    fireEvent.change(screen.getByLabelText('完整目标'), { target: { value: '更新后的任务' } });
-    expect(screen.queryByLabelText('步骤 Skills')).not.toBeInTheDocument();
-
-    const nextStates = onStatesChange.mock.calls.at(-1)?.[0];
-    expect(nextStates).toHaveLength(1);
-    expect(nextStates[0]).toMatchObject({
-      isInitial: true,
-      isFinal: true,
-      transitions: [],
-    });
-    expect(nextStates[0].steps).toHaveLength(1);
-    expect(nextStates[0].steps[0]).toMatchObject({
-      type: 'agent',
-      agent: 'tester',
-      task: '更新后的任务',
-    });
-    expect(nextStates[0].steps[0].skills).toEqual([LIGHTWEIGHT_TASKLIST_SKILL]);
-    expect(nextStates[0].steps[0].specTaskBinding).toBeUndefined();
+    expect(screen.getByRole('button', { name: '并发分支' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '汇合' })).toBeInTheDocument();
+    fireEvent.click(screen.getByText('执行任务'));
+    expect(screen.getByText(/Supervisor 审查/)).toBeInTheDocument();
   });
 });

@@ -14727,6 +14727,13 @@ export default function WorkbenchPage({
                         onStatesChange={(states: any) => {
                           const newConfig = JSON.parse(JSON.stringify(editingConfig));
                           newConfig.workflow.states = states;
+                          if (isLightweightWorkflow) {
+                            newConfig.workflow.lightweight = {
+                              ...(newConfig.workflow.lightweight || {}),
+                              editor: 'canvas',
+                              version: 1,
+                            };
+                          }
                           dispatch({ type: 'SET_EDITING_CONFIG', payload: newConfig });
                         }}
                         availableAgents={agentConfigs}

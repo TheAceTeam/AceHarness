@@ -45,6 +45,7 @@ import {
 } from '@/client/query/agents';
 import { useEngineConfigQuery } from '@/client/query/engines';
 import { useAgentConfigRows, useSyncAgentConfigsToDb } from '@/client/db/collections';
+import type { MarketplaceAgent, MarketplaceSourceConfig } from '@/types/marketplace';
 
 const CATEGORIES = ['通用协作', '研究', '分析', '产品', '体验设计', '内容', '架构', '编码', '测试', '性能', '问题诊断', '审查', '文档', '系统协调', '其他'];
 const EMPTY_AGENTS: AgentConfig[] = [];
@@ -91,6 +92,13 @@ export default function AgentsManager({
   const [agentSortKey, setAgentSortKey] = useState<AgentSortKey>('name');
   const [agentSortDirection, setAgentSortDirection] = useState<'asc' | 'desc'>('asc');
   const [visibleAgentColumnIds, setVisibleAgentColumnIds] = useState<string[]>(['agent', 'team', 'category', 'temperature', 'tags']);
+  const [agentView, setAgentView] = useState<'local' | 'market'>('local');
+  const [marketSources, setMarketSources] = useState<MarketplaceSourceConfig[]>([]);
+  const [marketSource, setMarketSource] = useState('');
+  const [marketKeyword, setMarketKeyword] = useState('');
+  const [marketAgents, setMarketAgents] = useState<MarketplaceAgent[]>([]);
+  const [marketPreviews, setMarketPreviews] = useState<Record<string, { status: string; changedLines: number; localVersion?: string }>>({});
+  const [marketLoading, setMarketLoading] = useState(false);
   const archiveInputRef = useRef<HTMLInputElement | null>(null);
   const highlightedAgentLookupRef = useRef('');
   const agentsQuery = useAgentsQuery();
@@ -119,6 +127,58 @@ export default function AgentsManager({
   const agentError = agentsQuery.error instanceof Error ? agentsQuery.error.message : null;
   const refreshAgents = async () => {
     await agentsQuery.refetch();
+  };
+
+  useEffect(() => {
+    if (agentView !== 'market') return;
+    void fetch('/api/marketplace/sources').then((response) => response.json()).then((body) => {
+      const sources = (body.sources || []).filter((source: MarketplaceSourceConfig) => source.protocol === 'git-repo' && source.resourceTypes?.includes('agent'));
+      setMarketSources(sources);
+      setMarketSource((current) => current || sources[0]?.id || '');
+    }).catch(() => setAlertMessage('无法加载 Agent 市场来源。'));
+  }, [agentView]);
+
+  const searchMarketAgents = async () => {
+    if (!marketSource) return;
+    setMarketLoading(true);
+    try {
+      const response = await fetch('/api/marketplace/agents', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: marketSource, keyword: marketKeyword, pageNum: 1, pageSize: 50 }) });
+      const body = await response.json();
+      if (!response.ok || !body.success) throw new Error(body.error || '搜索失败');
+      setMarketAgents(body.data?.agents || []);
+    } catch (error) {
+      setAlertMessage(error instanceof Error ? error.message : '搜索 Agent 市场失败。');
+    } finally {
+      setMarketLoading(false);
+    }
+  };
+
+  const installMarketAgent = async (agent: MarketplaceAgent) => {
+    try {
+      const previewResponse = await fetch('/api/marketplace/agents/preview', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: marketSource, agentId: agent.name }) });
+      const previewBody = await previewResponse.json();
+      if (!previewResponse.ok || !previewBody.success) throw new Error(previewBody.error || '安装前预览失败');
+      setMarketPreviews((current) => ({ ...current, [agent.id]: previewBody.data }));
+      if (previewBody.data.status === 'local-modified') throw new Error(`本地 Agent ${agent.name} 已被修改，请先人工确认后再覆盖。`);
+      const response = await fetch('/api/marketplace/agents/install', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: marketSource, agentId: agent.name }) });
+      const body = await response.json();
+      if (!response.ok || !body.success) throw new Error(body.error || '安装失败');
+      toast('success', `已安装 ${agent.name}`);
+      await agentsQuery.refetch();
+    } catch (error) {
+      setAlertMessage(error instanceof Error ? error.message : '安装 Agent 失败。');
+    }
+  };
+
+  const previewMarketAgent = async (agent: MarketplaceAgent) => {
+    try {
+      const response = await fetch('/api/marketplace/agents/preview', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: marketSource, agentId: agent.name }) });
+      const body = await response.json();
+      if (!response.ok || !body.success) throw new Error(body.error || '预览失败');
+      setMarketPreviews((current) => ({ ...current, [agent.id]: body.data }));
+    } catch (error) {
+      setAlertMessage(error instanceof Error ? error.message : 'Agent 预览失败。');
+    }
   };
 
   useEffect(() => {
@@ -894,7 +954,46 @@ export default function AgentsManager({
           )}
         />
 
+        <div className="flex items-center gap-2" role="tablist" aria-label="Agent 来源">
+          <Button size="sm" variant={agentView === 'local' ? 'secondary' : 'outline'} onClick={() => setAgentView('local')}>我的 Agent</Button>
+          <Button size="sm" variant={agentView === 'market' ? 'secondary' : 'outline'} onClick={() => setAgentView('market')}>Agent 市场</Button>
+        </div>
+
         <section className={cn('flex-1', embedded ? 'pb-20' : 'pb-28')}>
+          {agentView === 'market' ? (
+            <div className="space-y-4" data-testid="agent-market-panel">
+              <DataCard>
+                <DataCardHeader>
+                  <DataCardTitle>Agent 市场</DataCardTitle>
+                  <DataCardDescription>从已配置的 Git 仓库搜索并安装 Agent；安装前会校验 YAML 和来源 provenance。</DataCardDescription>
+                </DataCardHeader>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <select className="h-10 min-w-56 rounded-lg border border-border bg-background px-3 text-sm" value={marketSource} onChange={(event) => setMarketSource(event.target.value)} aria-label="Agent 市场来源">
+                    <option value="">选择市场来源</option>
+                    {marketSources.map((source) => <option key={source.id} value={source.id}>{source.label || source.id}</option>)}
+                  </select>
+                  <Input className="h-10 max-w-sm" placeholder="搜索 Agent、标签或描述" value={marketKeyword} onChange={(event) => setMarketKeyword(event.target.value)} />
+                  <Button onClick={() => void searchMarketAgents()} disabled={!marketSource || marketLoading}>
+                    {marketLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}搜索
+                  </Button>
+                </div>
+              </DataCard>
+              {marketAgents.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">选择来源并搜索 Agent</div>
+              ) : (
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {marketAgents.map((agent) => (
+                    <DataCard key={agent.id}>
+                      <DataCardHeader><DataCardTitle>{agent.name}</DataCardTitle><DataCardDescription>{agent.description || '暂无描述'}</DataCardDescription></DataCardHeader>
+                      <DataCardMeta className="mt-2">版本 {agent.version} · {agent.source}</DataCardMeta>
+                      {marketPreviews[agent.id] ? <p className="mt-2 text-xs text-muted-foreground">{marketPreviews[agent.id].status} · 变更 {marketPreviews[agent.id].changedLines} 行{marketPreviews[agent.id].localVersion ? ` · 本地 ${marketPreviews[agent.id].localVersion}` : ''}</p> : null}
+                      <DataCardActions className="mt-4 justify-between"><div className="flex flex-wrap gap-1">{(agent.tags || []).map((tag) => <Badge key={tag} variant="outline">{tag}</Badge>)}</div><div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => void previewMarketAgent(agent)}>预览</Button><Button size="sm" onClick={() => void installMarketAgent(agent)}>安装</Button></div></DataCardActions>
+                    </DataCard>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
           <div className="space-y-10">
             {loading ? (
               <div className="flex items-center justify-center h-64">
@@ -1057,9 +1156,10 @@ export default function AgentsManager({
               )
             )}
           </div>
+          )}
         </section>
 
-        {filteredAgents.length > 0 ? (
+        {agentView === 'local' && filteredAgents.length > 0 ? (
           <BulkActionBar
             selectedCount={selectedAgentNames.length}
             onClear={() => setSelectedAgentNames([])}

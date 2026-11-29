@@ -28,11 +28,11 @@ export async function getMarketplaceSource(id: string): Promise<MarketplaceSourc
 
 export function parseMarketplaceSource(value: unknown): MarketplaceSourceConfig {
   if (!value || typeof value !== 'object') throw new Error('请填写市场名称、协议和地址。');
-  const { label, protocol, url } = value as Record<string, unknown>;
+  const { label, protocol, url, ref, manifestPath, resourceTypes } = value as Record<string, unknown>;
   if (typeof label !== 'string' || !label.trim() || label.trim().length > 80) {
     throw new Error('市场名称须为 1 至 80 个字符。');
   }
-  if (protocol !== 'matrix' && protocol !== 'skillhub' && protocol !== 'catalog') throw new Error('请选择市场协议。');
+  if (protocol !== 'matrix' && protocol !== 'skillhub' && protocol !== 'catalog' && protocol !== 'git-repo') throw new Error('请选择市场协议。');
   let target: URL;
   try {
     target = new URL(typeof url === 'string' ? url.trim() : '');
@@ -44,7 +44,30 @@ export function parseMarketplaceSource(value: unknown): MarketplaceSourceConfig 
   }
   const address = protocol === 'catalog' ? target.href : target.href.replace(/\/+$/, '');
   const hash = createHash('sha256').update(protocol + ':' + address).digest('hex').slice(0, 12);
-  return { id: 'custom-' + hash, label: label.trim(), protocol, url: address, builtin: false };
+  const normalizedResourceTypes: Array<'skill' | 'agent'> = resourceTypes === undefined
+    ? protocol === 'git-repo' ? ['agent'] : ['skill']
+    : Array.isArray(resourceTypes)
+      ? resourceTypes.filter((item): item is 'skill' | 'agent' => item === 'skill' || item === 'agent')
+      : [];
+  if (normalizedResourceTypes.length === 0) throw new Error('至少声明一种市场资源类型。');
+  if (protocol === 'git-repo' && ref !== undefined && (typeof ref !== 'string' || !/^[A-Za-z0-9._/-]{1,120}$/.test(ref))) {
+    throw new Error('代码仓库 ref 格式无效。');
+  }
+  if (protocol === 'git-repo' && manifestPath !== undefined && (typeof manifestPath !== 'string' || !manifestPath.trim() || manifestPath.includes('..') || manifestPath.startsWith('/'))) {
+    throw new Error('manifest 路径无效。');
+  }
+  return {
+    id: 'custom-' + hash,
+    label: label.trim(),
+    protocol,
+    url: address,
+    builtin: false,
+    ...(protocol === 'git-repo' ? {
+      ref: typeof ref === 'string' && ref.trim() ? ref.trim() : 'main',
+      manifestPath: typeof manifestPath === 'string' && manifestPath.trim() ? manifestPath.trim() : 'aceharness-market.yaml',
+    } : {}),
+    resourceTypes: normalizedResourceTypes,
+  };
 }
 
 let pendingWrite: Promise<void> = Promise.resolve();

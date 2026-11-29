@@ -1662,7 +1662,16 @@ function assembleLightweightWorkflowConfig(state: WorkflowCreationState, input: 
       description: input.description || input.requirements || LIGHTWEIGHT_WORKFLOW_DESCRIPTION,
       mode: 'state-machine',
       profile: LIGHTWEIGHT_WORKFLOW_PROFILE,
-      lightweight: {},
+      lightweight: { editor: 'canvas', version: 1 },
+      supervisor: {
+        enabled: true,
+        agent: supervisorAgent,
+        stageReviewEnabled: true,
+        stageReviewAsync: true,
+        checkpointAdviceEnabled: true,
+        scoringEnabled: true,
+        experienceEnabled: true,
+      },
       states: [{
         name: '执行',
         description: LIGHTWEIGHT_WORKFLOW_DESCRIPTION,

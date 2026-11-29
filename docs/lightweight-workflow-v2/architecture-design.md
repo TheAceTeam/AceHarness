@@ -1,18 +1,18 @@
 # 统一画布、轻量工作流与 Agent 市场详细设计
 
-Updated: 2026-11-28
+Updated: 2026-11-29
 
 ## 1. 目标和设计结论
 
 本设计解决三个相互关联的问题：
 
-1. 轻量工作流从“一个 Agent 加任务清单”扩展为可视化的多节点、多 Agent、脚本编排。
+1. 轻量工作流从“一个 Agent 加任务清单”扩展为可视化的多节点、多 Agent、脚本编排，并支持分支、汇合和真实并发。
 2. 状态机编辑器采用同一套画布视觉和交互，但保留状态内多步骤、并发、审核和状态转移能力。
 3. 轻量工作流可以把另一个轻量工作流或状态机工作流作为 `Subworkflow` 节点调用。
 4. 在 Agent 页面内增加 Agent 市场，支持从代码仓库搜索、安装、更新和回滚 Agent；技能市场仍然只负责 Skill。
 5. 增加 `aceharness-skill-to-workflow`，把满足条件的流程型 Skill 转换成可审阅的轻量工作流，并把运行节点、任务清单、证据和产物投影到现有看板。
 
-核心结论是：**统一编辑器和画布数据结构，复用现有状态机执行设施，通过编译器把画布图映射到现有运行配置；不新建一套并行运行时。**
+核心结论是：**统一编辑器和画布数据结构，把状态机作为唯一运行语义。轻量只是状态机超集能力的简化编辑入口，画布通过编译器生成状态机配置和不可变运行快照；不新建轻量专用运行时。**
 
 本阶段只确定协议、边界、迁移方式和实施任务，不修改业务代码。
 
@@ -22,11 +22,11 @@ Updated: 2026-11-28
 
 当前轻量模式由 `src/lib/workflow/lightweight.ts`、`src/lib/ai/workflow-creation-items.ts` 和 `src/lib/core/schemas.ts` 共同约束：
 
-- 一个状态同时作为初始状态和终态。
-- 只有一个 Agent 步骤。
-- 没有状态转移。
-- 旧配置不允许 Script 和 Subworkflow 步骤；新的画布执行 profile 将通过编译边界逐步放开这些节点。
+- 旧轻量配置只有一个状态、一个 Agent 步骤且没有状态转移。
+- 旧轻量配置会破坏性迁移为新的 Canvas/state-machine 配置。新的轻量入口不再使用旧的单步骤 schema 约束。
+- 新轻量图支持 Agent、Script、Subworkflow、Branch、Join 和并发分支。
 - 自动带有 `aceharness-tasklist` 技能。
+- 默认启用 Supervisor。每个 Agent 节点可以开启审查，审查开启后 Supervisor 在节点完成后输出 0–100 分数和理由，低于 60 分触发有限迭代。
 - 任务由任务清单动态拆分、调度和验收。
 
 编辑页 `LightweightWorkflowDesignPanel` 当前只编辑一个 Agent 和一段任务描述。它更接近“任务清单入口”而不是流程图。
@@ -44,7 +44,22 @@ Updated: 2026-11-28
 - 状态级审核/对抗策略。
 - 现有 React Flow 图形面板和节点检查器。
 
-因此轻量升级的重点是表达和编译，不是重新实现执行器。
+因此轻量升级的重点是表达和编译。新图直接复用状态机的状态转移、并行组、Join policy、Subworkflow 和执行快照能力。已有状态机配置不经过轻量迁移，也不改变其运行语义。
+
+### 2.4 Supervisor 审查与迭代
+
+轻量工作流的 Supervisor 服务属于轻量编辑入口的默认运行设置。每个 Agent 节点增加 `reviewEnabled` 开关，新建节点默认关闭，关闭时保持普通节点完成语义，开启时在节点完成后执行一次 Supervisor 评审。默认最多迭代 3 轮，连续 2 轮没有实质进展时升级。
+
+评审结果至少包含：
+
+- `score`，范围为 0–100。
+- `reason`，说明分数依据和缺失证据。
+- `nextIterationPrompt`，指出下一轮应修改的具体目标。
+- `decision`，取 `complete`、`iterate` 或 `escalate`。
+
+评审提示词应明确要求 Supervisor：基于当前节点产物、任务证据和验收标准评分；优先指出一到三个最有影响的改进动作；证据满足最低验收标准时给出 `complete`；只有存在可修复且影响结果的缺陷时给出 `iterate`；无法判断时说明缺失证据并给出一次可执行的补证动作。提示词不得要求“绝对正确”、无限补充背景或把一般性建议当成阻塞条件。
+
+分数低于 60 时进入下一轮，分数达到 60 时允许节点完成。为了避免循环，节点必须有最大迭代次数、单轮进展指纹和升级路径。达到上限、连续两轮没有实质变化或 Supervisor 无法基于证据评分时，运行转为人工处理或失败状态。评审提示词应要求具体、可验证、可执行的反馈，并允许在证据充分时直接完成。
 
 ### 2.3 参考组件的可复用部分
 
@@ -80,7 +95,7 @@ Canvas Document 允许编辑器持有布局和展示信息；Canvas IR 只保留
 以下是设计级 TypeScript 形状，字段名在 Task 01 中冻结后再实现：
 
 ```ts
-type CanvasExecutionProfile = 'lightweight-dag' | 'state-machine';
+type CanvasExecutionProfile = 'state-machine-canonical';
 
 type CanvasNodeKind =
   | 'start'
@@ -118,6 +133,13 @@ interface WorkflowCanvasNode {
     model?: string;
     effort?: string;
     skills?: string[];
+    reviewEnabled?: boolean;
+    supervisor?: {
+      scoreThreshold?: 60;
+      maxIterations?: number;
+      noProgressLimit?: number;
+      onExhausted?: 'escalate' | 'fail' | 'continue';
+    };
   };
   subworkflow?: {
     workflowRef: string;
@@ -135,7 +157,8 @@ interface WorkflowCanvasNode {
     timeoutSeconds?: number;
     onFailure?: 'stop' | 'continue' | 'transition';
   };
-  branch?: { expression: string; outputNames: string[] };
+  branch?: { expression?: string; outputNames: string[]; concurrent: true };
+  join?: { policy: 'all' | 'any' | 'quorum' | 'manual'; quorum?: number; timeoutSeconds?: number };
   visual?: {
     category?: 'trigger' | 'agent' | 'integration' | 'review' | 'delivery';
     icon?: string;
@@ -170,28 +193,36 @@ interface WorkflowCanvasGroup {
 
 ### 3.3 配置存储建议
 
-现有 `workflow.mode` 保持不变：
+新工作流以 Canvas Document 保存编辑模式和布局，编译后的运行快照统一使用 `workflow.mode: state-machine`。轻量只是创建和编辑时的低配置入口，状态机是运行语义的超集。旧 `workflow.mode: state-machine` 配置继续按原 schema 和入口运行，旧 lightweight 配置在读取或首次保存时执行一次破坏性迁移。
 
-- `lightweight`：用户看到的轻量工作流产品模式。
-- `state-machine`：用户看到的状态机产品模式。
-
-新增版本化的 `workflow.canvas` 编辑器字段。为了兼容当前 `workflow.profile: lightweight` 的严格校验，画布执行配置应使用独立的 `workflow.canvas.executionProfile`，不要直接重定义现有 `workflow.profile` 的含义：
+Canvas Document 示例：
 
 ```yaml
 workflow:
-  mode: lightweight
-  profile: lightweight                 # 旧配置仍然有效
+  mode: lightweight                    # 编辑入口标识
   canvas:
     schemaVersion: 1
-    executionProfile: lightweight-dag
+    executionProfile: state-machine-canonical
     nodes:
       - { id: start, kind: start, title: 开始, position: { x: 0, y: 0 } }
+      - { id: agent, kind: agent, title: 执行, position: { x: 120, y: 0 }, agent: { name: generalist }, reviewEnabled: false }
       - { id: end, kind: end, title: 完成, position: { x: 240, y: 0 } }
     edges:
-      - { id: e1, source: start, target: end }
+      - { id: e1, source: start, target: agent }
+      - { id: e2, source: agent, target: end }
 ```
 
-上例只展示配置外壳。可运行的首版轻量图在 Start 与 End 之间至少包含一个可执行节点。旧配置没有 `canvas` 时，读取适配器生成 Start → Agent → End 图。升级保存后，轻量图成为执行定义，运行前编译到现有执行设施。旧单步骤约束留在读取和迁移边界。校验、任务清单注入、启动、恢复及工作台可以重构。旧历史按原记录读取，升级前已启动的运行按原执行协议完成或恢复。状态机仍以既有状态、步骤和转移配置为执行定义，画布负责编辑投影及布局。
+编译后的运行配置示例：
+
+```yaml
+workflow:
+  mode: state-machine
+  states: [...]                         # 由 Canvas IR 编译
+  concurrency: {...}
+  supervisor: {...}
+```
+
+旧 lightweight 配置没有 `canvas` 时，迁移适配器生成 Start → Agent → End，并写入 canonical state-machine 配置。旧 lightweight 的单步骤校验、隐式运行路径和旧 profile 不再作为新配置约束。旧 state-machine 配置没有 `canvas` 时继续按原记录读取、保存、运行和恢复。
 
 ## 4. 轻量与状态机的映射关系
 
@@ -209,15 +240,15 @@ Start → Agent(tasklist skill) → End
 
 ### 4.2 轻量新图到运行配置
 
-第一阶段只允许以下约束：
+新轻量图使用以下约束：
 
 - 恰好一个 Start 和一个 End。
 - 所有节点可达。
-- 图必须是一条顺序链，每个中间节点各有一条入边和出边。
+- 图可以包含有向无环的分支和汇合。分支表示并发 fan-out，汇合携带 `all`、`any`、`quorum` 或 `manual` Join policy。
 - Agent 节点可配置不同 Agent。
 - Script 节点复用现有脚本配置，但先按顺序执行。
-- Subworkflow 节点可以引用一个轻量或状态机工作流，并作为一个有独立 run 边界的顺序节点执行。
-- Branch、Join 和轻量图并发留待后续交付。
+- Subworkflow 节点可以引用一个轻量或状态机工作流，并作为一个有独立 run 边界的节点执行。它可以位于并发分支中。
+- 分支内节点按状态机并行组真实并发执行，汇合只在其 Join policy 满足后继续。失败策略、超时和人工汇合沿用状态机语义。
 
 Subworkflow 的第一阶段约束：
 
@@ -227,7 +258,7 @@ Subworkflow 的第一阶段约束：
 - 子工作流失败由节点自己的 `onFailure` 决定；不能把子工作流内部的失败步骤伪装成父图普通节点。
 - 依赖图必须无环，并且运行时有最大嵌套深度，防止 A → B → A 或无限嵌套。
 
-顺序图编译为一个执行计划，或者编译为一个内部的状态机快照。运行记录保存编译后的节点映射，原始画布后续修改不会影响当前运行。
+画布图编译为状态机配置快照。运行记录保存编译后的节点映射，原始画布后续修改不会影响当前运行。
 
 ### 4.3 状态机配置到画布
 
@@ -255,13 +286,14 @@ State A ───────→ State B
 
 编译器至少需要提供：
 
-- `canvas -> lightweight execution plan`。
 - `canvas -> state-machine config/snapshot`。
 - `legacy lightweight config -> canvas`。
 - `legacy state-machine config -> canvas`。
 - `canvas validation`。
 - Subworkflow 引用解析、版本/内容 hash 固定、输入输出映射和嵌套环检测。
 - 节点 ID 与 state/step ID 的稳定映射。
+
+实现必须以 `canvas -> state-machine config/snapshot` 为唯一可运行路径，不再定义 lightweight 专用执行计划。
 
 编译失败必须返回节点级错误和边级错误，编辑器可以定位到具体卡片或连接线，不能只显示一个通用“配置无效”。
 
@@ -419,7 +451,7 @@ Agent 卡片增加：版本、来源仓库、依赖、安装状态、更新状�
 
 ### 7.1 aceharness-skill-to-workflow
 
-在已安装 Skill 的详情提供“转换为工作流”，读取 SKILL.md 和用户选定的包内引用，进入现有创建流程并生成 Canvas Document 草案。可选的 `workflow` frontmatter 可声明输入、输出和验收要求。纯知识类 Skill 给出不适合转换的原因。正文推断逐项标记来源章节、推断或缺失，按可验收阶段划分 Agent、Script 或引用明确的子工作流节点。阶段内动态拆解仍由 Agent 节点的任务清单承担。首版生成顺序图，遇到无法表达的分支标记待补充。
+在已安装 Skill 的详情提供“转换为工作流”，读取 SKILL.md 和用户选定的包内引用，进入现有创建流程并生成 Canvas Document 草案。可选的 `workflow` frontmatter 可声明输入、输出和验收要求。纯知识类 Skill 给出不适合转换的原因。正文推断逐项标记来源章节、推断或缺失，按可验收阶段划分 Agent、Script、Branch、Join 或引用明确的子工作流节点。阶段内动态拆解仍由 Agent 节点的任务清单承担。无法表达的循环或缺失条件标记为待补充。
 
 草案展示节点、输入输出、依赖、脚本内容和待补充项。转换时只读取源材料，执行走确认保存后的正常运行入口。缺少必填配置的草案无法运行。生成结果走手工创建图的同一套校验和编译。
 
@@ -427,16 +459,17 @@ Agent 卡片增加：版本、来源仓库、依赖、安装状态、更新状�
 
 ### 7.2 工作台看板
 
-沿用现有看板入口，扩展 `LightweightTaskBoard` 和证据适配器，允许重构单步骤假设。运行画布按依赖展示节点，看板按状态展示同一批节点，点击时双向定位。手工创建和 Skill 生成的流程走同一条运行链路。
+沿用现有 Markdown 看板入口，不扩展出第二套运行投影。轻量工作流和 Skill 转换流程通过提示词要求子 Agent 生成结构稳定的 Markdown，看板布局由 Markdown 标题、表格、状态标记和证据链接表达。画布只负责设计和运行入口，运行看板不复制 React Flow。
 
-| 层级 | 卡片或详情 | 状态依据 |
-| --- | --- | --- |
-| 工作流节点 | Agent、脚本、子工作流，展示耗时、失败原因、日志和产物 | 编译快照的节点 ID 与持久化运行状态 |
-| Agent 节点内部任务 | 展开任务、负责人、依赖及验收证据 | 对应节点和尝试下的任务清单及工具事件 |
-| 脚本详情 | 退出状态、输出和产物引用 | 现有脚本执行结果 |
-| 子工作流详情 | 子运行摘要及跳转 | 父节点记录的 childRunId 和结果 |
+Markdown 至少包含：
 
-节点按 `runId + nodeId` 标识，`attemptId` 区分重试，任务再附加 `taskId`。共享投影先读带游标的持久化快照，再接续事件。重复事件去重，断线或出现事件缺口时重读快照。切换、重开或删除 run 时清理其作用域数据，忽略已离开 run 的迟到结果。待执行、进行中、阻塞、完成和失败由运行记录映射，取消和跳过保留明确标签。缺少证据显示未记录。节点和任务分别统计进度，子任务不重复计入节点完成度。首版看板只读，运行操作继续通过现有运行命令。
+- 工作流和当前运行摘要。
+- 节点、分支、汇合和 Join policy 状态。
+- Agent 节点任务清单、证据、日志和产物引用。
+- Supervisor 分数、理由、迭代轮次、下一轮目标和升级结果。
+- 脚本失败、子运行、重试、缺失证据和人工处理标记。
+
+提示词必须允许子 Agent 在证据充分时完成，不得要求无限补充材料。Markdown 更新应按运行和节点标识定位区块，避免重复事件导致内容串联。现有 Markdown 渲染、历史读取和运行入口负责展示与跳转。
 
 ## 8. 校验和闭环
 
@@ -458,18 +491,19 @@ Agent 卡片增加：版本、来源仓库、依赖、安装状态、更新状�
 
 1. 冻结 Canvas IR、存储字段、ID 策略和迁移规则。
 2. 实现旧配置适配器和编译边界，但先保持现有运行行为。
-3. 让轻量支持多 Agent 顺序图、Script 节点和顺序 Subworkflow 节点。
-4. 让状态机映射到相同画布，并保留 group/并发/审核语义。
-5. 建设共享 React Flow 画布和右侧检查器。
-6. 建设公开 Git 仓库 Agent 市场的搜索、安装、更新和回滚。
-7. 接入 Skill 转换草案、来源差异和工作台看板投影。
-8. 验证配置迁移、嵌套执行、转换到看板、市场安装和回滚。
+3. 让轻量通过 state-machine canonical config 支持多 Agent、Script、Subworkflow、Branch、Join 和真实并发。
+4. 加入轻量默认 Supervisor、Agent 审查开关、0–100 评分、60 分迭代阈值和有限升级策略。
+5. 让状态机映射到相同画布，并保留 group/并发/审核语义。
+6. 建设共享 React Flow 画布和右侧检查器，适配两个参考组件的视觉与交互结构。
+7. 建设公开 Git 仓库 Agent 市场的搜索、安装、更新和回滚，并固定 Workbuddy 专家 YAML fixture。
+8. 接入 Skill 转换草案和来源差异，使用提示词生成 Markdown 运行看板。
+9. 验证配置迁移、嵌套执行、分支汇合并发、Supervisor 迭代、Markdown 重放、市场安装和回滚。
 
 ## 10. 主要风险
 
 - 把轻量直接改成状态机 YAML 会让两种模式的边界消失；通过 Canvas IR 和编译边界隔离。
 - 画布布局和运行配置混在一起会导致运行中被编辑影响；运行必须保存快照。
 - Agent 市场直接覆盖本地 YAML 会损坏用户配置；必须使用 provenance、diff、备份和显式替换。
-- 一开始就支持任意环路和并发会让执行语义无法验证；第一阶段限定 DAG 顺序执行。
+- 一开始就支持任意环路会让执行语义无法验证；第一阶段支持 DAG 分支、汇合和真实并发，并限制循环只来自 Supervisor 的有界迭代。
 - 直接复制参考组件会引入第二套 React Flow API；只迁移视觉和交互结构。
 - 子工作流展开过早会造成图爆炸和运行边界丢失；第一阶段只显示为可配置节点，内部图在子工作流自己的编辑页查看。

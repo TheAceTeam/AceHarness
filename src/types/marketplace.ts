@@ -56,7 +56,7 @@ export interface MatrixSkill {
 }
 
 export type MarketplaceSource = string;
-export type MarketplaceProtocol = 'matrix' | 'skillhub' | 'catalog';
+export type MarketplaceProtocol = 'matrix' | 'skillhub' | 'catalog' | 'git-repo';
 
 export interface MarketplaceSourceConfig {
   id: MarketplaceSource;
@@ -64,6 +64,46 @@ export interface MarketplaceSourceConfig {
   protocol: MarketplaceProtocol;
   url: string;
   builtin: boolean;
+  ref?: string;
+  manifestPath?: string;
+  resourceTypes?: Array<'skill' | 'agent'>;
+}
+
+export interface AgentMarketplaceEntry {
+  id: string;
+  path: string;
+  version: string;
+  description?: string;
+  tags?: string[];
+  skills?: string[];
+}
+
+export interface AgentMarketplaceManifest {
+  kind: 'agent-market';
+  schemaVersion: 1;
+  name: string;
+  version: string;
+  description?: string;
+  agents: AgentMarketplaceEntry[];
+}
+
+export interface MarketplaceAgent {
+  source: MarketplaceSource;
+  id: string;
+  name: string;
+  version: string;
+  description?: string;
+  tags: string[];
+  skills: string[];
+  path: string;
+  installed?: boolean;
+  localModified?: boolean;
+  provenance?: {
+    ref: string;
+    commitHash?: string;
+    manifestHash: string;
+    installedAt: string;
+  };
 }
 
 export interface MarketplaceCategory {

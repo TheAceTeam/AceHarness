@@ -137,6 +137,12 @@ export const subworkflowRuntimeSchema = z.object({
 
 export const subworkflowReferenceSchema = z.object({
   configFile: z.string().min(1, '子工作流配置不能为空'),
+  workflowMode: z.enum(['lightweight', 'state-machine']).default('state-machine').optional(),
+  version: z.string().min(1).optional(),
+  snapshotPolicy: z.enum(['latest-compatible', 'pin-version', 'pin-content-hash']).default('pin-content-hash').optional(),
+  inputMapping: z.record(z.string(), z.string()).default({}).optional(),
+  outputMapping: z.record(z.string(), z.string()).default({}).optional(),
+  onFailure: z.enum(['stop', 'continue', 'transition']).default('stop').optional(),
   inputs: subworkflowInputsSchema,
   result: subworkflowResultMappingSchema,
   runtime: subworkflowRuntimeSchema,
@@ -156,6 +162,16 @@ export const workflowStepProvenanceSchema = z.object({
   managedRole: z.enum(['attacker', 'judge', 'standard-closer']).optional(),
   baselineHash: z.string().optional(),
 });
+
+export const workflowStepReviewSchema = z.object({
+  reviewEnabled: z.boolean().default(false),
+  scoreThreshold: z.number().int().min(0).max(100).default(60),
+  maxIterations: z.number().int().min(1).max(100).default(3),
+  noProgressLimit: z.number().int().min(1).max(20).default(2),
+  onExhausted: z.enum(['escalate', 'fail', 'continue']).default('escalate'),
+});
+
+export type WorkflowStepReview = z.infer<typeof workflowStepReviewSchema>;
 
 export type ReviewPolicy = z.infer<typeof reviewPolicySchema>;
 export type WorkflowStepProvenance = z.infer<typeof workflowStepProvenanceSchema>;
@@ -185,6 +201,9 @@ export interface WorkflowStep {
   script?: WorkflowScript;
   workflow?: string;
   subworkflow?: Partial<SubworkflowReference>;
+  inputMapping?: Record<string, string>;
+  outputMapping?: Record<string, string>;
+  onFailure?: 'stop' | 'continue' | 'transition';
   inputs?: SubworkflowInputs;
   result?: SubworkflowResultMapping;
   runtime?: SubworkflowRuntime;
@@ -196,6 +215,7 @@ export interface WorkflowStep {
   channelIds?: string[];
   specTaskBinding?: SpecTaskBinding;
   enableReviewPanel?: boolean;
+  review?: WorkflowStepReview;
   skills?: string[];
   provenance?: WorkflowStepProvenance;
 }
@@ -214,6 +234,9 @@ export const workflowStepSchema: z.ZodType<WorkflowStep> = z.object({
   script: workflowScriptSchema.optional(),
   workflow: z.string().optional(),
   subworkflow: subworkflowReferenceSchema.partial({ configFile: true }).optional(),
+  inputMapping: z.record(z.string(), z.string()).optional(),
+  outputMapping: z.record(z.string(), z.string()).optional(),
+  onFailure: z.enum(['stop', 'continue', 'transition']).optional(),
   inputs: subworkflowInputsSchema,
   result: subworkflowResultMappingSchema,
   runtime: subworkflowRuntimeSchema,
@@ -225,14 +248,12 @@ export const workflowStepSchema: z.ZodType<WorkflowStep> = z.object({
   channelIds: z.array(z.string()).optional(),
   specTaskBinding: specTaskBindingSchema.optional(),
   enableReviewPanel: z.boolean().optional(), // 是否启用会审模式
+  review: workflowStepReviewSchema.optional(),
   skills: z.array(z.string().min(1)).optional(),
   provenance: workflowStepProvenanceSchema.optional(),
 }).superRefine((step, ctx) => {
   if (step.type === 'script') {
     if (!step.script) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['script'], message: '请配置脚本内容与解释器' });
-    if (step.role || step.parallelGroup || step.concurrency?.groupId) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['script'], message: '脚本步骤按顺序执行，不能分配对抗角色或并发组' });
-    }
     return;
   }
   if (step.type === 'subworkflow') {
@@ -810,6 +831,13 @@ export const issueRoutingRuleSchema = z.object({
 
 // 状态机工作流配置 Schema
 const lightweightWorkflowConfigSchema = z.object({
+  /**
+   * `legacy` is the destructive single-step compatibility shape. `canvas` is
+   * the new lightweight authoring marker; it still executes through the
+   * canonical state-machine runtime.
+   */
+  editor: z.enum(['legacy', 'canvas']).default('legacy').optional(),
+  version: z.literal(1).optional(),
 }).optional();
 
 export const stateMachineWorkflowSchema = z.object({
@@ -848,7 +876,12 @@ export const stateMachineWorkflowSchema = z.object({
       });
     }
   }));
-  const isLightweight = workflow.profile === LIGHTWEIGHT_WORKFLOW_PROFILE;
+  const isCanvasLightweight = workflow.lightweight?.editor === 'canvas';
+  const isLightweight = workflow.profile === LIGHTWEIGHT_WORKFLOW_PROFILE || isCanvasLightweight;
+
+  if (isCanvasLightweight) {
+    return;
+  }
 
   if (!isLightweight) {
     if (workflow.lightweight) {

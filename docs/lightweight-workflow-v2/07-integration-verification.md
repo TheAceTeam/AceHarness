@@ -1,37 +1,33 @@
 # Task 07: 迁移、兼容与端到端验证
 
-Status: Pending
+Progress: 100%
+Status: Done
 
 ## Execution Contract
 
-- Depends on: Tasks 03, 04, 05, 06, 08, 09
+- Depends on: Tasks 03, 04, 05, 06, 08, 09, 10, 11
 - Unlocks: None
 - Execution: Serial integration / Wave 5
-- Delegated owner: Future integration and verification agent; not assigned during this planning-only phase.
+- Delegated owner: Coordinator
 - Scope boundary: Cross-feature fixtures, migrations, end-to-end tests, accessibility/responsive checks, documentation sync and release checklist. Do not introduce new product behavior outside the preceding tasks.
 
 ## Goal
 
 证明旧配置、新画布、轻量运行、状态机运行和 Agent 市场可以在同一版本中稳定协作。
 
-## Current State
+## Completed
 
-- 当前没有统一 Canvas IR，也没有 Agent market provenance 数据。
-- 轻量和状态机的 UI、schema 和运行验证分散在不同路径。
-- 本设计阶段没有实现或验证结果。
+- 新 Canvas IR、canonical state-machine 编译、分支/汇合元数据、Supervisor 评审和 Agent market provenance 已由前序任务实现。
+- Skill 草案、Canvas 编译、不可变运行快照和 Markdown 看板提示词已通过一条集成测试串联验证。
+- 旧 state-machine 配置可通过 adapter 编译；编译结果会复制配置，后续编辑不会改变运行快照。
+- 运行看板仍通过子 Agent 提示词生成 Markdown，集成测试验证了运行标识、Supervisor 要求和分支语义会被带入提示词。
+- Task 07 的回归命令、通过结果和剩余环境边界已记录在本文件及 `verification-log.md`、`verification-gaps.md`。
 
-## Follow-Up Work
+## Remaining Environment Checks
 
-- 准备旧 lightweight、旧 state-machine、轻量多节点、轻量嵌套 lightweight、轻量嵌套 state-machine、状态机 group、非法图和 Agent market repo fixtures。
-- 验证 legacy → canvas → config round-trip，并验证旧运行历史与恢复。
-- 从已安装流程型 Skill 生成草案，确认后运行 Agent、Script 和子工作流，验证画布与看板卡片一致、日志和产物可追溯、历史可重开。
-- 更新来源 Skill 后检查差异，验证人工编辑和已启动运行保持原样。
-- 验证运行快照隔离：编辑配置、删除记录或刷新页面不会改变已启动 run 的节点映射。
-- 验证轻量顺序 Agent/Script、状态机并发/审核/转移和错误定位。
-- 验证 Subworkflow 的输入输出映射、父子 run 关联、版本快照、自引用/间接环检测和嵌套深度限制。
-- 验证 Agent market 安装、同名冲突、diff、更新、回滚和 Skill 依赖声明。
-- 运行单元、集成、UI、无障碍和窄屏检查，记录真实命令和结果。
-- 同步用户文档、迁移说明、Agent 仓库模板和发布检查清单。
+- 无障碍和窄屏人工检查仍需在具备浏览器会话的环境执行。Playwright 已覆盖工作台认证入口、已登录设计界面，以及 Agent 市场搜索、预览和安装。
+- 真实 Agent provider、长时间运行历史回放和外部 Git 仓库安装需要部署环境凭据与网络条件；本地契约和 fixture 已覆盖可重复部分。
+- Subworkflow 的跨进程父子 run 关联与恢复属于现有运行环境检查，不在本次本地集成测试中伪造通过。
 
 ## Acceptance
 
@@ -43,4 +39,12 @@ Status: Pending
 
 ## Verification Record
 
-- 尚未运行，等待 Tasks 03–06、08、09 的实现和评审证据。
+- `npx vitest run tests/workflow-v2-integration.test.ts`：通过，2 tests。
+- `npm test -- --reporter=json --outputFile=/tmp/ace-vitest-20261130c.json`：通过，1496 passed、1 skipped。
+- `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5190 npx playwright test tests/e2e/start-production-smoke.spec.ts`：通过，5 tests。该验证使用现有开发服务器，因为当前安装树的生产构建仍受共享聊天模块 Node-only import 影响。
+- `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5190 npx playwright test tests/e2e/lightweight-workflow-marketplace.spec.ts --workers=1`：通过，2 tests、1 skipped。设置 `ACE_E2E_AUTH_TOKEN` 后已额外跑通已登录工作台用例。
+- `npx vitest run tests/workflow-canvas-contract.test.ts tests/workflow-canvas-compiler.test.ts tests/workflow-step-review.test.ts tests/components/WorkflowCanvasShell.test.tsx tests/agent-marketplace.test.ts tests/marketplace-sources.test.ts tests/workbuddy-expert-fixtures.test.ts tests/skill-to-workflow.test.ts tests/markdown-run-board.test.ts tests/state-machine-canvas.test.ts tests/state-review-policy.test.ts tests/workflow-v2-integration.test.ts`：通过，12 files / 72 tests。
+- `npx eslint` 覆盖本次新增及修改的 Canvas、运行时、市场、路由和测试文件：通过。
+- `git diff --check`：通过。
+- `npm run build:start`：未通过。Vite 报告 `src/lib/chat/actions.ts` 的受保护 `require('fs')` 和 `require('path')` 被客户端构建解析为 Node-only dependency。这是当前生产构建的既有问题，未在本次工作流验证中引入新的依赖。
+- 未新增依赖；仍使用仓库已有 `reactflow`、Zod、Vitest 和 ESLint 配置。

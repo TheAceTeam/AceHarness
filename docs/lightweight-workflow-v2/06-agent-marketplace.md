@@ -1,13 +1,14 @@
 # Task 06: 增加基于代码仓库的 Agent 市场
 
-Status: Pending
+Progress: 100%
+Status: Done
 
 ## Execution Contract
 
 - Depends on: Task 01
 - Unlocks: Task 07
 - Execution: Parallel / Wave 2
-- Delegated owner: Future marketplace implementation agent; not assigned during this planning-only phase.
+- Delegated owner: Agent marketplace lane; backend contract is implemented and UI/preview lifecycle is tracked by the integration gate.
 - Scope boundary: Agent market protocol, repository manifest, search/install/update/rollback APIs, provenance metadata and marketplace UI integration. Do not change workflow canvas runtime behavior.
 
 ## Goal
@@ -18,7 +19,7 @@ Status: Pending
 
 - 现有 Skill marketplace 已有来源配置、Provider dispatch、分页、下载、校验、安装、回滚和自定义 HTTPS 来源。
 - Agent 当前以 runtime YAML 管理，已有保存、删除、导入 ZIP、导出 ZIP 和选择性目录能力。
-- 目前没有 Agent 市场资源类型、仓库 manifest、来源 provenance 或远程更新 diff。
+- 已增加 Agent 市场资源类型、仓库 manifest、来源 provenance、远程预览 diff 和版本历史；部署环境仍需验证真实外部仓库。
 
 ## Follow-Up Work
 
@@ -42,4 +43,10 @@ Status: Pending
 
 ## Verification Record
 
-- 尚未运行；可在 Task 01 完成后与画布任务并行实施。
+- `src/components/agents/AgentsManager.tsx` now exposes “我的 Agent / Agent 市场” tabs, repository filtering, search, preview status and guarded install actions.
+- Agent marketplace supports `/api/marketplace/agents`, `/install`, `/preview` and `/rollback`; installer keeps provenance and previous versions under `.marketplace-history` for rollback.
+- `npx vitest run tests/agent-marketplace.test.ts` → 1 file / 3 tests passed; no new dependency.
+
+- `npx vitest run tests/agent-marketplace.test.ts tests/marketplace-sources.test.ts`: pass, 2 files / 7 tests.
+- `npx tsc --noEmit --pretty false`: pass for Task 06 paths. Repository-wide unrelated diagnostics are tracked separately.
+- No new package dependency was added.

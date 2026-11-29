@@ -151,9 +151,9 @@ describe('workflow creation item assembly', () => {
     expect(config.workflow).toMatchObject({
       mode: 'state-machine',
       profile: 'lightweight',
-      lightweight: {},
+      lightweight: { editor: 'canvas', version: 1 },
     });
-    expect(config.workflow.supervisor).toBeUndefined();
+    expect(config.workflow.supervisor).toMatchObject({ enabled: true, agent: 'default-supervisor' });
     expect(config.workflow.maxTransitions).toBeUndefined();
     expect(validateWorkflowDraft(config, { mode: 'portable' }).ok).toBe(true);
     expect(JSON.stringify(config)).not.toContain('docs/tasklists');

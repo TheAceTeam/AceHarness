@@ -91,13 +91,26 @@ export function deriveLightweightTasklistDirectory(configRelativeFilename: unkno
 
 export function isLightweightWorkflowConfig(config: any): boolean {
   return config?.workflow?.mode === 'state-machine'
-    && config?.workflow?.profile === LIGHTWEIGHT_WORKFLOW_PROFILE;
+    && (
+      config?.workflow?.profile === LIGHTWEIGHT_WORKFLOW_PROFILE
+      || config?.workflow?.lightweight?.editor === 'canvas'
+    );
+}
+
+export function isCanvasLightweightWorkflowConfig(config: any): boolean {
+  return config?.workflow?.mode === 'state-machine'
+    && config?.workflow?.lightweight?.editor === 'canvas';
 }
 
 export function normalizeLightweightWorkflowConfig<T extends Record<string, any>>(config: T): T {
   if (!isLightweightWorkflowConfig(config) || !config || typeof config !== 'object') {
     return config;
   }
+
+  // Canonical canvas lightweight workflows intentionally keep the default
+  // Supervisor configuration. Only the legacy profile is normalized by the
+  // compatibility rules below.
+  if (isCanvasLightweightWorkflowConfig(config)) return config;
 
   const hasSupervisor = Boolean(config.workflow)
     && Object.prototype.hasOwnProperty.call(config.workflow, 'supervisor');
@@ -160,7 +173,11 @@ export function resolveWorkflowPolicySupervisorAgentName(
   workflow: any,
   agentConfigs: WorkflowPolicyAgentConfig[] = [],
 ): string | null {
-  if (!workflow || isLightweightWorkflowConfig({ workflow })) {
+  if (!workflow) {
+    return null;
+  }
+
+  if (isLightweightWorkflowConfig({ workflow }) && !isCanvasLightweightWorkflowConfig({ workflow })) {
     return null;
   }
 
@@ -223,6 +240,25 @@ export function ensureLightweightWorkflowStepSkill<T extends Record<string, any>
   if (!isLightweightWorkflowConfig(config)) return config;
 
   const states = Array.isArray(config.workflow?.states) ? config.workflow.states : [];
+  if (!states.length) return config;
+
+  if (isCanvasLightweightWorkflowConfig(config)) {
+    let changed = false;
+    const nextStates = states.map((state: any) => ({
+      ...state,
+      steps: Array.isArray(state?.steps)
+        ? state.steps.map((step: any) => {
+          if (!step || step.type === 'script' || step.type === 'subworkflow') return step;
+          const skills = normalizedSkillNames(step.skills);
+          if (skills.includes(LIGHTWEIGHT_TASKLIST_SKILL)) return step;
+          changed = true;
+          return { ...step, skills: [...skills, LIGHTWEIGHT_TASKLIST_SKILL] };
+        })
+        : state?.steps,
+    }));
+    return changed ? { ...config, workflow: { ...config.workflow, states: nextStates } } : config;
+  }
+
   const state = states[0];
   const step = state && Array.isArray(state.steps) ? state.steps[0] : null;
   if (!step) return config;
