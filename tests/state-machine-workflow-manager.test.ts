@@ -2753,7 +2753,10 @@ describe('state machine execution flow', () => {
           input: { filePath: 'README.md' },
         },
       });
-      engine.emitStream('最终答复');
+      engine.emitStream('1');
+      engine.emitStream('. **');
+      engine.emitStream('最终');
+      engine.emitStream('答复**\n\n下一段');
       return { success: true, output: '' };
     };
     const manager = await createManagerForTest(engine);
@@ -2768,10 +2771,11 @@ describe('state machine execution flow', () => {
       { engineType: 'mock-engine', runId: 'test-run-001' },
     );
 
-    expect(result.result).toBe('最终答复');
+    const answer = '1. **最终答复**\n\n下一段';
+    expect(result.result).toBe(answer);
     expect(result.rawOutput).toContain('先核对仓库状态。');
     expect(result.rawOutput).toContain('tool-read-1');
-    expect(result.rawOutput).toContain('最终答复');
+    expect(result.rawOutput.endsWith(`</ace-process>\n${answer}`)).toBe(true);
   });
 
   test('persists each streamed delta only once while observing the running process', async () => {

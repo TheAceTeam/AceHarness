@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stateMachineStateSchema, type StateMachineState, type StateTransition } from '@/lib/core/schemas';
-import { validateCanvasTopology } from '@/lib/workflow/state-machine-canvas';
+import { layoutWorkflowStates, resolveWorkflowStatePositions, shouldReflowWorkflowStatePositions, STATE_CARD_WIDTH, validateCanvasTopology, workflowStateLayoutColumns } from '@/lib/workflow/state-machine-canvas';
 import { canvasStateContents, insertDesignStep, moveCanvasGroup, moveCanvasStep } from '@/lib/workflow/state-machine-design';
 
 function routes(pass: string, retry: string, fail: string): StateTransition[] {
@@ -21,6 +21,40 @@ function state(name: string, overrides: Partial<StateMachineState> = {}): StateM
     ...overrides,
   };
 }
+
+describe('workflow canvas placement', () => {
+  it('separates packed legacy coordinates while keeping an isolated branch in place', () => {
+    const states = [
+      state('准备', { position: { x: 0, y: 0 } }),
+      state('分析', { position: { x: 240, y: 0 } }),
+      state('交付', { position: { x: 480, y: 0 } }),
+      state('阻塞', { position: { x: 320, y: 600 } }),
+    ];
+    const positions = resolveWorkflowStatePositions(states);
+    expect(positions.get('分析')!.x - positions.get('准备')!.x).toBeGreaterThan(STATE_CARD_WIDTH);
+    expect(positions.get('交付')!.x - positions.get('分析')!.x).toBeGreaterThan(STATE_CARD_WIDTH);
+    expect(positions.get('阻塞')).toEqual(states[3].position);
+  });
+
+  it('lays out long chains from left to right and reserves rows for branches', () => {
+    const states = ['准备', '分析', '修复', '交付', '完成'].map((name, i, names) =>
+      state(name, { isInitial: i === 0, transitions: names[i + 1] ? routes(names[i + 1], name, '阻塞') : [] }));
+    const positions = layoutWorkflowStates([...states, state('阻塞', { isFinal: true })]);
+    for (let i = 1; i < states.length; i++) {
+      expect(positions.get(states[i].name)!.x - positions.get(states[i - 1].name)!.x).toBeGreaterThan(STATE_CARD_WIDTH);
+    }
+    expect(positions.get('阻塞')!.y).toBeGreaterThan(positions.get('分析')!.y);
+    const columns = workflowStateLayoutColumns(910);
+    const saved = states.map((item, i) => ({ ...item, position: { x: i * 288, y: 0 } }));
+    expect(shouldReflowWorkflowStatePositions(saved, columns)).toBe(true);
+    const wrapped = layoutWorkflowStates([...saved, state('阻塞', { isFinal: true })], columns);
+    expect(wrapped.get('交付')!.x).toBe(wrapped.get('修复')!.x);
+    expect(wrapped.get('交付')!.y).toBeGreaterThan(wrapped.get('修复')!.y);
+    expect(wrapped.get('完成')!.x).toBeLessThan(wrapped.get('交付')!.x);
+    expect(wrapped.get('阻塞')!.y).toBeGreaterThan(wrapped.get('完成')!.y);
+    expect(shouldReflowWorkflowStatePositions(saved.map((item) => ({ ...item, position: wrapped.get(item.name) })), columns)).toBe(false);
+  });
+});
 
 describe('canvas topology validation', () => {
   it('allows retries and back edges when an exit is reachable', () => {

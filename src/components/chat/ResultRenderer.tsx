@@ -1,5 +1,6 @@
 'use client';
 
+import { ChatIcon } from '@/components/ui/chat-icon';
 import UniversalCard, { CardSchema } from './cards/UniversalCard';
 
 interface ResultRendererProps {
@@ -16,7 +17,7 @@ export default function ResultRenderer({ type, result, onAction, onReloadResult 
   if (result._truncated) {
     return (
       <div className="mt-2 p-2 rounded border bg-muted/50 text-xs text-muted-foreground flex items-center gap-2">
-        <span className="material-symbols-outlined text-sm">history</span>
+        <ChatIcon name="history" size={14} />
         <span>结果已截断</span>
         {onReloadResult ? (
           <button className="text-primary hover:underline ml-1" onClick={onReloadResult}>
@@ -42,7 +43,7 @@ export default function ResultRenderer({ type, result, onAction, onReloadResult 
     return (
       <div className="mt-2">
         <div className="text-xs text-green-600 flex items-center gap-1">
-          <span className="material-symbols-outlined text-sm">check</span>
+          <ChatIcon name="check" size={14} />
           {result.message || '操作成功'}
         </div>
       </div>

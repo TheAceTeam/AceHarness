@@ -5,7 +5,8 @@ import { motion } from "framer-motion";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Trigger as ThemeTabTrigger } from "@radix-ui/react-tabs";
+import { Tabs, TabsList } from "@/components/ui/tabs";
 import { cn } from "@/lib/core/utils";
 
 export type ThemeName = "light" | "dark" | "system";
@@ -63,17 +64,18 @@ export function Theme({
           const isSelected = theme === themeOption;
 
           return (
-            <TabsTrigger
+            <ThemeTabTrigger
               key={themeOption}
               value={themeOption}
               className={cn(
-                "relative inline-flex items-center justify-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-sidebar-foreground/70 transition-all hover:bg-sidebar hover:text-sidebar-foreground data-[state=active]:bg-transparent data-[state=active]:text-sidebar-foreground data-[state=active]:shadow-none",
+                "relative inline-flex items-center justify-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-sidebar-foreground/70 outline-none transition-colors hover:bg-sidebar hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 data-[state=active]:text-sidebar-foreground",
                 size === "sm" && "h-6 px-2",
                 size === "md" && "h-7 px-3",
                 size === "lg" && "h-8 px-4",
                 isSelected && "text-sidebar-foreground"
               )}
               title={themeLabels[themeOption]}
+              aria-label={themeLabels[themeOption]}
             >
               {isSelected ? (
               <motion.div
@@ -86,7 +88,7 @@ export function Theme({
                 <Icon size={size === "sm" ? 12 : size === "md" ? 14 : 16} />
                 {showLabel ? <span>{themeLabels[themeOption]}</span> : null}
               </span>
-            </TabsTrigger>
+            </ThemeTabTrigger>
           );
         })}
       </TabsList>

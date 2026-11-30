@@ -4857,15 +4857,18 @@ try {
 
       const memoryV2Execution = options.memoryV2Execution as WorkflowMemoryV2AiExecution | undefined;
       let fullTranscript = '';
+      let lastTranscriptSegmentWasProcess = false;
       let streamedTextContent = '';
 
-      const appendTranscriptSegment = (content: string) => {
+      const appendTranscriptSegment = (content: string, isProcess = false) => {
         const segment = String(content || '');
         if (!segment) return;
-        if (fullTranscript && !/^\s/.test(segment) && !/\s$/.test(fullTranscript)) {
+        if ((isProcess || lastTranscriptSegmentWasProcess)
+          && fullTranscript && !/^\s/.test(segment) && !/\s$/.test(fullTranscript)) {
           fullTranscript += '\n\n';
         }
         fullTranscript += segment;
+        lastTranscriptSegmentWasProcess = isProcess;
       };
 
       const streamHandler = (event: WorkflowRuntimeStreamEvent) => {
@@ -4876,7 +4879,7 @@ try {
         // 'thought' events are forwarded separately (matching Claude Code's { thinking } field),
         // not accumulated into streamContent.
         if (event.type === 'thought') {
-          appendTranscriptSegment(formatAceReasoning(event.content));
+          appendTranscriptSegment(formatAceReasoning(event.content), true);
           processManager.emit('stream', {
             id: processId,
             step: displayStep,
@@ -4887,7 +4890,7 @@ try {
 
         if (event.type === 'tool') {
           const tool = event.tool;
-          appendTranscriptSegment(formatAceRuntimeToolEvent(tool));
+          appendTranscriptSegment(formatAceRuntimeToolEvent(tool), true);
           processManager.upsertToolEvent(processId, tool);
           if (options.runId) {
             void appendStreamToolEvent(options.runId, displayStep, tool).catch(() => {});
@@ -9230,6 +9233,10 @@ try {
         processManager.killProcess(currentProcessId);
       }
     };
+    const stepMcpServers = step.mcpServers?.length
+      ? await resolveMcpServersByNames(step.mcpServers, workingDirectory)
+      : [];
+    const effectiveMcpServers = mergeMcpServers(this.getEffectiveMcpServers(roleConfig), stepMcpServers);
     processManager.on('stream', streamFlushHandler);
     const idleWatchdog = setInterval(() => {
       if (!currentProcessId || this.shouldStop || this.interruptFlag) return;
@@ -9272,7 +9279,7 @@ try {
             appendSystemPrompt: !!currentSessionId,
             streamStepName,
             engineType,
-            mcpServers: this.getEffectiveMcpServers(roleConfig),
+            mcpServers: effectiveMcpServers,
             memoryV2Execution,
           }
         );

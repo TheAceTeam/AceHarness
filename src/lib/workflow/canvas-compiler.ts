@@ -130,7 +130,9 @@ function edgeMap(document: WorkflowCanvasDocument): Map<string, WorkflowCanvasEd
 }
 
 function toStep(node: WorkflowCanvasNode, stateId: string): WorkflowStep {
+  const original = node.executionData?.step as WorkflowStep | undefined;
   const base = {
+    ...original,
     id: node.id,
     name: node.title,
     task: node.description || node.title,
@@ -178,6 +180,7 @@ function toStep(node: WorkflowCanvasNode, stateId: string): WorkflowStep {
   return {
     ...base,
     type: 'agent',
+    ...(node.agent?.mcpServers !== undefined ? { mcpServers: node.agent.mcpServers } : {}),
     ...(node.agent?.review ? { review: clone(node.agent.review) } : {}),
     executionRef: { stateId, stepId: node.id },
   } as WorkflowStep;

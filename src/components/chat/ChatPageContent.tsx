@@ -1,5 +1,6 @@
 'use client';
 
+import { ChatIcon } from '@/components/ui/chat-icon';
 import { useState, useRef, useEffect, useCallback, useMemo, type ClipboardEvent, type DragEvent } from 'react';
 import { usePathname, useRouter, useSearchParams } from '@/lib/navigation/client';
 import { motion } from 'framer-motion';
@@ -591,7 +592,7 @@ function AgoraZenCover({
                 className="h-10 rounded-md px-5 text-sm"
                 onClick={onCreate}
               >
-                <span className="material-symbols-outlined mr-2 text-[18px]">add_circle</span>
+                <ChatIcon className="mr-2 " name="add_circle" size={18} />
                 新建议题
               </Button>
               <button
@@ -599,7 +600,7 @@ function AgoraZenCover({
                 className="rounded-md border border-stone-200 bg-white/80 px-4 py-2 text-sm text-stone-500 shadow-none transition-colors hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-violet-400/40 dark:hover:bg-violet-500/10 dark:hover:text-violet-200"
                 onClick={onCreateGuest}
               >
-                <span className="material-symbols-outlined mr-2 align-[-3px] text-[16px]">gesture</span>
+                <ChatIcon className="mr-2 align-[-3px] " name="gesture" size={16} />
                 {hasExistingTopics ? '左侧选择议题即可进入讨论' : '创建常驻嘉宾'}
               </button>
             </div>
@@ -2762,7 +2763,7 @@ export function ChatPageContent({
 
   const fileDropOverlay = fileDropActive ? (
     <div className="pointer-events-none absolute inset-0 z-[140] flex items-center justify-center gap-2 rounded-xl border border-[#8B5CF6]/30 bg-[#EEE7FF]/80 text-sm font-medium text-[#151515] dark:bg-violet-500/15 dark:text-violet-100">
-      <span className="material-symbols-outlined text-[22px]">drive_folder_upload</span>
+      <ChatIcon name="drive_folder_upload" size={22} />
       松开后添加附件
     </div>
   ) : null;
@@ -2846,7 +2847,7 @@ export function ChatPageContent({
           {hasSidebarHint && (
             <div className="mt-2 ml-10">
               <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-medium text-primary">
-                <span className="material-symbols-outlined" style={{ fontSize: 12 }}>side_navigation</span>
+                <ChatIcon name="side_navigation" size={12} />
                 已推送侧边栏
               </span>
             </div>
@@ -3139,7 +3140,7 @@ export function ChatPageContent({
           onClick={() => setWeChatBindDialogOpen(true)}
           title="绑定当前首页对话到微信 Bot"
         >
-          <span className="material-symbols-outlined" style={{ fontSize: '18px', marginRight: '4px' }}>forum</span>
+          <ChatIcon className="mr-1" name="forum" size={18} />
           <span>微信 Bot</span>
           {activeWeChatBinding ? (
             <span className="ml-2 hidden max-w-28 truncate text-xs opacity-90 xl:inline">
@@ -3154,7 +3155,7 @@ export function ChatPageContent({
           disabled={!activeSession || notebookExporting || messages.length === 0}
           title="保存当前会话为 Notebook"
         >
-          <span className="material-symbols-outlined" style={{ fontSize: '18px', marginRight: '4px' }}>note_add</span>
+          <ChatIcon className="mr-1" name="note_add" size={18} />
           <span className="hidden xl:inline">保存为 Notebook</span>
         </Button>
       </>
@@ -3197,14 +3198,14 @@ export function ChatPageContent({
               <div className="flex items-center gap-1">
                 {agentPickerAdding ? (
                   <Button type="button" size="icon" variant="ghost" className="h-8 w-8 rounded-full" onClick={() => setAgentPickerAdding(false)} title="返回成员">
-                    <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+                    <ChatIcon name="arrow_back" size={18} />
                   </Button>
                 ) : null}
                 <Button type="button" size="icon" variant="ghost" className="h-8 w-8 rounded-full" onClick={() => {
                   setAgentPickerOpen(false);
                   setAgentPickerAdding(false);
                 }} title="收起 Agent 面板">
-                  <span className="material-symbols-outlined text-[18px]">right_panel_close</span>
+                  <ChatIcon name="right_panel_close" size={18} />
                 </Button>
               </div>
             </div>
@@ -3223,7 +3224,7 @@ export function ChatPageContent({
                   </div>
                 ) : null}
                 <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-background px-3 py-2">
-                  <span className="material-symbols-outlined text-[17px] text-muted-foreground">search</span>
+                  <ChatIcon className=" text-muted-foreground" name="search" size={17} />
                   <input
                     value={agentPickerQuery}
                     onChange={(event) => setAgentPickerQuery(event.target.value)}
@@ -3261,7 +3262,7 @@ export function ChatPageContent({
                         <div className="truncate text-[11px] text-muted-foreground">{agent.description || 'Agent'}</div>
                       </div>
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
-                        <span className={cn('material-symbols-outlined text-[17px]', !agentPickerCanAdd && 'animate-spin')}>{agentPickerCanAdd ? 'add' : 'progress_activity'}</span>
+                        <ChatIcon className={cn('', !agentPickerCanAdd && 'animate-spin')} name={agentPickerCanAdd ? 'add' : 'progress_activity'} size={17} />
                       </span>
                     </button>
                   );
@@ -3309,7 +3310,7 @@ export function ChatPageContent({
                       aria-label={`移除 ${participant.name}`}
                       onClick={() => removeAgentFromConversation(participant.name)}
                     >
-                      <span className="material-symbols-outlined text-[16px]">close</span>
+                      <ChatIcon name="close" size={16} />
                     </Button>
                   </div>
                 )) : (
@@ -3332,9 +3333,7 @@ export function ChatPageContent({
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground/80 shadow-none transition-transform group-hover:scale-105">
-                    <span className={cn('material-symbols-outlined text-[18px]', !agentPickerCanAdd && 'animate-spin')}>
-                      {agentPickerCanAdd ? 'group_add' : 'progress_activity'}
-                    </span>
+                    <ChatIcon className={cn('', !agentPickerCanAdd && 'animate-spin')} name={agentPickerCanAdd ? 'group_add' : 'progress_activity'} size={18} />
                   </div>
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium leading-none text-foreground">添加成员</div>
@@ -3379,7 +3378,7 @@ export function ChatPageContent({
           onClick={() => setAgentPickerOpen(true)}
           title="展开 Agent 面板"
         >
-          <span className="material-symbols-outlined text-[22px]">group_add</span>
+          <ChatIcon name="group_add" size={22} />
           <Badge variant="secondary" className="h-6 min-w-6 justify-center rounded-full px-1 text-[10px]">
             {collaborationRoomCore.participants.length + 1}
           </Badge>
@@ -3453,7 +3452,7 @@ export function ChatPageContent({
             status={chatHeaderStatus}
             leading={!hideSidebar ? (
               <Button size="icon" variant="outline" onClick={() => setSidebarOpen(p => !p)} title="切换侧边栏">
-                <span className="material-symbols-outlined" style={{ fontSize: '22px' }}>menu</span>
+                <ChatIcon name="menu" size={22} />
               </Button>
             ) : undefined}
             secondaryActions={(
@@ -3492,7 +3491,7 @@ export function ChatPageContent({
                 onClick={() => setWeChatBindDialogOpen(true)}
                 title="绑定当前首页对话到微信 Bot"
               >
-                <span className="material-symbols-outlined" style={{ fontSize: '18px', marginRight: '4px' }}>forum</span>
+                <ChatIcon className="mr-1" name="forum" size={18} />
                 <span>微信 Bot</span>
                 {activeWeChatBinding ? (
                   <span className="ml-2 hidden sm:inline text-xs opacity-90">
@@ -3507,13 +3506,13 @@ export function ChatPageContent({
                 disabled={!activeSession || notebookExporting || messages.length === 0}
                 title="保存当前会话为 Notebook"
               >
-                <span className="material-symbols-outlined" style={{ fontSize: '18px', marginRight: '4px' }}>note_add</span>
+                <ChatIcon className="mr-1" name="note_add" size={18} />
                 <span className="hidden sm:inline">保存为 Notebook</span>
               </Button>
               <ThemeToggle />
               {!embedded ? (
                 <Button size="sm" variant="outline" onClick={() => router.push('/dashboard')} title="切换到数据中心">
-                  <span className="material-symbols-outlined" style={{ fontSize: '20px', marginRight: '4px' }}>dashboard</span>
+                  <ChatIcon className="mr-1" name="dashboard" size={20} />
                   <span className="hidden sm:inline">数据中心</span>
                 </Button>
               ) : null}
@@ -3593,9 +3592,7 @@ export function ChatPageContent({
                             disabled={!activeAiBusy && (attachmentUploading || !canSubmitMessage)}
                             title={activeAiBusy ? '停止生成' : '发送'}
                           >
-                            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-                              {activeAiBusy ? 'stop' : 'subdirectory_arrow_left'}
-                            </span>
+                            <ChatIcon name={activeAiBusy ? 'stop' : 'subdirectory_arrow_left'} size={18} />
                           </Button>
                         </div>
                       )}
@@ -3654,9 +3651,7 @@ export function ChatPageContent({
                       title={secondarySidebarPinned ? '收起会话中心' : '打开会话中心'}
                       aria-label={secondarySidebarPinned ? '收起会话中心' : '打开会话中心'}
                     >
-                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                        {secondarySidebarPinned ? 'left_panel_close' : 'left_panel_open'}
-                      </span>
+                      <ChatIcon name={secondarySidebarPinned ? 'left_panel_close' : 'left_panel_open'} size={18} />
                     </Button>
                   ) : null}
                   <div
@@ -3669,7 +3664,7 @@ export function ChatPageContent({
                     {messages.length === 0 && isCurrentSessionLoading ? (
                       <div className="flex h-full items-center justify-center">
                         <div className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
-                          <span className="material-symbols-outlined animate-spin text-base text-primary">progress_activity</span>
+                          <ChatIcon className="animate-spin  text-primary" name="progress_activity" size={16} />
                           <span>正在加载对话...</span>
                         </div>
                       </div>
@@ -3722,7 +3717,7 @@ export function ChatPageContent({
                       onClick={scrollToBottom}
                     className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-md border border-border bg-card px-3 py-1.5 text-xs text-foreground transition-colors duration-150 hover:bg-muted"
                     >
-                      <span className="material-symbols-outlined text-primary" style={{ fontSize: '16px' }}>arrow_downward</span>
+                      <ChatIcon className="text-primary" name="arrow_downward" size={16} />
                       新消息
                     </button>
                   )}
@@ -3780,7 +3775,7 @@ export function ChatPageContent({
                                       onMouseEnter={() => setSlashActiveIndex(index)}
                                       onSelect={() => { void applySlashCommand(item.id); }}
                                     >
-                                      <span className="material-symbols-outlined text-[18px] text-muted-foreground">{item.icon}</span>
+                                      <ChatIcon className=" text-muted-foreground" name={item.icon} size={18} />
                                       <span className="min-w-0 flex-1">
                                         <span className="flex min-w-0 items-center gap-1.5">
                                           <span className="block truncate text-sm font-medium">{item.displayCommand || item.command}</span>
@@ -3847,7 +3842,7 @@ export function ChatPageContent({
                                 className={`inline-flex items-center gap-1.5 text-[12px] transition-colors ${debugMode ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                                 title="调试模式：查看发送给 AI 的系统提示词"
                               >
-                                <span className="material-symbols-outlined text-[16px]">bug_report</span>
+                                <ChatIcon name="bug_report" size={16} />
                                 调试
                               </button>
                               <Switch checked={debugMode} onCheckedChange={handleDebugToggle} className="scale-[0.82] data-[state=unchecked]:bg-slate-200 data-[state=checked]:bg-[#8B5CF6]" />
@@ -3869,9 +3864,7 @@ export function ChatPageContent({
                                 disabled={!activeAiBusy && (attachmentUploading || !canSubmitMessage)}
                                 title={activeAiBusy ? '停止生成' : '发送'}
                               >
-                                <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-                                  {activeAiBusy ? 'stop' : 'subdirectory_arrow_left'}
-                                </span>
+                                <ChatIcon name={activeAiBusy ? 'stop' : 'subdirectory_arrow_left'} size={18} />
                               </Button>
                             </div>
                           )}
@@ -3940,7 +3933,7 @@ export function ChatPageContent({
                   onClick={() => openHomeSidebar(homeSidebarTab)}
                   title="展开右侧上下文与指挥区"
                 >
-                  <span className="material-symbols-outlined text-3xl">right_panel_open</span>
+                  <ChatIcon name="right_panel_open" size={30} />
                   <span className="[writing-mode:vertical-rl] tracking-[0.14em]">上下文</span>
                 </button>
               </div>

@@ -40,7 +40,9 @@ import {
 } from '@/lib/workflow/runtime-transcript';
 import type { StateMachineWorkflowManager } from '@/lib/state-machine/workflow-manager';
 import {
+  getMissingRequiredWorkflowTaskInputFields,
   getWorkflowTaskInputTitle,
+  normalizeWorkflowTaskInputFieldDefinitions,
   normalizeWorkflowTaskInput,
   type WorkflowTaskInput,
 } from '@/lib/workflow/task-input';
@@ -414,6 +416,13 @@ export async function POST(request: Request) {
       runReviewArtifact?.effectiveConfigContents[configFile]
         ?? await readFile(configPath, 'utf-8'),
     ) as any;
+    if (isLightweightWorkflowConfig(config)) {
+      const fields = normalizeWorkflowTaskInputFieldDefinitions(config.context?.taskInput);
+      const missing = getMissingRequiredWorkflowTaskInputFields(initialContexts.taskInput, fields);
+      if (missing.length > 0) {
+        return jsonOk({ error: `请补齐必填项：${missing.map((field) => field.label).join('、')}` }, { status: 400 });
+      }
+    }
     const boundCreationSession = typeof creationSessionId === 'string'
       ? await loadCreationSession(creationSessionId).catch(() => null)
       : await loadLatestCreationSessionByFilename(configFile).catch(() => null);

@@ -27,11 +27,12 @@ const documentFixture: WorkflowCanvasDocument = {
 describe('WorkflowCanvasShell', () => {
   it('renders the shared canvas, branch/join cards and agent review state', () => {
     render(<WorkflowCanvasShell document={documentFixture} mode="lightweight" onChange={vi.fn()} />);
-    expect(screen.getByRole('heading', { name: '工作流画布' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: '轻量工作流画布' })).toBeInTheDocument();
     expect(screen.getAllByText('并发分支').length).toBeGreaterThan(0);
     expect(screen.getByText('Join · all')).toBeInTheDocument();
     expect(screen.getByText('审查')).toBeInTheDocument();
-    expect(screen.getByText('轻量入口 · canonical state-machine')).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: '组件库' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: '属性面板' })).toBeInTheDocument();
   });
 
   it('adds a node from the connection stack and validates the document', () => {

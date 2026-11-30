@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Task, TaskTrigger, TaskContent, TaskItem } from '@/components/ai-elements/task';
 
 function formatKind(kind: HumanQuestion['kind']) {
@@ -190,20 +191,18 @@ export default function HumanQuestionCard({
             {question.answerSchema.type === 'single-choice' ? (
               <div className="space-y-2">
                 <div className="text-sm font-medium">选择一个选项</div>
+                <RadioGroup aria-label="选择一个选项" className="space-y-2"
+                  value={answer.selectedOption || ''} onValueChange={(value) => setAnswer((prev) => ({ ...prev, selectedOption: String(value) }))}>
                 {options.map((option) => (
                   <label key={option.value} className="flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm hover:bg-muted/50">
-                    <input
-                      type="radio"
-                      className="mt-1 h-4 w-4 accent-primary"
-                      checked={answer.selectedOption === option.value}
-                      onChange={() => setAnswer((prev) => ({ ...prev, selectedOption: option.value }))}
-                    />
+                    <RadioGroupItem value={option.value} aria-label={option.label} className="mt-0.5" />
                     <span>
                       <span className="font-medium">{option.label}</span>
                       {option.description ? <span className="mt-1 block text-xs text-muted-foreground">{option.description}</span> : null}
                     </span>
                   </label>
                 ))}
+                </RadioGroup>
               </div>
             ) : null}
 

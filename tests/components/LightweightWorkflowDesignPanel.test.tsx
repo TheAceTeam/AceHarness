@@ -17,6 +17,7 @@ vi.mock('@/lib/core/api', () => ({
 }));
 
 vi.mock('@/components/ui/combobox', () => ({
+  MultiCombobox: () => null,
   SingleCombobox: ({ value, onValueChange, options = [] }: any) => (
     <select
       aria-label="执行 Agent"
@@ -74,6 +75,28 @@ describe('LightweightWorkflowDesignPanel', () => {
     expect(screen.queryByText('状态转移规则')).not.toBeInTheDocument();
     expect(screen.queryByText('添加状态')).not.toBeInTheDocument();
     expect(hasLightweightWorkflowTopology(states)).toBe(true);
+  });
+
+  test('configures a required startup parameter from the start node', () => {
+    const onTaskInputFieldsChange = vi.fn();
+    render(
+      <LightweightWorkflowDesignPanel
+        states={createStates()}
+        availableAgents={[{ name: 'developer' }]}
+        onTaskInputFieldsChange={onTaskInputFieldsChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('开始', { exact: true }));
+    expect(screen.getByText('没有启动参数')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '添加参数' }));
+    fireEvent.change(screen.getByLabelText('显示名称'), { target: { value: 'Issue 链接' } });
+    fireEvent.change(screen.getByLabelText('参数键'), { target: { value: 'issueUrl' } });
+    fireEvent.click(screen.getByRole('switch', { name: '必填' }));
+    fireEvent.click(screen.getByRole('button', { name: '应用' }));
+    expect(onTaskInputFieldsChange).toHaveBeenCalledWith([
+      { id: 'issueUrl', label: 'Issue 链接', type: 'text', required: true },
+    ]);
   });
 
   test('uses the shared canvas entry and keeps the system Supervisor out of executable nodes', () => {

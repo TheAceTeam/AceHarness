@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { workflowCanvasDocumentSchema } from '@/lib/workflow/canvas-contract';
 import { mcpServerSchema } from '@/lib/mcp/types';
 import {
   LIGHTWEIGHT_TASKLIST_SKILL,
@@ -217,6 +218,8 @@ export interface WorkflowStep {
   enableReviewPanel?: boolean;
   review?: WorkflowStepReview;
   skills?: string[];
+  mcpServers?: string[];
+  icon?: string;
   provenance?: WorkflowStepProvenance;
 }
 
@@ -250,6 +253,8 @@ export const workflowStepSchema: z.ZodType<WorkflowStep> = z.object({
   enableReviewPanel: z.boolean().optional(), // 是否启用会审模式
   review: workflowStepReviewSchema.optional(),
   skills: z.array(z.string().min(1)).optional(),
+  mcpServers: z.array(z.string().min(1)).optional(),
+  icon: z.string().min(1).optional(),
   provenance: workflowStepProvenanceSchema.optional(),
 }).superRefine((step, ctx) => {
   if (step.type === 'script') {
@@ -803,6 +808,7 @@ export const stateMachineStateSchema = z.object({
   steps: z.array(workflowStepSchema),
   transitions: z.array(stateTransitionSchema), // 终止状态允许空数组
   position: z.object({ x: z.number(), y: z.number() }).optional(), // 可视化位置
+  icon: z.string().min(1).optional(),
   parallelGroupPositions: z.record(z.string(), z.object({ x: z.number(), y: z.number() })).optional(),
   parallelGroups: z.array(z.object({
     id: z.string().min(1),
@@ -838,6 +844,7 @@ const lightweightWorkflowConfigSchema = z.object({
    */
   editor: z.enum(['legacy', 'canvas']).default('legacy').optional(),
   version: z.literal(1).optional(),
+  canvas: workflowCanvasDocumentSchema.optional(),
 }).optional();
 
 export const stateMachineWorkflowSchema = z.object({

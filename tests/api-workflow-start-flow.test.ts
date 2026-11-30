@@ -405,6 +405,30 @@ describe('workflow start flow', () => {
     expect(json.rehearsal.summary).toBeTruthy();
   });
 
+  test('rejects missing lightweight startup parameters before preflight or run allocation', async () => {
+    const { requireAuth } = await import('@/lib/auth/middleware');
+    (requireAuth as any).mockResolvedValue({ id: 'user-1', username: 'User', personalDir: '/tmp' });
+    const { parse } = await import('yaml');
+    (parse as any).mockReturnValue({
+      workflow: { name: 'Lightweight', mode: 'state-machine', profile: 'lightweight', states: [] },
+      context: {
+        taskInput: { fields: [
+          { id: 'issueUrl', label: 'Issue 链接', required: true },
+          { id: 'notes', label: '备注', required: false },
+        ] },
+      },
+    });
+
+    const { POST } = await import('@/server/api-routes/workflow/start/route');
+    const response = await POST(makeRequest('/api/workflow/start', {
+      token: 'valid-token',
+      json: { configFile: 'lightweight.yaml', skipPreflight: true, initialContexts: { taskInput: { issueUrl: '   ' } } },
+    }));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: '请补齐必填项：Issue 链接' });
+  });
+
   test('persists lightweight metadata before binding a rehearsal conversation', async () => {
     const { requireAuth } = await import('@/lib/auth/middleware');
     (requireAuth as any).mockResolvedValue({ id: 'user-1', username: 'User', personalDir: '/tmp' });

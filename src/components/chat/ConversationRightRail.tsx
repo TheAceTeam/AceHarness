@@ -1,5 +1,6 @@
 'use client';
 
+import { ChatIcon } from '@/components/ui/chat-icon';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ChatSession } from '@/contexts/ChatContext';
 import type { SessionWorkbenchState } from '@/lib/core/home-sidebar-state';
@@ -76,7 +77,7 @@ export default function ConversationRightRail({
           <div className="truncate text-[10px] text-muted-foreground">{activePlugin ? '对话内工作流能力' : shouldRenderFallbackPanel ? '创建、启动和管理工作流' : '当前对话暂无可用面板'}</div>
         </div>
         <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={onCollapse} title="收起右侧边栏">
-          <span className="material-symbols-outlined text-[18px]">right_panel_close</span>
+          <ChatIcon name="right_panel_close" size={18} />
         </Button>
       </div>
       {activePlugins.length > 0 ? (
@@ -94,7 +95,7 @@ export default function ConversationRightRail({
                 )}
                 onClick={() => selectPlugin(plugin.id)}
               >
-                <span className="material-symbols-outlined text-[15px]">{plugin.icon}</span>
+                <ChatIcon name={plugin.icon} size={15} />
                 <span>{plugin.title}</span>
               </button>
             ))}

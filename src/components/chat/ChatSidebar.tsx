@@ -1,5 +1,6 @@
 'use client';
 
+import { ChatIcon } from '@/components/ui/chat-icon';
 import { memo, useCallback, useEffect, useState, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useChat } from '@/contexts/ChatContext';
@@ -1223,7 +1224,7 @@ function ChatSidebarComponent({
       <header className={`shrink-0 space-y-2 px-3 pb-1 ${compact ? 'pt-2' : 'pt-2.5'}`}>
         <div className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="material-symbols-outlined text-[18px] text-[#8B5CF6]" aria-hidden="true">forum</span>
+            <ChatIcon className=" text-[#8B5CF6]" name="forum" size={18} />
             <div className="min-w-0">
               <h1 className="truncate text-xs font-medium text-foreground">对话</h1>
               <div className="truncate text-[10px] text-muted-foreground">群聊和工作流都会显示在这里</div>
@@ -1243,7 +1244,7 @@ function ChatSidebarComponent({
             title={createButtonTitle}
             aria-label="新建对话"
           >
-            <span className="material-symbols-outlined text-sm" aria-hidden="true">add</span>
+            <ChatIcon name="add" size={14} />
             {createButtonLabel}
           </Button>
           <Button
@@ -1262,9 +1263,7 @@ function ChatSidebarComponent({
             title={manageMode ? '完成管理' : '批量管理'}
             aria-label={manageMode ? '完成管理' : '批量管理'}
           >
-            <span className="material-symbols-outlined text-sm" aria-hidden="true">
-              {manageMode ? 'done' : 'checklist'}
-            </span>
+            <ChatIcon name={manageMode ? 'done' : 'checklist'} size={14} />
             {manageMode ? '完成管理' : '批量管理'}
           </Button>
         </div>
@@ -1274,9 +1273,7 @@ function ChatSidebarComponent({
         <div className="bg-[#EDEDE9] px-3 py-1.5 dark:bg-[#121218]">
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
-              <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                search
-              </span>
+              <ChatIcon className="absolute left-2.5 top-1/2 -translate-y-1/2  text-muted-foreground" name="search" size={14} />
               <Input
                 value={sessionSearch}
                 onChange={(event) => setSessionSearchByView((prev) => ({ ...prev, [currentSessionView]: event.target.value }))}
@@ -1290,7 +1287,7 @@ function ChatSidebarComponent({
                   onClick={() => setSessionSearchByView((prev) => ({ ...prev, [currentSessionView]: '' }))}
                   aria-label="清空筛选"
                 >
-                <span className="material-symbols-outlined text-sm">close</span>
+                <ChatIcon name="close" size={14} />
               </button>
               ) : null}
             </div>
@@ -1304,9 +1301,9 @@ function ChatSidebarComponent({
                   title={`已选标签：${sessionTagFilterTitle}`}
                   className="h-8 w-[112px] shrink-0 justify-between gap-1 bg-card px-2 text-xs"
                 >
-                  <span className="material-symbols-outlined text-sm" aria-hidden="true">filter_list</span>
+                  <ChatIcon name="filter_list" size={14} />
                   <span className="min-w-0 flex-1 truncate text-left">{sessionTagFilterLabel}</span>
-                  <span className="material-symbols-outlined text-sm text-muted-foreground" aria-hidden="true">expand_more</span>
+                  <ChatIcon className=" text-muted-foreground" name="expand_more" size={14} />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-36">
@@ -1357,7 +1354,7 @@ function ChatSidebarComponent({
               className="h-7 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={() => { void deleteSelectedSessions(); }}
             >
-              <span className="material-symbols-outlined text-sm">delete</span>
+              <ChatIcon name="delete" size={14} />
               删除
             </Button>
           </div>
@@ -1430,7 +1427,7 @@ function ChatSidebarComponent({
             onClick={() => setSkillModalOpen(true)}
           >
             <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-sm text-muted-foreground">extension</span>
+              <ChatIcon className=" text-muted-foreground" name="extension" size={14} />
               <span className="text-xs font-semibold text-muted-foreground">Skills/MCP/知识库</span>
             </div>
             <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
@@ -1660,7 +1657,7 @@ function SkillManagerModal({
             </p>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            <span className="material-symbols-outlined text-sm">close</span>
+            <ChatIcon name="close" size={14} />
           </Button>
         </div>
 
@@ -1681,7 +1678,7 @@ function SkillManagerModal({
             ))}
           </div>
           <div className="relative">
-            <span className="material-symbols-outlined text-sm absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground">search</span>
+            <ChatIcon className=" absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" name="search" size={14} />
             <Input
               placeholder={activeTab === 'skills' ? '搜索技能名称、描述或标签...' : activeTab === 'mcp' ? '搜索 MCP 名称、命令或 ENV...' : '搜索知识库名称或描述...'}
               value={search}
@@ -1753,7 +1750,7 @@ function SkillManagerModal({
                       const checked = selectedKnowledgeBases.has(kb.id);
                       return (
                         <div key={kb.id} className="flex items-start gap-3 p-2.5 rounded-md hover:bg-muted/50 transition-colors">
-                          <span className="material-symbols-outlined text-base text-amber-500 mt-0.5">database</span>
+                          <ChatIcon className=" text-amber-500 mt-0.5" name="database" size={16} />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5">
                               <span className="text-xs font-medium">{kb.name || kb.id}</span>
@@ -1786,7 +1783,7 @@ function SkillManagerModal({
                   className="flex items-start gap-3 p-2.5 rounded-md hover:bg-muted/50 transition-colors group"
                 >
                   <div className="mt-0.5 shrink-0">
-                    <span className="material-symbols-outlined text-base text-blue-400">extension</span>
+                    <ChatIcon className=" text-blue-400" name="extension" size={16} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -1808,7 +1805,7 @@ function SkillManagerModal({
                   <div className="shrink-0 mt-0.5 flex items-center gap-1">
                     {LOCKED_SKILLS.includes(skill.name) ? (
                       <>
-                        <span className="material-symbols-outlined text-xs text-muted-foreground" title="必选技能">lock</span>
+                        <ChatIcon className=" text-muted-foreground" title="必选技能" name="lock" size={12} />
                         <Switch checked={true} disabled className="scale-75 opacity-60" />
                       </>
                     ) : (
@@ -1832,7 +1829,7 @@ function SkillManagerModal({
                     className="flex items-start gap-3 rounded-md border border-border/60 bg-muted/20 p-3"
                   >
                     <div className="mt-0.5 shrink-0">
-                      <span className="material-symbols-outlined text-base text-emerald-500">developer_board</span>
+                      <ChatIcon className=" text-emerald-500" name="developer_board" size={16} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
@@ -2008,7 +2005,7 @@ function AgoraTopicCreateDialog({
                     />
                     <span className="min-w-0 flex-1 truncate text-xs">{guest.name}</span>
                     <Button type="button" size="icon" variant="ghost" className="h-6 w-6 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => onRemoveTemporaryGuest(index)}>
-                      <span className="material-symbols-outlined text-[14px]">close</span>
+                      <ChatIcon name="close" size={14} />
                     </Button>
                   </div>
                 ))}
@@ -2117,7 +2114,7 @@ function AgoraGuestManagerDialog({
                         className={`flex w-full gap-3 border-b px-3 py-3 text-left last:border-b-0 ${available ? 'hover:bg-muted/40' : 'cursor-not-allowed bg-muted/20 opacity-70'}`}
                         onClick={() => onAddPresetDraft(preset)}
                       >
-                        <span className="material-symbols-outlined mt-0.5 text-[16px] text-muted-foreground">add</span>
+                        <ChatIcon className="mt-0.5  text-muted-foreground" name="add" size={16} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
                             <span className="truncate text-sm font-medium">{preset.displayName}</span>
@@ -2136,7 +2133,7 @@ function AgoraGuestManagerDialog({
                 </div>
               </div>
               <div className="hidden items-center text-muted-foreground md:flex">
-                <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+                <ChatIcon name="arrow_forward" size={20} />
               </div>
               <div className="overflow-hidden rounded-lg border">
                 <div className="flex items-center justify-between border-b bg-muted/25 px-3 py-2">
@@ -2148,7 +2145,7 @@ function AgoraGuestManagerDialog({
                 <div className="max-h-[350px] overflow-y-auto">
                   {selectedPresets.length ? selectedPresets.map(({ draft, preset }) => (
                     <div key={draft.id} className="flex gap-3 border-b px-3 py-3 last:border-b-0">
-                      <span className="material-symbols-outlined mt-0.5 text-[16px] text-primary">check</span>
+                      <ChatIcon className="mt-0.5  text-primary" name="check" size={16} />
                       <div className="min-w-0 flex-1 space-y-2">
                         <div className="truncate text-sm font-medium">{preset.displayName}</div>
                         <div className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{preset.description}</div>
@@ -2166,7 +2163,7 @@ function AgoraGuestManagerDialog({
                         />
                       </div>
                       <Button type="button" size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => onRemovePresetDraft(draft.id)}>
-                        <span className="material-symbols-outlined text-[15px]">close</span>
+                        <ChatIcon name="close" size={15} />
                       </Button>
                     </div>
                   )) : (
@@ -2350,9 +2347,7 @@ function AgoraDirectory({
     <div className="px-2 pb-2 pt-1">
       <div className="mb-3 px-0.5">
         <div className="relative">
-          <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-            search
-          </span>
+          <ChatIcon className="absolute left-2.5 top-1/2 -translate-y-1/2  text-muted-foreground" name="search" size={14} />
           <Input
             value={searchValue}
             onChange={(event) => onSearchChange(event.target.value)}
@@ -2366,7 +2361,7 @@ function AgoraDirectory({
               onClick={() => onSearchChange('')}
               aria-label="清空筛选"
             >
-              <span className="material-symbols-outlined text-sm">close</span>
+              <ChatIcon name="close" size={14} />
             </button>
           ) : null}
         </div>
@@ -2401,7 +2396,7 @@ function AgoraDirectory({
                   title="关闭引导"
                   aria-label="关闭引导"
                 >
-                  <span className="material-symbols-outlined text-[16px]">close</span>
+                  <ChatIcon name="close" size={16} />
                 </Button>
               </div>
             </div>
@@ -2426,7 +2421,7 @@ function AgoraDirectory({
                   className="flex items-start gap-3 rounded-lg border border-border bg-background px-3 py-2.5"
                 >
                   <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-primary/15 bg-accent text-accent-foreground">
-                    <span className="material-symbols-outlined text-[15px]">{step.icon}</span>
+                    <ChatIcon name={step.icon} size={15} />
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-medium text-foreground">{index + 1}. {step.title}</div>
@@ -2476,7 +2471,7 @@ function AgoraDirectory({
               title="新建议题"
               aria-label="新建议题"
             >
-              <span className="material-symbols-outlined text-[15px]">add</span>
+              <ChatIcon name="add" size={15} />
             </Button>
             {extensionActions.length ? (
               <DropdownMenu>
@@ -2489,13 +2484,13 @@ function AgoraDirectory({
                     title="议题更多操作"
                     aria-label="议题更多操作"
                   >
-                    <span className="material-symbols-outlined text-[15px]">more_horiz</span>
+                    <ChatIcon name="more_horiz" size={15} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-40">
                   {extensionActions.map((action) => (
                     <DropdownMenuItem key={action.id} onSelect={() => onCreateExtensionTopic(action.id)}>
-                      <span className="material-symbols-outlined mr-2 text-sm">{action.icon}</span>
+                      <ChatIcon className="mr-2 " name={action.icon} size={14} />
                       {action.label}
                     </DropdownMenuItem>
                   ))}
@@ -2548,7 +2543,7 @@ function AgoraDirectory({
                 aria-label={guestManageMode ? '完成嘉宾管理' : '批量管理嘉宾'}
                 disabled={guestDeleting}
               >
-                <span className="material-symbols-outlined text-[15px]">{guestManageMode ? 'done' : 'checklist'}</span>
+                <ChatIcon name={guestManageMode ? 'done' : 'checklist'} size={15} />
               </Button>
             ) : null}
             <Button
@@ -2561,7 +2556,7 @@ function AgoraDirectory({
               aria-label="创建常驻嘉宾"
               disabled={guestDeleting}
             >
-              <span className="material-symbols-outlined text-[15px]">person_add</span>
+              <ChatIcon name="person_add" size={15} />
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -2574,29 +2569,29 @@ function AgoraDirectory({
                   aria-label="常驻嘉宾更多操作"
                   disabled={guestDeleting}
                 >
-                  <span className="material-symbols-outlined text-[15px]">more_horiz</span>
+                  <ChatIcon name="more_horiz" size={15} />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40">
                 <DropdownMenuItem onSelect={() => onCreateGuest()}>
-                  <span className="material-symbols-outlined mr-2 text-sm">person_add</span>
+                  <ChatIcon className="mr-2 " name="person_add" size={14} />
                   创建嘉宾
                 </DropdownMenuItem>
                 {savedGuests.length ? (
                   <DropdownMenuItem onSelect={() => onToggleGuestManageMode()}>
-                    <span className="material-symbols-outlined mr-2 text-sm">{guestManageMode ? 'done' : 'checklist'}</span>
+                    <ChatIcon className="mr-2 " name={guestManageMode ? 'done' : 'checklist'} size={14} />
                     {guestManageMode ? '完成管理' : '批量管理'}
                   </DropdownMenuItem>
                 ) : null}
                 {guestManageMode && selectedManagedGuests.length === 1 ? (
                   <DropdownMenuItem onSelect={() => onEditGuest(selectedManagedGuests[0]!)}>
-                    <span className="material-symbols-outlined mr-2 text-sm">edit</span>
+                    <ChatIcon className="mr-2 " name="edit" size={14} />
                     编辑已选
                   </DropdownMenuItem>
                 ) : null}
                 {guestManageMode && selectedManagedGuests.length > 0 ? (
                   <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => onDeleteSelectedGuests()}>
-                    <span className="material-symbols-outlined mr-2 text-sm">delete</span>
+                    <ChatIcon className="mr-2 " name="delete" size={14} />
                     删除已选
                   </DropdownMenuItem>
                 ) : null}
@@ -2640,7 +2635,7 @@ function AgoraDirectory({
               className="h-7 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={onDeleteSelectedGuests}
             >
-              <span className="material-symbols-outlined text-sm">delete</span>
+              <ChatIcon name="delete" size={14} />
               {guestDeleting ? '删除中...' : '删除'}
             </Button>
           </div>
@@ -2705,16 +2700,16 @@ function AgoraDirectory({
                       aria-label={`嘉宾 ${guest.displayName} 的操作`}
                       disabled={guestDeleting}
                     >
-                      <span className="material-symbols-outlined text-[13px]">more_horiz</span>
+                      <ChatIcon name="more_horiz" size={13} />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-36">
                     <DropdownMenuItem onSelect={() => onEditGuest(guest)}>
-                      <span className="material-symbols-outlined mr-2 text-sm">edit</span>
+                      <ChatIcon className="mr-2 " name="edit" size={14} />
                       编辑
                     </DropdownMenuItem>
                     <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => onDeleteGuest(guest)}>
-                      <span className="material-symbols-outlined mr-2 text-sm">delete</span>
+                      <ChatIcon className="mr-2 " name="delete" size={14} />
                       删除
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -2730,7 +2725,7 @@ function AgoraDirectory({
               className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs text-muted-foreground hover:bg-muted/65 hover:text-foreground"
               onClick={onCreateGuest}
             >
-              <span className="material-symbols-outlined text-[15px]">person_add</span>
+              <ChatIcon name="person_add" size={15} />
               {guestsLoading ? '正在加载...' : '创建常驻嘉宾'}
             </button>
           ) : null}
@@ -2819,9 +2814,9 @@ function AgoraTopicItem({
             <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
           </span>
         ) : isLoadingSession ? (
-          <span className="material-symbols-outlined animate-spin text-[13px] text-primary">progress_activity</span>
+          <ChatIcon className="animate-spin  text-primary" name="progress_activity" size={13} />
         ) : isRecentlyCompleted ? (
-          <span className="material-symbols-outlined text-[13px] text-emerald-600 dark:text-emerald-400">check_circle</span>
+          <ChatIcon className=" text-emerald-600 dark:text-emerald-400" name="check_circle" size={13} />
         ) : null}
       </div>
       {!selectable ? (
@@ -2837,7 +2832,7 @@ function AgoraTopicItem({
             title="重命名议题"
             aria-label={`重命名 ${title}`}
           >
-            <span className="material-symbols-outlined text-[12px]">edit</span>
+            <ChatIcon name="edit" size={12} />
           </Button>
           <Button
             size="icon"
@@ -2850,7 +2845,7 @@ function AgoraTopicItem({
             title="删除议题"
             aria-label={`删除 ${title}`}
           >
-            <span className="material-symbols-outlined text-[12px]">delete</span>
+            <ChatIcon name="delete" size={12} />
           </Button>
         </div>
       ) : null}
@@ -2868,12 +2863,12 @@ function AgoraTopicItem({
               setRenameDialogOpen(true);
             }}
           >
-            <span className="material-symbols-outlined mr-2 text-sm">edit</span>
+            <ChatIcon className="mr-2 " name="edit" size={14} />
             重命名
           </ContextMenuItem>
           <ContextMenuSeparator />
           <ContextMenuItem className="text-destructive focus:text-destructive" onClick={onDelete}>
-            <span className="material-symbols-outlined mr-2 text-sm">delete</span>
+            <ChatIcon className="mr-2 " name="delete" size={14} />
             删除
           </ContextMenuItem>
         </ContextMenuContent>
@@ -2939,7 +2934,7 @@ function EmptySessionState({
     <div className="px-3 pb-2 pt-0.5">
       <EmptyState
         className="min-h-[190px] rounded-lg bg-card px-4 py-6"
-        icon={<span className="material-symbols-outlined text-base">forum</span>}
+        icon={<ChatIcon name="forum" size={16} />}
         title={title}
         description={description}
       />
@@ -2998,7 +2993,7 @@ function WorkflowBucket({
     return (
       <div className="mb-2 rounded-xl border border-dashed bg-background/60 px-3 py-3 text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-sm">{icon}</span>
+          <ChatIcon name={icon} size={14} />
           <span>{title}</span>
           <span className="ml-auto text-[10px]">暂无</span>
         </div>
@@ -3014,8 +3009,8 @@ function WorkflowBucket({
           className="flex min-w-0 flex-1 items-center gap-2 text-left"
           onClick={() => setOpen((value) => !value)}
         >
-          <span className="material-symbols-outlined text-sm text-muted-foreground">{open ? 'expand_more' : 'chevron_right'}</span>
-          <span className="material-symbols-outlined text-sm text-primary">{icon}</span>
+          <ChatIcon className=" text-muted-foreground" name={open ? 'expand_more' : 'chevron_right'} size={14} />
+          <ChatIcon className=" text-primary" name={icon} size={14} />
           <span className="min-w-0 flex-1 text-xs font-semibold text-foreground">{title}</span>
         </button>
         {selectable ? (
@@ -3110,8 +3105,8 @@ function WorkflowGroup({
           className="flex min-w-0 flex-1 items-center gap-2 text-left"
           onClick={() => setOpen((value) => !value)}
         >
-          <span className="material-symbols-outlined text-sm text-muted-foreground">{open ? 'expand_more' : 'chevron_right'}</span>
-          <span className="material-symbols-outlined text-sm text-muted-foreground">account_tree</span>
+          <ChatIcon className=" text-muted-foreground" name={open ? 'expand_more' : 'chevron_right'} size={14} />
+          <ChatIcon className=" text-muted-foreground" name="account_tree" size={14} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-xs font-medium text-foreground">{group.name}</div>
             <div className="truncate text-[10px] text-muted-foreground">{group.configFile}</div>
@@ -3221,10 +3216,8 @@ function WorkflowAgentGroup({
             setOpen((value) => !value);
           }}
         >
-          <span className="material-symbols-outlined text-sm text-muted-foreground">{open ? 'expand_more' : 'chevron_right'}</span>
-          <span className="material-symbols-outlined text-sm text-muted-foreground">
-            {group.role === 'Supervisor' ? 'admin_panel_settings' : group.role === '创建' ? 'edit_note' : group.role === '运行' ? 'route' : 'smart_toy'}
-          </span>
+          <ChatIcon className=" text-muted-foreground" name={open ? 'expand_more' : 'chevron_right'} size={14} />
+          <ChatIcon className=" text-muted-foreground" name={group.role === 'Supervisor' ? 'admin_panel_settings' : group.role === '创建' ? 'edit_note' : group.role === '运行' ? 'route' : 'smart_toy'} size={14} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-[11px] font-medium text-foreground">{group.label}</div>
             <div className="truncate text-[9px] text-muted-foreground">
@@ -3417,11 +3410,11 @@ function SessionItem({
             </span>
           ) : isRecentlyCompleted ? (
             <span className="inline-flex shrink-0 items-center text-emerald-600 dark:text-emerald-400" aria-label="刚完成">
-              <span className="material-symbols-outlined text-sm">check_circle</span>
+              <ChatIcon name="check_circle" size={14} />
             </span>
           ) : isLoadingSession ? (
             <span className="inline-flex shrink-0 items-center text-primary" aria-label="加载中">
-              <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+              <ChatIcon className="animate-spin " name="progress_activity" size={14} />
             </span>
           ) : null}
           <div className="text-sm font-medium truncate">{session.title}</div>
@@ -3494,7 +3487,7 @@ function SessionItem({
             title="重命名会话"
             aria-label={`重命名 ${session.title}`}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>edit</span>
+            <ChatIcon name="edit" size={12} />
           </Button>
           <Button
             size="icon"
@@ -3509,7 +3502,7 @@ function SessionItem({
             title={deleteDisabled ? '工作流运行中的对话不能删除' : '删除会话'}
             aria-label={`删除 ${session.title}`}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>delete</span>
+            <ChatIcon name="delete" size={12} />
           </Button>
         </div>
       ) : null}
@@ -3527,12 +3520,12 @@ function SessionItem({
               startRenaming();
             }}
           >
-            <span className="material-symbols-outlined mr-2 text-sm">edit</span>
+            <ChatIcon className="mr-2 " name="edit" size={14} />
             重命名
           </ContextMenuItem>
           <ContextMenuSeparator />
           <ContextMenuItem className="text-destructive focus:text-destructive" onClick={onDelete}>
-            <span className="material-symbols-outlined mr-2 text-sm">delete</span>
+            <ChatIcon className="mr-2 " name="delete" size={14} />
             删除
           </ContextMenuItem>
         </ContextMenuContent>

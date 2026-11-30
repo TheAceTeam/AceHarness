@@ -1,5 +1,6 @@
 'use client';
 
+import { ChatIcon } from '@/components/ui/chat-icon';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -302,7 +303,7 @@ export default function QuickActions({ onAction, skillSettings, slashCommands }:
         {actionsGrouped.map(({ category, actions }) => (
           <div key={category.id}>
             <div className="flex items-center gap-1.5 mb-2 px-1">
-              <span className="material-symbols-outlined text-sm text-muted-foreground">{category.icon}</span>
+              <ChatIcon className=" text-muted-foreground" name={category.icon} size={14} />
               <span className="text-xs font-medium text-muted-foreground">{category.title}</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -319,7 +320,7 @@ export default function QuickActions({ onAction, skillSettings, slashCommands }:
                   <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                   <div className="absolute -right-4 -bottom-4 w-16 h-16 bg-white/10 rounded-full blur-xl" />
                   <div className="relative z-10 flex flex-col gap-1.5">
-                    <span className="material-symbols-outlined text-white/90 text-lg">{a.icon}</span>
+                    <ChatIcon className="text-white/90 " name={a.icon} size={18} />
                     <span className="flex min-w-0 items-center gap-1.5">
                       <span className="truncate text-xs font-medium text-white">{a.label}</span>
                       {a.sourceTag ? (
@@ -349,7 +350,7 @@ export default function QuickActions({ onAction, skillSettings, slashCommands }:
                 <div className="mb-3 flex items-center justify-between">
                   <div className="text-xs font-medium text-muted-foreground">建议先发送这样一条消息</div>
                   <div className="inline-flex items-center gap-1 rounded-full bg-background px-2 py-1 text-[11px] text-muted-foreground">
-                    <span className="material-symbols-outlined text-xs">smart_toy</span>
+                    <ChatIcon name="smart_toy" size={12} />
                     虚拟对话演示
                   </div>
                 </div>
@@ -372,7 +373,7 @@ export default function QuickActions({ onAction, skillSettings, slashCommands }:
                       className="max-w-[88%] rounded-2xl rounded-bl-md border border-border/60 bg-background px-4 py-3 text-sm text-foreground shadow-sm"
                     >
                       <div className="mb-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                        <span className="material-symbols-outlined text-xs">auto_awesome</span>
+                        <ChatIcon name="auto_awesome" size={12} />
                         AI 将这样推进
                       </div>
                       <div>{step}</div>
@@ -427,7 +428,7 @@ export function QuickActionsBar({ onAction, skillSettings, slashCommands }: Quic
               {collapsibleGroups.map(({ category, actions }) => (
                 <div key={category.id}>
                   <div className="mb-1 flex items-center gap-1 px-0.5 text-[11px] font-medium text-muted-foreground">
-                    <span className="material-symbols-outlined text-xs">{category.icon}</span>
+                    <ChatIcon name={category.icon} size={12} />
                     {category.title}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -440,7 +441,7 @@ export function QuickActionsBar({ onAction, skillSettings, slashCommands }: Quic
                         onClick={() => { onAction(a.prompt); setExpanded(false); }}
                         className={`inline-flex items-center gap-1 bg-gradient-to-r ${a.color} rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] font-medium text-white`}
                       >
-                        <span className="material-symbols-outlined text-xs">{a.icon}</span>
+                        <ChatIcon name={a.icon} size={12} />
                         <span>{a.label}</span>
                         {a.sourceTag ? (
                           <span className="rounded-full bg-white/18 px-1.5 py-0.5 text-[9px] leading-none text-white/85 ring-1 ring-white/20">
@@ -464,9 +465,7 @@ export function QuickActionsBar({ onAction, skillSettings, slashCommands }: Quic
           onClick={() => setExpanded((value) => !value)}
           className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35"
         >
-          <span aria-hidden="true" className="material-symbols-outlined text-sm">
-            {expanded ? 'expand_more' : 'expand_less'}
-          </span>
+          <ChatIcon name={expanded ? 'expand_more' : 'expand_less'} size={14} />
           快捷操作
         </button>
 
@@ -480,7 +479,7 @@ export function QuickActionsBar({ onAction, skillSettings, slashCommands }: Quic
                 className={`h-7 gap-1 rounded-full bg-gradient-to-r ${action.color} border-white/10 px-2.5 text-xs font-medium text-white hover:opacity-90`}
                 size="sm"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-xs">{action.icon}</span>
+                <ChatIcon name={action.icon} size={12} />
                 {action.label}
               </Suggestion>
             ))}

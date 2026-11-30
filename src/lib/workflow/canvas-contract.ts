@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import {
-  stateMachineStateSchema,
-  type StateMachineWorkflowConfig,
-  type WorkflowStep,
+import type {
+  StateMachineState,
+  StateMachineWorkflowConfig,
+  WorkflowStep,
 } from '@/lib/core/schemas';
 import { LIGHTWEIGHT_WORKFLOW_PROFILE } from '@/lib/workflow/lightweight';
 
@@ -39,6 +39,7 @@ const canvasAgentSchema = z.object({
   model: z.string().trim().min(1).optional(),
   effort: z.string().trim().min(1).optional(),
   skills: z.array(z.string().trim().min(1)).default([]),
+  mcpServers: z.array(z.string().trim().min(1)).optional(),
   review: supervisorReviewSchema.default({
     reviewEnabled: false,
     scoreThreshold: 60,
@@ -315,7 +316,7 @@ function mapStepNode(stateId: string, step: WorkflowStep, index: number): Workfl
       },
     };
   }
-  return { ...base, agent: { name: step.agent, skills: step.skills || [], review: step.review ? JSON.parse(JSON.stringify(step.review)) : { reviewEnabled: false, scoreThreshold: 60, maxIterations: 3, noProgressLimit: 2, onExhausted: 'escalate' } } };
+  return { ...base, agent: { name: step.agent, skills: step.skills || [], mcpServers: step.mcpServers, review: step.review ? JSON.parse(JSON.stringify(step.review)) : { reviewEnabled: false, scoreThreshold: 60, maxIterations: 3, noProgressLimit: 2, onExhausted: 'escalate' } } };
 }
 
 export function legacyLightweightToCanvas(config: StateMachineWorkflowConfig): WorkflowCanvasDocument {
@@ -415,4 +416,4 @@ export function stateMachineToCanvas(config: StateMachineWorkflowConfig): Workfl
   });
 }
 
-export type LegacyCanvasState = z.infer<typeof stateMachineStateSchema>;
+export type LegacyCanvasState = StateMachineState;

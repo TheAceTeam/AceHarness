@@ -707,6 +707,37 @@ describe('built-in agora chat panel', () => {
     expect(document.querySelector('[data-testid="ace-reasoning"]')).toBeTruthy();
   });
 
+  test('renders older supervisor reviews without repeating token-per-paragraph text', () => {
+    render(
+      <CollaborationRoomSurface
+        messages={[{
+          id: 'workflow-supervisor-review-legacy',
+          createdAt: Date.now(),
+          speakerType: 'supervisor',
+          speakerName: 'default-supervisor',
+          content: '1. **当前阶段结论：pass**',
+          rawContent: '1\n\n. **\n\n当前\n\n阶段\n\n结论\n\n：\n\npass\n\n**',
+          status: 'done',
+        }]}
+        draft=""
+        onDraftChange={() => {}}
+        onSubmit={() => {}}
+        submitLabel="发送"
+        placeholder="议场发言"
+        mentionTargets={[]}
+        onInsertMention={() => {}}
+        inputRef={React.createRef<HTMLTextAreaElement>()}
+        bottomRef={React.createRef<HTMLDivElement>()}
+        getSpeakerAvatarSrc={() => ''}
+        getInitials={(name) => name.slice(0, 1)}
+        getMessageKindLabel={() => '总结'}
+      />
+    );
+
+    expect(screen.getByText('当前阶段结论：pass')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '查看完整内容' })).not.toBeInTheDocument();
+  });
+
   test('error messages render the diagnostic content instead of stale raw content', () => {
     const inputRef = React.createRef<HTMLTextAreaElement>();
     const bottomRef = React.createRef<HTMLDivElement>();

@@ -1,13 +1,15 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react';
-import { GripVertical, Cable, Check, CircleAlert, Flag, Focus, GitBranch, Gavel, LayoutGrid, ListChecks, Minus, Play, Plus, Route, Shield, Square, Swords, Terminal, Workflow, Replace } from 'lucide-react';
+import { GripVertical, Cable, Check, CircleAlert, Flag, GitBranch, Gavel, LayoutGrid, ListChecks, Play, Route, Shield, Square, Swords, Terminal, Workflow, Replace } from 'lucide-react';
 import ReactFlow, {
-  Background, BaseEdge, EdgeLabelRenderer, Handle, MarkerType, Position, ReactFlowProvider,
-  useNodesState, useReactFlow,
+  BaseEdge, EdgeLabelRenderer, Handle, MarkerType, Position, ReactFlowProvider,
+  useNodesState, useReactFlow, useStore,
   type Connection, type Edge, type EdgeProps, type Node, type NodeProps,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
+import { WorkflowIcon, WorkflowIconPicker } from '@/components/ui/workflow-icon-picker';
+import { WorkflowCanvasWorkspace, WorkflowCanvasGrid, WorkflowCanvasControls, WORKFLOW_CANVAS_GRID, snapWorkflowPosition } from '@/components/workflow/WorkflowCanvasWorkspace';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ComboboxPortalProvider } from '@/components/ui/combobox';
 import {
@@ -30,8 +32,9 @@ import {
 import type { StateMachineState, StateTransition, WorkflowScriptInterpreter, WorkflowStep } from '@/lib/core/schemas';
 import { buildStepGroups, canvasStateContents, createDesignState, getStepParallelGroup, insertDesignStep, moveCanvasGroup, moveCanvasStep, renameStateAndReferences, withoutParallelGroup } from '@/lib/workflow/state-machine-design';
 import {
-  CANVAS_VERDICTS, canvasStateHeight, STATE_CARD_HEIGHT, STATE_CARD_WIDTH, canvasFallbackIndex,
-  hasAdvancedTransitionFilters, layoutWorkflowStates, removeCanvasState, validateCanvasTopology,
+  CANVAS_VERDICTS, canvasStateHeight, STATE_CARD_HEIGHT, STATE_CARD_WIDTH, STATE_CANVAS_GROUP_HEIGHT, canvasFallbackIndex,
+  hasAdvancedTransitionFilters, layoutWorkflowStates, resolveWorkflowStatePositions, removeCanvasState, validateCanvasTopology,
+  shouldReflowWorkflowStatePositions, workflowStateLayoutColumns,
   type CanvasIssue, type CanvasPosition, type CanvasVerdict,
 } from '@/lib/workflow/state-machine-canvas';
 import { cn } from '@/lib/core/utils';
@@ -64,7 +67,7 @@ type StateTool = 'initial' | 'state' | 'final' | 'adversarial' | 'development' |
 const paletteTabs = [{ value: 'flow', label: '流程' }, { value: 'agent', label: '步骤' }, { value: 'script', label: '脚本' }] as const;
 const isStateTool = (kind: PaletteKind): kind is StateTool => ['initial', 'state', 'final', 'adversarial', 'development', 'testing'].includes(kind);
 const GROUP_WIDTH = 196;
-const GROUP_HEIGHT = 116;
+const GROUP_HEIGHT = STATE_CANVAS_GROUP_HEIGHT;
 
 type CardData = {
   state: StateMachineState;
@@ -78,6 +81,7 @@ type CardData = {
   onDragGroup: (groupId: string) => void;
   onEndDrag: () => void;
   onEdit: () => void;
+  onIconChange?: (value?: string) => void;
   onStep: (index: number) => void;
   onGroup: (groupId: string) => void;
   group?: { id: string; ownerId: string; members: Array<{ step: WorkflowStep; index: number }> };
@@ -89,6 +93,7 @@ type LinkData = {
   lane: number;
   color: string;
   conditional: boolean;
+  emphasized: boolean;
   self: boolean;
   caption: string;
   description: string;
@@ -125,8 +130,8 @@ function StateCard({ id, data, selected }: NodeProps<CardData>) {
       data-canvas-state={id}
       style={{ width: STATE_CARD_WIDTH, minHeight: canvasStateHeight(state) }}
       className={cn(
-        'rounded-xl border-2 bg-card text-card-foreground shadow-sm transition-colors hover:border-primary dark:bg-slate-900 dark:hover:border-primary',
-        state.isInitial ? 'border-emerald-700 dark:border-emerald-500' : 'border-slate-400 dark:border-slate-500',
+        'rounded-2xl border bg-card text-card-foreground shadow-sm motion-safe:transition-[border-color,box-shadow] hover:shadow-md dark:bg-slate-900',
+        state.isInitial ? 'border-emerald-500/65 hover:border-emerald-500' : state.isFinal ? 'border-slate-400/60 hover:border-slate-500' : 'border-indigo-400/50 hover:border-indigo-500',
         (selected || data.highlighted) && 'ring-2 ring-primary/65 ring-offset-2 ring-offset-background',
         data.dropTarget && 'border-primary bg-primary/10 ring-4 ring-primary/25 dark:border-primary dark:bg-slate-800',
       )}
@@ -141,12 +146,9 @@ function StateCard({ id, data, selected }: NodeProps<CardData>) {
       <Handle id="out-bottom" type="source" position={Position.Bottom} style={{ left: '62%' }} title="从此状态连出" />
       <Handle id="groups" type="source" position={Position.Bottom} isConnectable={false} style={{ left: '50%', opacity: 0 }} />
       <div className="flex h-11 items-center gap-2 border-b border-slate-200 px-3 dark:border-slate-700">
-        <span className={cn(
-          'grid size-6 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground',
-          state.isInitial && 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
-        )}>
-          {state.isInitial ? <Play className="size-3.5" aria-hidden /> : state.isFinal ? <Square className="size-3.5" aria-hidden /> : <Flag className="size-3.5" aria-hidden />}
-        </span>
+        {data.onIconChange && <WorkflowIconPicker value={state.icon}
+          fallback={state.isInitial ? 'play-circle' : state.isFinal ? 'check-circle' : 'widget'}
+          onChange={data.onIconChange} />}
         <Button
           type="button"
           variant="ghost"
@@ -187,7 +189,8 @@ function StateCard({ id, data, selected }: NodeProps<CardData>) {
               aria-label={`编辑步骤 ${step.name}`}
               onClick={(event) => { event.stopPropagation(); data.onStep(index); }}>
               <GripVertical className="size-3 shrink-0 opacity-50" aria-hidden />
-              {step.type === 'script' ? <Terminal className="size-3 shrink-0 text-primary" aria-hidden />
+              {step.icon ? <WorkflowIcon value={step.icon} fallback="cpu" className="size-4 rounded-sm" />
+                : step.type === 'script' ? <Terminal className="size-3 shrink-0 text-primary" aria-hidden />
                 : step.role === 'defender' ? <Shield className="size-3 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden />
                 : step.role === 'attacker' ? <Swords className="size-3 shrink-0 text-rose-600 dark:text-rose-300" aria-hidden />
                 : step.role === 'judge' ? <Gavel className="size-3 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden />
@@ -250,7 +253,8 @@ function ParallelFrame({ id, data, selected }: Pick<NodeProps<CardData>, 'id' | 
               !data.dropInsertion?.frameId && data.dropInsertion?.index === index && (data.dropInsertion.after ? 'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary' : 'before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-primary'))} aria-label={`编辑步骤 ${step.name}`}
             onClick={(event) => { event.stopPropagation(); data.onStep(index); }}>
             <GripVertical className="size-3 shrink-0 opacity-50" aria-hidden />
-            {step.type === 'subworkflow' ? <Workflow className="size-3 shrink-0 text-violet-600 dark:text-violet-300" aria-hidden />
+            {step.icon ? <WorkflowIcon value={step.icon} fallback="cpu" className="size-4 rounded-sm" />
+              : step.type === 'subworkflow' ? <Workflow className="size-3 shrink-0 text-violet-600 dark:text-violet-300" aria-hidden />
               : <ListChecks className="size-3 shrink-0 text-muted-foreground" aria-hidden />}
             <span className="truncate">{step.name}</span>
           </Button>
@@ -264,6 +268,7 @@ function ParallelFrame({ id, data, selected }: Pick<NodeProps<CardData>, 'id' | 
 function TransitionLink({ id, data, sourceX, sourceY, targetX, targetY, sourcePosition, markerEnd, selected }: EdgeProps<LinkData>) {
   if (!data) return null;
   const { self, lane, color } = data;
+  const emphasized = selected || data.emphasized;
   const vertical = sourcePosition === Position.Top || sourcePosition === Position.Bottom;
   const delta = vertical ? targetY - sourceY : targetX - sourceX;
   const curve = Math.max(42, Math.abs(delta) * 0.44) * (delta < 0 ? -1 : 1);
@@ -278,17 +283,21 @@ function TransitionLink({ id, data, sourceX, sourceY, targetX, targetY, sourcePo
   const labelY = (sourceY + targetY) / 2 + (self ? -rise * 0.72 : vertical ? 0 : lift * 0.75);
   return (
     <>
+      {!data.conditional && <path d={path} fill="none" stroke={color} strokeWidth={7} opacity={0.11} className="pointer-events-none" />}
+      <g className="motion-safe:[&_.react-flow__edge-path]:transition-[stroke,stroke-width,opacity]">
       <BaseEdge id={id} path={path} markerEnd={markerEnd} style={{
         stroke: color,
-        strokeWidth: selected ? 2.8 : 1.8,
+        strokeWidth: emphasized ? 2.6 : data.conditional ? 1.4 : 2.2,
+        opacity: data.conditional && !emphasized ? 0.52 : 1,
         strokeDasharray: data.conditional ? '5 4' : undefined,
       }} />
+      </g>
       <EdgeLabelRenderer>
         <Button
           type="button"
           data-canvas-edge={id}
           variant="outline"
-          className="nodrag nopan pointer-events-auto absolute block h-auto max-w-24 truncate rounded-md border-border/80 px-1.5 py-0.5 text-[10px] shadow-sm hover:border-current"
+          className={cn('nodrag nopan pointer-events-auto absolute block h-auto max-w-28 truncate rounded-md border-border/80 px-1.5 py-0.5 text-[10px] shadow-sm hover:border-current', data.conditional && !emphasized && 'opacity-0 hover:opacity-100 focus-visible:opacity-100')}
           style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`, color }}
           title={data.description}
           aria-label={`编辑连线 ${data.description}`}
@@ -455,8 +464,9 @@ function TransitionInspector({
   );
 }
 
-function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted = false, availableAgents, configFile, validateDraft, onSave }: CanvasProps) {
+function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted = false, availableAgents, availableSkills, availableMcpServers, configFile, validateDraft, onSave }: CanvasProps) {
   const flow = useReactFlow<CardData>();
+  const canvasWidth = useStore((store) => store.width);
   const canvasRef = useRef<HTMLDivElement>(null);
   const connectionDrag = useRef<{
     nodeId: string;
@@ -465,6 +475,7 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
     y: number;
   } | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [hoveredEdge, setHoveredEdge] = useState<string | null>(null);
   const [menu, setMenu] = useState<CanvasMenuTarget | null>(null);
   const [deleteRequest, setDeleteRequest] = useState<DeleteRequest | null>(null);
   const [armedTool, setArmedTool] = useState<PaletteKind | null>(null);
@@ -497,13 +508,18 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
   const activeNodeId = selection && 'nodeId' in selection ? selection.nodeId : null;
   const activeStepIndex = selection?.kind === 'step' || selection?.kind === 'script' ? selection.index : undefined;
   const hasErrors = useMemo(() => new Set(issues.filter((issue) => issue.severity === 'error').map((issue) => issue.stateIndex)), [issues]);
-  const fallbackPositions = useMemo(() => layoutWorkflowStates(states), [states]);
+  const columns = canvasWidth > 0 ? workflowStateLayoutColumns(canvasWidth) : Infinity;
+  const fallbackPositions = useMemo(() => layoutWorkflowStates(states, columns), [states, columns]);
+  const reflowSavedLayout = useMemo(() => shouldReflowWorkflowStatePositions(states, columns), [states, columns]);
+  const resolvedPositions = useMemo(() => reflowSavedLayout
+    ? fallbackPositions
+    : resolveWorkflowStatePositions(states, fallbackPositions), [states, fallbackPositions, reflowSavedLayout]);
   const mappedNodes = useMemo(() => states.map((state, index): Node<CardData> => {
     const id = state.id ? 'state:' + state.id : 'legacy:' + index;
     return {
       id,
       type: 'workflowState',
-      position: state.position ?? fallbackPositions.get(state.name) ?? { x: 0, y: 0 },
+      position: resolvedPositions.get(state.name) ?? { x: 0, y: 0 },
       data: {
         state,
         hasErrors: hasErrors.has(index),
@@ -516,6 +532,8 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
         onEndDrag: clearDrag,
         dropTarget: dropTarget === id,
         onEdit: () => selectNode(id),
+        onIconChange: (icon) => onStatesChange(latestStates.current.map((item, i) =>
+          i === index ? { ...item, icon } : item)),
         onStep: (stepIndex) => {
           if (armedTool) selectNode(id);
           else openStep(id, state, stepIndex);
@@ -527,7 +545,7 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
       },
       ariaLabel: state.name,
     };
-  }), [states, fallbackPositions, hasErrors, activeNodeId, activeStepIndex, dropTarget, dropInsertion, armedTool]);
+  }), [states, resolvedPositions, hasErrors, activeNodeId, activeStepIndex, dropTarget, dropInsertion, armedTool]);
   const frameNodes = useMemo(() => mappedNodes.flatMap((owner) => {
     const state = owner.data.state;
     const groups = canvasStateContents(state).filter((group) => group.id);
@@ -537,9 +555,9 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
       return {
         id,
         type: 'parallelFrame',
-        position: state.parallelGroupPositions?.[groupId] ?? {
+        position: (!reflowSavedLayout && state.parallelGroupPositions?.[groupId]) || {
           x: owner.position.x + (STATE_CARD_WIDTH - GROUP_WIDTH) / 2,
-          y: owner.position.y + STATE_CARD_HEIGHT + 38 + index * (GROUP_HEIGHT + 24),
+          y: owner.position.y + canvasStateHeight(state) + 38 + index * (GROUP_HEIGHT + 24),
         },
         connectable: false,
         ariaLabel: `${state.name}的并发组`,
@@ -559,7 +577,7 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
         },
       };
     });
-  }), [mappedNodes, dropTarget, selection, armedTool]);
+  }), [mappedNodes, dropTarget, selection, armedTool, reflowSavedLayout]);
   const [nodes, setNodes, onNodesChange] = useNodesState<CardData>(mappedNodes);
   useEffect(() => {
     setNodes((previous) => {
@@ -716,14 +734,17 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
     };
   }, [activeState, states, selection, onSave, publishStates]);
   const fitAfterLayout = useRef(false);
+  const lastLayoutColumns = useRef(Infinity);
   useEffect(() => {
-    if (!fitAfterLayout.current) return;
+    const columnsChanged = lastLayoutColumns.current !== columns;
+    lastLayoutColumns.current = columns;
+    if (!fitAfterLayout.current && !(columnsChanged && (reflowSavedLayout || states.some((state) => !state.position)))) return;
     const frame = window.requestAnimationFrame(() => {
       fitAfterLayout.current = false;
-      void flow.fitView({ padding: 0.22, maxZoom: 1, duration: 220 });
+      void flow.fitView({ padding: 0.12, maxZoom: 1, duration: 220 });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [nodes, flow]);
+  }, [nodes, flow, columns, reflowSavedLayout, states]);
 
   const edges = useMemo((): Edge<LinkData>[] => {
     const stateNodes = visibleNodes.filter((node) => !node.data.group);
@@ -757,8 +778,9 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
       const color = verdict ? CANVAS_VERDICTS[verdict].color : 'var(--canvas-neutral)';
       const caption = transition.label || (verdict ? CANVAS_VERDICTS[verdict].label : '流转');
       const description = `${source.data.state.name} → ${target.data.state.name} · ${caption}`;
+      const id = `${source.id}:${transition.script ? 'script:' : ''}${index}`;
       return [{
-        id: `${source.id}:${transition.script ? 'script:' : ''}${index}`,
+        id,
         source: source.id,
         target: target.id,
         sourceHandle: 'out-' + exit,
@@ -770,6 +792,7 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
           script: transition.script,
           lane, color, caption, description, self,
           conditional: verdict === 'fail' || verdict === 'conditional_pass',
+          emphasized: hoveredEdge === id || (selection?.kind === 'link' && selection.link.source === state.name && selection.link.index === index),
           onEdit: () => {
             if (transition.script) openStep(source.id, state, index);
             else setSelection({ kind: 'link', link: { source: state.name, target: target.data.state.name, index } });
@@ -778,7 +801,7 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
       }];
       });
     });
-  }, [visibleNodes]);
+  }, [visibleNodes, hoveredEdge, selection]);
   function openLink(connection?: Pick<Connection, 'source' | 'target'>, operation: 'add' | 'replace' = 'add') {
     const source = connection
       ? mappedNodes.find((node) => node.id === connection.source)?.data.state
@@ -816,7 +839,7 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
 
   function addState(position?: CanvasPosition, kind: StateTool = 'state') {
     const last = mappedNodes.at(-1)?.position;
-    const next = position ?? (last ? { x: last.x + STATE_CARD_WIDTH + 100, y: last.y } : { x: 0, y: 0 });
+    const next = snapWorkflowPosition(position ?? (last ? { x: last.x + STATE_CARD_WIDTH + 100, y: last.y } : { x: 0, y: 0 }));
     const state = createDesignState(states, protocolAdopted);
     const base = kind === 'initial' ? '开始' : kind === 'final' ? '结束'
       : kind === 'adversarial' ? '对抗评审' : kind === 'development' ? '开发实现' : kind === 'testing' ? '测试验收' : state.name;
@@ -1025,7 +1048,7 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
   }
 
   function savePositions(moved: Node<CardData>[]) {
-    const positionOf = (node: Node<CardData>) => ({ x: Math.round(node.position.x), y: Math.round(node.position.y) });
+    const positionOf = (node: Node<CardData>) => snapWorkflowPosition(node.position);
     const positions = new Map(moved.filter((node) => !node.data.group).map((node) => [node.data.state.name, positionOf(node)]));
     const groupPositions = new Map<string, Record<string, CanvasPosition>>();
     for (const node of moved) {
@@ -1035,12 +1058,12 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
       groupPositions.set(stateName, { ...groupPositions.get(stateName), [group.id]: positionOf(node) });
     }
     onStatesChange(states.map((state) => {
-      const position = positions.get(state.name);
+      const position = positions.get(state.name) ?? (reflowSavedLayout ? resolvedPositions.get(state.name) : undefined);
       const frames = groupPositions.get(state.name);
       if (!frames && (!position || (state.position?.x === position.x && state.position.y === position.y))) return state;
       return {
         ...state, position: position ?? state.position,
-        ...(frames ? { parallelGroupPositions: { ...state.parallelGroupPositions, ...frames } } : {}),
+        ...(frames || reflowSavedLayout ? { parallelGroupPositions: { ...(!reflowSavedLayout ? state.parallelGroupPositions : {}), ...frames } } : {}),
       };
     }));
   }
@@ -1126,12 +1149,18 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
   }
 
   function fitCanvas() {
-    void flow.fitView({ padding: 0.22, maxZoom: 1, duration: 220 });
+    void flow.fitView({ padding: 0.12, maxZoom: 1, duration: 220 });
   }
 
   function arrangeCanvas() {
     fitAfterLayout.current = true;
-    onStatesChange(states.map((state) => ({ ...state, position: fallbackPositions.get(state.name), parallelGroupPositions: undefined })));
+    const next = states.map((state) => ({ ...state, position: fallbackPositions.get(state.name), parallelGroupPositions: undefined }));
+    if (JSON.stringify(next) === JSON.stringify(states)) {
+      fitAfterLayout.current = false;
+      fitCanvas();
+    } else {
+      onStatesChange(next);
+    }
   }
 
   function canPasteInto(groupId?: string) {
@@ -1266,9 +1295,9 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-muted/20 p-3 sm:p-4">
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-300 bg-card shadow-sm dark:border-slate-700 lg:flex-row">
-        <aside aria-label="组件库" className="shrink-0 border-b bg-muted/15 px-3 py-2 lg:w-52 lg:border-b-0 lg:border-r lg:py-4 xl:w-60">
+    <>
+      <WorkflowCanvasWorkspace label="状态机工作流画布"
+        palette={<>
           <h3 className="mb-3 hidden px-1 text-sm font-semibold lg:block">组件库</h3>
           <Tabs defaultValue="flow" onValueChange={() => setArmedTool(null)}>
             <TabsList className="grid h-8 w-full grid-cols-3">
@@ -1305,9 +1334,8 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
             ))}
           </Tabs>
           <p className="mt-4 hidden border-t px-1 pt-3 text-xs leading-5 text-muted-foreground lg:block">拖到画布，也可以点选组件后放置。</p>
-        </aside>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div role="toolbar" aria-label="画布工具栏" className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
+        </>}
+        toolbar={<>
           <div className="flex items-center gap-1.5">
             <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 px-2.5 text-xs" title="新增连线"
               disabled={!states.some((state) => !state.isFinal)} onClick={() => openLink()}>
@@ -1328,96 +1356,12 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
             {issues.length ? <CircleAlert className="size-3.5 text-amber-600 dark:text-amber-400" /> : <Check className="size-3.5 text-emerald-600" />}
             {issues.length ? `${issues.length} 项待检查` : '校验工作流'}
           </Button>
-        </div>
-        <ContextMenu>
-        <ContextMenuTrigger asChild>
-        <div
-          ref={canvasRef}
-          tabIndex={0}
-          onPointerDownCapture={(event) => {
-            if (!isCanvasTextTarget(event.target)) event.currentTarget.focus({ preventScroll: true });
-          }}
-          className="relative min-h-0 flex-1 bg-background [--canvas-pass:#207356] [--canvas-conditional:#966021] [--canvas-fail:#b74b64] [--canvas-neutral:#596d88] dark:[--canvas-pass:#64c7a1] dark:[--canvas-conditional:#e0ad73] dark:[--canvas-fail:#ed93a6] dark:[--canvas-neutral:#a5b8d3] [&_.react-flow__handle]:size-2.5 [&_.react-flow__handle]:border-background [&_.react-flow__handle]:bg-muted-foreground [&_.react-flow__handle.source]:bg-primary"
-          onDragOver={updateDragTarget}
-          onDragLeave={(event) => {
-            if (!(event.relatedTarget instanceof globalThis.Node) || !event.currentTarget.contains(event.relatedTarget)) { setDropTarget(null); setDropInsertion(undefined); }
-          }}
-          onDrop={dropComponent}
-          onContextMenu={rememberMenuTarget}
-        >
-          <ReactFlow
-            aria-label="工作流编排画布"
-            nodes={visibleNodes}
-            edges={edges}
-            nodeTypes={nodeTypes}
-            edgeTypes={edgeTypes}
-            onNodesChange={onNodesChange}
-            onNodeClick={(_, node) => selectNode(node.id)}
-            onPaneClick={(event) => {
-              if (armedTool && isStateTool(armedTool)) addStateAtPoint(event.clientX, event.clientY, armedTool);
-              else if (armedTool === 'parallel') placeGroup(flow.screenToFlowPosition({ x: event.clientX, y: event.clientY }));
-              else if (!armedTool) setSelection(null);
-            }}
-            onNodeDragStop={(_, node, moved) => savePositions(moved?.length ? moved : [node])}
-            onSelectionDragStop={(_, moved) => savePositions(moved)}
-            onEdgeClick={(_, edge) => edge.data?.onEdit()}
-            onConnectStart={(event, { nodeId, handleType }) => {
-              const point = 'changedTouches' in event ? event.changedTouches[0] : event;
-              connectionDrag.current = nodeId && handleType && point
-                ? { nodeId, handleType, x: point.clientX, y: point.clientY }
-                : null;
-            }}
-            onConnect={(connection) => {
-              connectionDrag.current = null;
-              openLink(connection);
-            }}
-            onConnectEnd={connectOnCardDrop}
-            isValidConnection={(connection) => Boolean(mappedNodes.find((node) => node.id === connection.source && !node.data.state.isFinal)
-              && mappedNodes.find((node) => node.id === connection.target))}
-            fitView
-            fitViewOptions={{ padding: 0.22, maxZoom: 1 }}
-            minZoom={0.18}
-            maxZoom={1.8}
-            deleteKeyCode={null}
-            proOptions={{ hideAttribution: true }}
-          >
-            <Background gap={20} size={1} color="hsl(var(--muted-foreground) / 0.32)" />
-          </ReactFlow>
-          {(armedTool || draggingTool) && (
-            <div role="status" className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-primary/30 bg-card px-3 py-1.5 text-xs text-primary shadow-sm">
-              {(armedTool || draggingTool) === 'parallel' ? '将并发组放到画布上' : isStateTool((armedTool || draggingTool)!)
-                ? '将状态放到画布空白处' : '选择一个状态或可接纳该步骤的并发组'}
-            </div>
-          )}
-          {!nodes.length ? (
-            <div className="pointer-events-none absolute inset-0 grid place-items-center">
-              <div className="pointer-events-auto rounded-xl border bg-card px-8 py-6 text-center shadow-sm">
-                <Route className="mx-auto mb-3 size-5 text-muted-foreground" />
-                <div className="text-sm font-semibold">从一个状态开始</div>
-                <Button type="button" size="sm" className="mt-3" onClick={() => addState()}>添加状态</Button>
-              </div>
-            </div>
-          ) : null}
-          <div className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-0.5 rounded-lg border bg-card p-0.5 shadow-sm">
-            <Button variant="ghost" size="icon" className="size-7" title="缩小" aria-label="缩小" onClick={() => void flow.zoomOut({ duration: 160 })}><Minus className="size-4" /></Button>
-            <Button variant="ghost" size="icon" className="size-7" title="放大" aria-label="放大" onClick={() => void flow.zoomIn({ duration: 160 })}><Plus className="size-4" /></Button>
-            <Button variant="ghost" size="icon" className="size-7" title="适应画布" aria-label="适应画布" onClick={fitCanvas}><Focus className="size-4" /></Button>
-          </div>
-        </div>
-        </ContextMenuTrigger>
-        <ContextMenuContent className="z-[70] w-48">{renderMenuItems()}</ContextMenuContent>
-        </ContextMenu>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t px-3 py-2 text-[11px] text-muted-foreground">
+        </>}
+        status={<>
           <span>{states.length} 个状态 · {frameNodes.length} 个并发组 · {edges.length} 条连线</span>
           <span>从端口拖到状态可连线 · 点选后在右侧编辑</span>
-        </div>
-        </div>
-
-
-        <aside
-          aria-label="属性面板"
-          className={cn('max-h-[44%] min-w-0 shrink-0 overflow-auto border-t bg-card lg:max-h-none lg:w-72 lg:border-l lg:border-t-0 xl:w-80', !selection && 'hidden lg:block')}
-        >
+        </>}
+        inspector={<>
           {!selection && (
             <div className="px-4 py-4">
               <h3 className="text-sm font-semibold">属性</h3>
@@ -1458,6 +1402,8 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
                 kind={selection.stepKind}
                 role={selection.role}
                 agents={availableAgents}
+                availableSkills={availableSkills}
+                availableMcpServers={availableMcpServers}
                 configFile={configFile}
                 onSave={updateState}
                 onNavigate={(index) => {
@@ -1539,8 +1485,90 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
               </div>
             </>
           )}
-        </aside>
-      </div>
+        </>}
+      >
+        <ContextMenu>
+        <ContextMenuTrigger asChild>
+        <div
+          ref={canvasRef}
+          tabIndex={0}
+          onPointerDownCapture={(event) => {
+            if (event.target instanceof Element && event.currentTarget.contains(event.target)
+              && !isCanvasTextTarget(event.target) && !event.target.closest('button')) {
+              event.currentTarget.focus({ preventScroll: true });
+            }
+          }}
+          className="relative min-h-0 flex-1 bg-background [--canvas-pass:#207356] [--canvas-conditional:#966021] [--canvas-fail:#b74b64] [--canvas-neutral:#596d88] dark:[--canvas-pass:#64c7a1] dark:[--canvas-conditional:#e0ad73] dark:[--canvas-fail:#ed93a6] dark:[--canvas-neutral:#a5b8d3] [&_.react-flow__handle]:size-2.5 [&_.react-flow__handle]:border-background [&_.react-flow__handle]:bg-muted-foreground [&_.react-flow__handle.source]:bg-primary"
+          onDragOver={updateDragTarget}
+          onDragLeave={(event) => {
+            if (!(event.relatedTarget instanceof globalThis.Node) || !event.currentTarget.contains(event.relatedTarget)) { setDropTarget(null); setDropInsertion(undefined); }
+          }}
+          onDrop={dropComponent}
+          onContextMenu={rememberMenuTarget}
+        >
+          <ReactFlow
+            aria-label="工作流编排画布"
+            nodes={visibleNodes}
+            edges={edges}
+            nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
+            onNodesChange={onNodesChange}
+            onNodeClick={(_, node) => selectNode(node.id)}
+            onPaneClick={(event) => {
+              if (armedTool && isStateTool(armedTool)) addStateAtPoint(event.clientX, event.clientY, armedTool);
+              else if (armedTool === 'parallel') placeGroup(flow.screenToFlowPosition({ x: event.clientX, y: event.clientY }));
+              else if (!armedTool) setSelection(null);
+            }}
+            onNodeDragStop={(_, node, moved) => savePositions(moved?.length ? moved : [node])}
+            onSelectionDragStop={(_, moved) => savePositions(moved)}
+            onEdgeClick={(_, edge) => edge.data?.onEdit()}
+            onEdgeMouseEnter={(_, edge) => setHoveredEdge(edge.id)}
+            onEdgeMouseLeave={() => setHoveredEdge(null)}
+            onConnectStart={(event, { nodeId, handleType }) => {
+              const point = 'changedTouches' in event ? event.changedTouches[0] : event;
+              connectionDrag.current = nodeId && handleType && point
+                ? { nodeId, handleType, x: point.clientX, y: point.clientY }
+                : null;
+            }}
+            onConnect={(connection) => {
+              connectionDrag.current = null;
+              openLink(connection);
+            }}
+            onConnectEnd={connectOnCardDrop}
+            isValidConnection={(connection) => Boolean(mappedNodes.find((node) => node.id === connection.source && !node.data.state.isFinal)
+              && mappedNodes.find((node) => node.id === connection.target))}
+            fitView
+            fitViewOptions={{ padding: 0.12, maxZoom: 1 }}
+            minZoom={0.05}
+            snapToGrid
+            snapGrid={WORKFLOW_CANVAS_GRID}
+            maxZoom={1.8}
+            deleteKeyCode={null}
+            proOptions={{ hideAttribution: true }}
+          >
+            <WorkflowCanvasGrid />
+          </ReactFlow>
+          {(armedTool || draggingTool) && (
+            <div role="status" className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-primary/30 bg-card px-3 py-1.5 text-xs text-primary shadow-sm">
+              {(armedTool || draggingTool) === 'parallel' ? '将并发组放到画布上' : isStateTool((armedTool || draggingTool)!)
+                ? '将状态放到画布空白处' : '选择一个状态或可接纳该步骤的并发组'}
+            </div>
+          )}
+          {!nodes.length ? (
+            <div className="pointer-events-none absolute inset-0 grid place-items-center">
+              <div className="pointer-events-auto rounded-xl border bg-card px-8 py-6 text-center shadow-sm">
+                <Route className="mx-auto mb-3 size-5 text-muted-foreground" />
+                <div className="text-sm font-semibold">从一个状态开始</div>
+                <Button type="button" size="sm" className="mt-3" onClick={() => addState()}>添加状态</Button>
+              </div>
+            </div>
+          ) : null}
+          <WorkflowCanvasControls onFit={fitCanvas} />
+        </div>
+        </ContextMenuTrigger>
+        <ContextMenuContent className="z-[70] w-48">{renderMenuItems()}</ContextMenuContent>
+        </ContextMenu>
+      </WorkflowCanvasWorkspace>
       <AlertDialog open={Boolean(deleteRequest)} onOpenChange={(open) => { if (!open) setDeleteRequest(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -1555,7 +1583,7 @@ function WorkflowCanvas({ states, onStatesChange: publishStates, protocolAdopted
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }
 

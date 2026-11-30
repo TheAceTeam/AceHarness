@@ -13,7 +13,7 @@ function branchDocument() {
     nodes: [
       { id: 'start', kind: 'start' as const, title: '开始', position: { x: 0, y: 0 } },
       { id: 'branch', kind: 'branch' as const, title: '并发', position: { x: 120, y: 0 }, branch: { outputNames: ['a', 'b'], concurrent: true as const } },
-      { id: 'a', kind: 'agent' as const, title: 'A', position: { x: 280, y: -80 }, description: 'A task', agent: { name: 'a' } },
+      { id: 'a', kind: 'agent' as const, title: 'A', position: { x: 280, y: -80 }, description: 'A task', agent: { name: 'a', skills: ['format'], mcpServers: ['repo-tools'] } },
       { id: 'b', kind: 'agent' as const, title: 'B', position: { x: 280, y: 80 }, description: 'B task', agent: { name: 'b' } },
       { id: 'join', kind: 'join' as const, title: '汇合', position: { x: 460, y: 0 }, join: { policy: 'all' as const } },
       { id: 'end', kind: 'end' as const, title: '完成', position: { x: 620, y: 0 } },
@@ -37,6 +37,9 @@ describe('canvas compiler boundary', () => {
     expect(result.config?.workflow.mode).toBe('state-machine');
     expect(result.config?.workflow.states).toHaveLength(1);
     expect(result.config?.workflow.states[0].steps.map((step) => step.name)).toEqual(['A', 'B']);
+    expect(result.snapshot?.config.workflow.states[0].steps.map(({ skills, mcpServers }) => ({ skills, mcpServers }))).toEqual([
+      { skills: ['format'], mcpServers: ['repo-tools'] }, { skills: [], mcpServers: undefined },
+    ]);
     expect(result.config?.workflow.states[0].steps.every((step) => step.parallelGroup === 'canvas-parallel:branch')).toBe(true);
     expect(result.snapshot?.nodeMappings).toEqual(expect.arrayContaining([
       { canvasNodeId: 'a', stateId: 'canvas-main', stepId: 'a' },

@@ -61,6 +61,7 @@ export interface StateMachineDesignPanelProps {
   onStatesChange: (states: StateMachineState[]) => void;
   availableAgents: any[];
   availableSkills?: { name: string; description: string }[];
+  availableMcpServers?: { name: string; command?: string }[];
   specTasks?: { id: string; title: string; phaseTitle?: string; ownerAgents?: string[] }[];
   onOptimizeState?: (
     stateIndex: number,
@@ -1082,6 +1083,7 @@ export default function StateMachineDesignPanel({
   onStatesChange,
   availableAgents,
   availableSkills = [],
+  availableMcpServers = [],
   specTasks = [],
   onOptimizeState,
   onOptimizeStep,
@@ -1627,6 +1629,8 @@ export default function StateMachineDesignPanel({
         states={states}
         onStatesChange={onStatesChange}
         availableAgents={availableAgents}
+        availableSkills={availableSkills}
+        availableMcpServers={availableMcpServers}
         metadata={lightweightMetadata}
       />
     );
@@ -1707,6 +1711,7 @@ export default function StateMachineDesignPanel({
               onStatesChange={handleChildStatesChange}
               availableAgents={availableAgents}
               availableSkills={availableSkills}
+              availableMcpServers={availableMcpServers}
               specTasks={specTasks}
               onAgentSkillsChange={onAgentSkillsChange}
               lightweightMetadata={childLightweightMetadata}
@@ -2313,6 +2318,7 @@ export default function StateMachineDesignPanel({
           scriptAllowed={selectedState?.reviewPolicy?.mode !== 'adversarial'}
           roles={workflowStepAgents}
           availableSkills={availableSkills}
+          availableMcpServers={availableMcpServers}
           specTasks={specTasks}
           initialSection={editingStep.focusSpec ? 'spec' : undefined}
           isNew={editingStep.isNew}

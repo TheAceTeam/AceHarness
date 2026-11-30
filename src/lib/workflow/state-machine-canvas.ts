@@ -4,9 +4,10 @@ import { canvasStateContents } from '@/lib/workflow/state-machine-design';
 
 export const STATE_CARD_WIDTH = 264;
 export const STATE_CARD_HEIGHT = 156;
-const COLUMN_GAP = 334;
-const ROW_GAP = 226;
-const COLUMNS_PER_SECTION = 3;
+export const STATE_CANVAS_GROUP_HEIGHT = 116;
+const COLUMN_GAP = STATE_CARD_WIDTH + 88;
+const ROW_GAP = 72;
+const READABLE_ZOOM = 0.82;
 
 export type CanvasPosition = { x: number; y: number };
 export type CanvasVerdict = NonNullable<StateTransition['condition']['verdict']>;
@@ -39,8 +40,11 @@ export function canvasFallbackIndex(state: StateMachineState, verdict: CanvasVer
   ));
 }
 
-export function layoutWorkflowStates(states: StateMachineState[]): Map<string, CanvasPosition> {
-  const rowGap = Math.max(ROW_GAP, ...states.map((state) => canvasStateHeight(state) + 90));
+export function workflowStateLayoutColumns(width: number): number {
+  return Math.max(1, Math.floor((Math.max(0, width - 48) / READABLE_ZOOM + COLUMN_GAP - STATE_CARD_WIDTH) / COLUMN_GAP));
+}
+
+export function layoutWorkflowStates(states: StateMachineState[], columns = Infinity): Map<string, CanvasPosition> {
   const byName = new Map(states.map((state) => [state.name, state]));
   const layers = new Map<string, number>();
   const queue = states.filter((state) => state.isInitial).map((state) => state.name);
@@ -51,38 +55,97 @@ export function layoutWorkflowStates(states: StateMachineState[]): Map<string, C
     const transitions = [...(byName.get(name)?.transitions || [])].sort((a, b) => (
       (a.priority ?? 100) - (b.priority ?? 100)
     ));
-    for (const { to } of transitions) {
+    for (const { to } of transitions.filter((edge) => edge.condition?.verdict !== 'fail')) {
       if (!byName.has(to) || layers.has(to)) continue;
       layers.set(to, nextLayer);
       queue.push(to);
     }
   }
+  const ranks = new Map<number, StateMachineState[]>();
+  for (const [name, layer] of layers) {
+    ranks.set(layer, [...(ranks.get(layer) || []), byName.get(name)!]);
+  }
+  const rows: StateMachineState[][][] = [];
+  for (const [rank, members] of ranks) {
+    const row = Math.floor(rank / columns);
+    (rows[row] ??= []).push(members);
+  }
+  const extra: StateMachineState[] = [];
+  for (const state of states) {
+    if (!layers.has(state.name)) extra.push(state);
+  }
   const positions = new Map<string, CanvasPosition>();
-  const rowsInLayer = new Map<number, number>();
-  const sectionHeights = new Map<number, number>();
-  const lastReachableLayer = Math.max(0, ...layers.values());
-  for (const [index, state] of states.filter((item) => !layers.has(item.name)).entries()) {
-    layers.set(state.name, lastReachableLayer + 1 + (index % COLUMNS_PER_SECTION));
-  }
-  const slots = [...layers].map(([name, layer]) => {
-    const section = Math.floor(layer / COLUMNS_PER_SECTION);
-    const row = rowsInLayer.get(layer) ?? 0;
-    rowsInLayer.set(layer, row + 1);
-    sectionHeights.set(section, Math.max(sectionHeights.get(section) ?? 0, row + 1));
-    return { name, layer, section, row };
-  });
-  const sectionOffsets = new Map<number, number>();
-  let offset = 0;
-  for (const [section, height] of sectionHeights) {
-    sectionOffsets.set(section, offset);
-    offset += height + 0.35;
-  }
-  for (const { name, layer, section, row } of slots) {
-    const column = layer % COLUMNS_PER_SECTION;
-    positions.set(name, {
-      x: (section % 2 === 0 ? column : COLUMNS_PER_SECTION - 1 - column) * COLUMN_GAP,
-      y: (sectionOffsets.get(section)! + row) * rowGap,
+  const rowWidth = Math.max(1, ...rows.map((row) => row.length));
+  let rowY = 0;
+  rows.forEach((row, index) => {
+    let bottom = rowY;
+    row.forEach((members, offset) => {
+      const column = index % 2 === 0 ? offset : rowWidth - 1 - offset;
+      let y = rowY + (row.length > 1 && offset % 2 === 1 ? 40 : 0);
+      for (const state of members) {
+        positions.set(state.name, { x: column * COLUMN_GAP, y });
+        y += canvasStateFootprint(state) + ROW_GAP;
+      }
+      bottom = Math.max(bottom, y);
     });
+    rowY = bottom;
+  });
+  for (let index = 0; index < extra.length; index += rowWidth) {
+    const row = extra.slice(index, index + rowWidth);
+    row.forEach((state, offset) => positions.set(state.name, {
+      x: ((rowWidth - row.length) / 2 + offset) * COLUMN_GAP,
+      y: rowY,
+    }));
+    rowY += Math.max(...row.map(canvasStateFootprint)) + ROW_GAP;
+  }
+  return positions;
+}
+
+export function shouldReflowWorkflowStatePositions(states: StateMachineState[], columns: number): boolean {
+  if (states.length <= columns || columns < 1) return false;
+  const positioned = states.filter((state) => state.position);
+  // Compact previously saved horizontal layouts only when the main line fits
+  // in fewer columns. Keep layouts with individually placed rows as authored.
+  const lanes = new Map<number, StateMachineState[]>();
+  for (const state of positioned) {
+    if (state.isFinal && !states.some((from) => from.transitions.some((edge) =>
+      edge.to === state.name && edge.condition?.verdict !== 'fail'))) continue;
+    const y = Math.round(state.position!.y / 24);
+    lanes.set(y, [...(lanes.get(y) || []), state]);
+  }
+  return [...lanes.values()].some((lane) => {
+    if (lane.length <= columns) return false;
+    const names = new Set(lane.map((state) => state.name));
+    return lane.filter((state) => state.transitions.some((edge) =>
+      edge.to !== state.name && names.has(edge.to) && edge.condition?.verdict !== 'fail')).length >= lane.length - 1;
+  });
+}
+
+function canvasStateFootprint(state: StateMachineState): number {
+  const groups = canvasStateContents(state).filter((group) => group.id).length;
+  return canvasStateHeight(state) + groups * (STATE_CANVAS_GROUP_HEIGHT + 38);
+}
+
+export function resolveWorkflowStatePositions(
+  states: StateMachineState[], fallback = layoutWorkflowStates(states),
+): Map<string, CanvasPosition> {
+  const minimumGap = 24;
+  const occupied: Array<CanvasPosition & { height: number }> = [];
+  const positions = new Map<string, CanvasPosition>();
+
+  for (const state of states) {
+    const position = state.position ?? fallback.get(state.name) ?? { x: 0, y: 0 };
+    const height = canvasStateFootprint(state);
+    let x = position.x;
+    const y = position.y;
+    for (const box of occupied.filter((box) => y < box.y + box.height + minimumGap && y + height + minimumGap > box.y)
+      .sort((a, b) => a.x - b.x)) {
+      if (x < box.x + STATE_CARD_WIDTH + minimumGap && x + STATE_CARD_WIDTH + minimumGap > box.x) {
+        x = box.x + STATE_CARD_WIDTH + minimumGap;
+      }
+    }
+    positions.set(state.name, { x, y });
+    occupied.push({ x, y, height });
   }
   return positions;
 }
