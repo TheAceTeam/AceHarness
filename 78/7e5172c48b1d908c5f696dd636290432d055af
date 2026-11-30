@@ -1,0 +1,202 @@
+tests/workflow-canvas-compiler.test.ts
+  s_a75ff9f664ac55::t_4f0043d424bc3e 16,40-42
+src/client/pages/workbench/page.module.css
+  s_a75ff9f664ac55::t_8ca5fca35d029f 359,634,668,680,789-790,800,1320,1325,1329-1336
+src/components/ui/radio-group.tsx
+  s_a75ff9f664ac55::t_4f0043d424bc3e 1-15
+src/components/chat/WorkflowRuntimeRightRail.tsx
+  s_0823481222eb4f::t_37ab030146dd14 3,369
+src/components/workflow/WorkflowStartParameters.tsx
+  s_a75ff9f664ac55::t_f7dbe07351534e 1-102
+src/components/workflow/WorkflowNodeFields.tsx
+  s_a75ff9f664ac55::t_ac768ba7931db7 1-67
+tests/plugins/agora-chat-panel.test.tsx
+  s_a75ff9f664ac55::t_60df613ba819e3 710-740
+public/icons/solar/NOTICE.txt
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1-6
+src/server/api-routes/workflow/start/route.ts
+  s_0823481222eb4f::t_c62df1872f0b26 43,419,421-425
+  s_0823481222eb4f::t_3c1958b332a35c 45,420
+src/components/workflow/WorkflowCanvasShell.tsx
+  s_0823481222eb4f::t_2eaeda8c18e9e7 3,26,30-32,34,40,48,94,150-153,172,186,202,224-225,271-272,345-352,355-357,362-364,369-370,373,377,406-419,424,427
+  s_0823481222eb4f::t_c62df1872f0b26 28-29,49-50,170,337-339
+  s_a75ff9f664ac55::t_0dc346f8e74e4a 85-89
+  s_a75ff9f664ac55::t_41d450ba01ea87 133,279-281
+  s_a75ff9f664ac55::t_17d1d03bf821d3 12-13,17,100,115-118,123-127,144,244
+  s_a75ff9f664ac55::t_8307216b7a2628 342-344,420,423
+  s_a75ff9f664ac55::t_d56a8e6307a87a 9,23,25,33,60,90,96,101,105,154-158,171,175,180-183,190,209-213,218-219,264,273-274,283,305-325,327-330,333-336,340-341,353-354,358-361,365,375,390-404,421-422,425-426,428-431,433
+  s_a75ff9f664ac55::t_58c7269b1fa2fa 27,53
+  s_a75ff9f664ac55::t_49707439f2901b 159-169
+  s_0823481222eb4f::t_fc5f8b71323658 81,97-98,294-303,405
+  s_a75ff9f664ac55::t_f8b4543a89c483 119-122
+public/icons/solar/code-square.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+src/lib/workflow/state-machine-canvas.ts
+  s_a75ff9f664ac55::t_7f7f6c1b75dced 7,74,100-101,122-148
+  s_a75ff9f664ac55::t_514317bbc174c0 84
+  s_a75ff9f664ac55::t_6bd745df378385 8-10,43-47,58,64-66,68-73,75,77-83,85-89,91-99,102-121
+public/icons/solar/database.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+src/lib/workflow/state-machine-design.ts
+  s_a75ff9f664ac55::t_c93e246d7076cb 163,178
+src/lib/workflow/task-input.ts
+  s_0823481222eb4f::t_c62df1872f0b26 153-154,166-167,177-178,182-188
+public/icons/solar/play-circle.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+public/icons/solar/box.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+tests/state-machine-workflow-manager.test.ts
+  s_a75ff9f664ac55::t_7757754727aa06 2756-2759,2774-2775
+  s_a75ff9f664ac55::t_c3059848af9f10 2778
+src/components/workflow/WorkflowCanvasViewport.tsx
+  s_a75ff9f664ac55::t_dad1fc5861892a 3-4,12-17
+src/components/chat/ActionCard.tsx
+  s_0823481222eb4f::t_37ab030146dd14 3,55,59,76,85,88,91,139,145
+public/icons/solar/bolt.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+tests/components/WorkflowCanvasShell.test.tsx
+  s_a75ff9f664ac55::t_edef343d9566ec 30,34-35
+src/components/ui/combobox.tsx
+  s_a75ff9f664ac55::t_c93e246d7076cb 227,252,268,303-307,323
+src/components/workflow/WorkflowCanvasWorkspace.tsx
+  s_a75ff9f664ac55::t_0dc346f8e74e4a 9-15,49
+  s_a75ff9f664ac55::t_514317bbc174c0 34
+  s_a75ff9f664ac55::t_93c80c5f4c6209 1-8,16-33,35-48,50-61
+src/lib/workflow/canvas-contract.ts
+  s_a75ff9f664ac55::t_c93e246d7076cb 42,319
+  s_a75ff9f664ac55::t_75971838a28493 2-5,419
+public/icons/solar/shield-check.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+src/lib/state-machine/workflow-manager.ts
+  s_a75ff9f664ac55::t_c93e246d7076cb 9282
+  s_a75ff9f664ac55::t_7757754727aa06 4860,4863,4866-4867,4871,4882,4893
+  s_a75ff9f664ac55::t_8307216b7a2628 9236-9239
+src/components/ui/chat-icon.tsx
+  s_a75ff9f664ac55::t_dc8a7d2faef19c 1-3,5-79,83
+  s_a75ff9f664ac55::t_f7cfbb96adfe59 4,80,82
+  s_a75ff9f664ac55::t_f8b4543a89c483 81
+src/components/collaboration/CollaborationRoomSurface.tsx
+  s_a75ff9f664ac55::t_7757754727aa06 138,187-195
+src/components/StateMachineDesignPanel.tsx
+  s_a75ff9f664ac55::t_ffbdc5030e5569 64,1086,1632-1633,1714,2321
+src/components/EditNodeModal.tsx
+  s_a75ff9f664ac55::t_a128895af3bd87 339,381,410,437,481,644,798,800,972-974
+public/icons/solar/chart.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+src/components/chat/ConversationRightRail.tsx
+  s_0823481222eb4f::t_37ab030146dd14 3,80,98
+tests/state-machine-canvas.test.ts
+  s_a75ff9f664ac55::t_e865fb1957cea9 3,47-55
+  s_a75ff9f664ac55::t_edef343d9566ec 25-46,56-58
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_a75ff9f664ac55::t_ffbdc5030e5569 14719-14720,14787
+  s_0823481222eb4f::t_199dbaeadc8ed0 10756-10767,10769-10781,10783-10793,10795-10877,10880-10881,11209
+  s_a75ff9f664ac55::t_dad1fc5861892a 50-51,3152-3153,3256-3257,11293-11300,14593,14601,14630-14632,14635,14651,14663-14666,14697,14714-14718,14721-14722,14733-14747,14799,16553
+  s_0823481222eb4f::t_5d6056ee327c0e 96,3231-3232,10069-10070,10293-10294,10565-10569,10713,10715,10724-10733,10736-10737,10739,10741,13662-13663,13707-13708
+  s_a75ff9f664ac55::t_c8b055f9790f67 10400-10405,10709-10711,10749-10750,10753-10755
+  s_0823481222eb4f::t_c62df1872f0b26 140,1666,1714,2075,2080,14723-14732
+  s_0823481222eb4f::t_3c1958b332a35c 145,3268-3271
+tests/api-workflow-start-flow.test.ts
+  s_a75ff9f664ac55::t_43f9392193786a 408-431
+src/lib/workflow/canvas-compiler.ts
+  s_a75ff9f664ac55::t_75971838a28493 133,135
+  s_a75ff9f664ac55::t_c93e246d7076cb 183
+public/icons/solar/chat-round.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+public/icons/solar/cpu.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+public/icons/solar/link.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+public/icons/solar/check-circle.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+public/icons/solar/star.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+src/components/chat/CliRunDialog.tsx
+  s_0823481222eb4f::t_37ab030146dd14 3,404
+src/components/chat/ResultRenderer.tsx
+  s_0823481222eb4f::t_37ab030146dd14 3,20,46
+src/components/chat/ChatPageContent.tsx
+  s_0823481222eb4f::t_37ab030146dd14 3,595,603,2766,2850,3143,3158,3201,3208,3227,3265,3313,3336,3381,3455,3494,3509,3515,3595,3654,3667,3720,3778,3845,3867,3936
+src/components/NewConfigModal.tsx
+  s_a75ff9f664ac55::t_120b1b26830dad 7798,7846
+  s_a75ff9f664ac55::t_a128895af3bd87 31,2750,2906,7772-7776,7836
+src/components/LightweightWorkflowDesignPanel.tsx
+  s_0823481222eb4f::t_c62df1872f0b26 4,27-28,121-122,170
+  s_0823481222eb4f::t_3c1958b332a35c 13,169
+  s_a75ff9f664ac55::t_75971838a28493 26,29,53,119-120,142-145,155-157,159,163-165,171-172
+  s_a75ff9f664ac55::t_dad1fc5861892a 23,158
+  s_a75ff9f664ac55::t_17d1d03bf821d3 52,96
+  s_a75ff9f664ac55::t_ffbdc5030e5569 14,21,24,58,123-124,166-168
+src/components/workflow/WorkflowCanvasInspector.tsx
+  s_a75ff9f664ac55::t_ffbdc5030e5569 16,143,154,159-160,210,215-216
+  s_a75ff9f664ac55::t_9ec7e068378384 11,156,184,190,202-205,245,267,274-277
+src/components/workflow/LightweightTaskExecutionGraph.tsx
+  s_a75ff9f664ac55::t_17d1d03bf821d3 414
+src/components/workflow/HumanQuestionCard.tsx
+  s_a75ff9f664ac55::t_4f0043d424bc3e 10,194-195,198,205
+src/components/ui/workflow-icon-picker.tsx
+  s_a75ff9f664ac55::t_83fbff54dff949 1-9,11-86
+  s_a75ff9f664ac55::t_58c7269b1fa2fa 10
+src/components/chat/ChatSidebar.tsx
+  s_0823481222eb4f::t_37ab030146dd14 3,1227,1247,1266,1276,1290,1304,1306,1357,1430,1660,1681,1753,1786,1808,1832,2008,2117,2136,2148,2166,2350,2364,2399,2424,2474,2487,2493,2546,2559,2572,2577,2582,2588,2594,2638,2703,2708,2712,2728,2817,2819,2835,2848,2866,2871,2937,2996,3012-3013,3108-3109,3219-3220,3413,3417,3490,3505,3523,3528
+public/icons/solar/widget.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+src/components/chat/HomeCommandSidebar.tsx
+  s_0823481222eb4f::t_37ab030146dd14 3,1130,1194
+src/components/chat/ChatMessage.tsx
+  s_0823481222eb4f::t_37ab030146dd14 3,1113,1132,1247,1904,2118,2127,2132,2137,2142,2166,2175,2209,2218,2223,2228,2248,2257,2262,2267,2286,2304,2313,2318,2334,2343,2348,2441,2450,2455
+src/components/dashboard/DashboardPageShell.tsx
+  s_a75ff9f664ac55::t_10e0574c977874 34,87-88,219-221,223-242,332-333
+src/components/ui/theme.tsx
+  s_a75ff9f664ac55::t_226d7523e5daa7 8-9,67,71,78,91
+src/client/virtual/VirtualList.tsx
+  s_0823481222eb4f::t_5d6056ee327c0e 2,18,34,55-59,95
+  s_0823481222eb4f::t_199dbaeadc8ed0 53
+src/components/chat/QuickActions.tsx
+  s_0823481222eb4f::t_37ab030146dd14 3,306,323,353,376,431,444,468,482
+src/lib/core/schemas.ts
+  s_a75ff9f664ac55::t_58c7269b1fa2fa 222,257,811
+  s_a75ff9f664ac55::t_75971838a28493 2,847
+  s_a75ff9f664ac55::t_c93e246d7076cb 221,256
+src/components/StateMachineGraphPanel.tsx
+  s_a75ff9f664ac55::t_0dc346f8e74e4a 12,133-134,842,1051,1543-1544
+  s_a75ff9f664ac55::t_f8b4543a89c483 287,294
+  s_a75ff9f664ac55::t_e4364660ccca7e 7,37,96,271,290-291,300,469,478,511-516,558,580,737,739-741,744,747,781,783,795,804,1061,1066,1152,1525-1526,1541
+  s_a75ff9f664ac55::t_d696c011dbe56d 1496-1499
+  s_a75ff9f664ac55::t_ffbdc5030e5569 467,1405-1406
+  s_a75ff9f664ac55::t_edef343d9566ec 548,1157-1163
+  s_a75ff9f664ac55::t_fde2e0e95a9044 35-36,70,522,560,1542
+  s_a75ff9f664ac55::t_9ec7e068378384 11,84,149-151,192-193,256-257,535-536
+  s_a75ff9f664ac55::t_17d1d03bf821d3 286
+  s_a75ff9f664ac55::t_cc3f0516b8580f 4,6,1298-1300,1337-1338,1359-1360,1363-1364,1488-1495,1500-1524,1527-1540,1545-1571,1586
+public/icons/solar/stop-circle.svg
+  s_a75ff9f664ac55::t_3ebe8ced1d8e9b 1
+tests/components/LightweightWorkflowDesignPanel.test.tsx
+  s_a75ff9f664ac55::t_f7cfbb96adfe59 20
+  s_a75ff9f664ac55::t_43f9392193786a 80-90,92-101
+  s_0823481222eb4f::t_3c1958b332a35c 91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "787e5172c48b1d908c5f696dd636290432d055af",
+  "prompts": {},
+  "sessions": {
+    "s_0823481222eb4f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a221dd-f1f9-73b2-a955-ee1a730ef6a3",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_a75ff9f664ac55": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a221dd-f1f9-73b2-a955-ee1a730ef6a3",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
