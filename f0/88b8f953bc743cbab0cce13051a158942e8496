@@ -1,0 +1,69 @@
+configs/agents/code-judge.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-36
+configs/agents/evidence-judge.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-36
+configs/agents/generalist.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/default-supervisor.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 20-35
+configs/agents/writer.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+src/lib/core/default-supervisor.ts
+  s_a75ff9f664ac55::t_09563bd446df0d 19-22
+configs/agents/solution-breaker.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/design-judge.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-36
+configs/agents/issue-reproducer.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+tests/runtime-agent-catalog-migration.test.ts
+  s_a75ff9f664ac55::t_09563bd446df0d 1,5,9-34
+configs/agents/stress-tester.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/architect.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/documentation-writer.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/performance-judge.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-36
+configs/agents/analyst.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/performance-breaker.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/copywriter.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/code-hunter.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/product-manager.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/tester.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/experience-designer.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/researcher.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/fact-checker.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+src/lib/run/runtime-configs.ts
+  s_a75ff9f664ac55::t_3662bdc1668b1d 15-38,158-159
+src/lib/workflow/convergence-guidance.ts
+  s_a75ff9f664ac55::t_09563bd446df0d 7-8
+configs/agents/developer.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f088b8f953bc743cbab0cce13051a158942e8496",
+  "prompts": {},
+  "sessions": {
+    "s_a75ff9f664ac55": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a221dd-f1f9-73b2-a955-ee1a730ef6a3",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
