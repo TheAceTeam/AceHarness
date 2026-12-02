@@ -1,0 +1,153 @@
+src/lib/run/runtime-configs.ts
+  s_a75ff9f664ac55::t_567b1c56efa18c 1,39-40,160
+  s_a75ff9f664ac55::t_3662bdc1668b1d 15-38,158-159
+tests/components/StateMachineDiagramRunSemantics.test.tsx
+  s_0823481222eb4f::t_eb85421b3e0e7c 59-81
+src/server/api-routes/workflow/rerun-from-step/route.ts
+  s_a75ff9f664ac55::t_05badd69069e75 14,22-24,47,57
+src/cli.ts
+  s_a75ff9f664ac55::t_090d0d2acc526c 559-564
+src/components/StateMachineRuntimePanel.tsx
+  s_a75ff9f664ac55::t_090d0d2acc526c 457
+src/lib/workflow/event-store.ts
+  s_a75ff9f664ac55::t_e5e9ca72061e43 27,106-111,207-230
+tests/workflow-event-store.test.ts
+  s_a75ff9f664ac55::t_93654c5feb4a23 57-72
+src/lib/workflow/runtime-step-identity.ts
+  s_a75ff9f664ac55::t_4aa53faeaf40b3 1-40
+src/client/pages/workbench/WorkbenchClient.tsx
+  s_a75ff9f664ac55::t_c92672483bac8f 11073,11078,11085,11092
+src/lib/workflow/script-presentation.ts
+  s_a75ff9f664ac55::t_f30fbc796d7d7a 11,16
+tests/workflow-run-timing.test.ts
+  s_a75ff9f664ac55::t_569517381da903 33-45
+src/components/StateMachineDiagram.tsx
+  s_a75ff9f664ac55::t_05badd69069e75 31-36,565,850-870
+  s_a75ff9f664ac55::t_23d555a5c13ef3 1385-1386
+  s_a75ff9f664ac55::t_f30fbc796d7d7a 29,786,797-804,807,1396,1415-1416,1455-1456,1475
+src/lib/state-machine/workflow-manager.ts
+  s_a75ff9f664ac55::t_db804bb6e0496c 10520,10523,10532,10579-10582,10687
+  s_0823481222eb4f::t_ac646eed54e6bd 8340,8522,8732-8733,8749-8755
+  s_a75ff9f664ac55::t_567b1c56efa18c 5456
+  s_a75ff9f664ac55::t_e5e9ca72061e43 21,9854-9856
+  s_a75ff9f664ac55::t_933f8c8218b87c 8743
+  s_61c7fcecf5703a::t_3fbddaab690309 8447
+src/components/workflow/RuntimeStateStructurePanel.tsx
+  s_a75ff9f664ac55::t_f30fbc796d7d7a 6,112-116,140
+  s_a75ff9f664ac55::t_8321ec25994f46 125,153-154
+src/lib/core/api.ts
+  s_a75ff9f664ac55::t_05badd69069e75 2359,2363
+tests/api-workflow-recovery-routes.test.ts
+  s_a75ff9f664ac55::t_a4f3b20bd41f62 277,281-315
+src/lib/workflow/convergence-guidance.ts
+  s_0823481222eb4f::t_ac646eed54e6bd 6
+  s_a75ff9f664ac55::t_697c5ddf39ef87 4,15
+  s_a75ff9f664ac55::t_a0430b59149a3b 5
+  s_a75ff9f664ac55::t_09563bd446df0d 7-8
+src/lib/workflow/state-review-policy.ts
+  s_0823481222eb4f::t_ac646eed54e6bd 605
+src/components/StateMachineExecutionView.tsx
+  s_a75ff9f664ac55::t_fc9587a66b30cf 233
+src/lib/run/state-persistence.ts
+  s_a75ff9f664ac55::t_da4e966637ca94 1091-1115,1117
+  s_a75ff9f664ac55::t_090d0d2acc526c 1124-1139
+  s_a75ff9f664ac55::t_e5e9ca72061e43 1089-1090,1116,1118-1123
+tests/run-state-persistence.test.ts
+  s_a75ff9f664ac55::t_2ac92e72a57c10 1,32-46
+  s_a75ff9f664ac55::t_569517381da903 47-76
+src/start.ts
+  s_a75ff9f664ac55::t_e52e91ab10fff7 5,20-43,45-51,62-64
+  s_a75ff9f664ac55::t_3769468788dc96 6,44
+tests/state-machine-workflow-manager.test.ts
+  s_a75ff9f664ac55::t_d6ba5d2a3496df 548
+  s_a75ff9f664ac55::t_93654c5feb4a23 27,547,549-574
+  s_a75ff9f664ac55::t_933f8c8218b87c 575-576,1807-1808,2065,2312,2994-2995
+  s_a75ff9f664ac55::t_697c5ddf39ef87 1835,1983-1984,2020
+  s_a75ff9f664ac55::t_0a2bf6aea107f7 2311,2313-2315,2345-2350,2356,2395-2398
+  s_a75ff9f664ac55::t_a0430b59149a3b 1841
+tests/state-machine-diagram-step-matching.test.ts
+  s_a75ff9f664ac55::t_9dd9b2ba6c5d10 8-16,19-26,29-33
+tests/components/RuntimeStateStructurePanel.test.tsx
+  s_0823481222eb4f::t_5cab8b67d16303 71
+  s_a75ff9f664ac55::t_60b43d8caed6cc 2,66-70,72-91
+configs/agents/code-judge.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-36
+configs/agents/evidence-judge.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-36
+configs/agents/generalist.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/default-supervisor.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 20-35
+configs/agents/writer.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+src/lib/core/default-supervisor.ts
+  s_a75ff9f664ac55::t_09563bd446df0d 19-22
+configs/agents/solution-breaker.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/design-judge.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-36
+configs/agents/issue-reproducer.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+tests/runtime-agent-catalog-migration.test.ts
+  s_a75ff9f664ac55::t_09563bd446df0d 1,5,9-34
+configs/agents/stress-tester.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/architect.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/documentation-writer.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/performance-judge.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-36
+configs/agents/analyst.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/performance-breaker.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/copywriter.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/code-hunter.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/product-manager.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/tester.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/experience-designer.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/researcher.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/fact-checker.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+configs/agents/developer.yaml
+  s_a75ff9f664ac55::t_3662bdc1668b1d 19-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "04f0502bb25151b897a4f9d3ec5da73e47c1923a",
+  "prompts": {},
+  "sessions": {
+    "s_0823481222eb4f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a221dd-f1f9-73b2-a955-ee1a730ef6a3",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_61c7fcecf5703a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a22b37-85cd-7340-96aa-3a10886a4edd",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_a75ff9f664ac55": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a221dd-f1f9-73b2-a955-ee1a730ef6a3",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
