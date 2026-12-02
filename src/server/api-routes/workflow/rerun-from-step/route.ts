@@ -11,12 +11,16 @@ export async function POST(request: Request) {
     if (auth instanceof Response) return auth;
     const body = await readJsonBody<any>(request, {});
     const { runId, stepName } = body;
+    const sessionMode = body.sessionMode === undefined ? 'reuse' : body.sessionMode;
 
     if (!runId || !stepName) {
       return jsonOk(
         { error: '缺少 runId 或 stepName 参数' },
         { status: 400 }
       );
+    }
+    if (sessionMode !== 'reuse' && sessionMode !== 'new') {
+      return jsonOk({ error: 'sessionMode 只能是 reuse 或 new' }, { status: 400 });
     }
 
     const runState = await loadRunState(runId);
@@ -40,7 +44,7 @@ export async function POST(request: Request) {
       );
     }
 
-    await manager.rerunFromStepInBackground(runId, stepName, { id: auth.id, name: auth.username });
+    await manager.rerunFromStepInBackground(runId, stepName, { id: auth.id, name: auth.username }, sessionMode);
     await appendWorkflowAuditEvent({
       action: 'rerun-from-step',
       runId,
@@ -50,7 +54,7 @@ export async function POST(request: Request) {
       actorName: auth.username,
       ...getWorkflowAuditRequestMeta(request),
       before: { status: runState.status, currentState: runState.currentState },
-      after: { stepName },
+      after: { stepName, sessionMode },
     });
 
     return jsonOk({

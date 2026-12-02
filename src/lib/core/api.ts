@@ -2356,11 +2356,11 @@ export const workflowApi = {
     return response.json();
   },
 
-  async rerunFromStep(runId: string, stepName: string): Promise<ApiResponse> {
+  async rerunFromStep(runId: string, stepName: string, reuseSession = true): Promise<ApiResponse> {
     const response = await authFetch(`${API_BASE}/workflow/rerun-from-step`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ runId, stepName }),
+      body: JSON.stringify({ runId, stepName, sessionMode: reuseSession ? 'reuse' : 'new' }),
     });
     if (!response.ok) {
       const err = await response.json().catch(() => ({}));

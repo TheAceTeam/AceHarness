@@ -1,4 +1,4 @@
-import { readFile, mkdir } from 'node:fs/promises';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -29,6 +29,51 @@ function minimalRunState(overrides: Record<string, any> = {}) {
 }
 
 describe('run-state-persistence', () => {
+  test('uses the last persisted model output timestamp for crash recovery', async () => {
+    await withIsolatedAceHome(async (aceHome) => {
+      const { getLastPersistedRunActivityAt } = await loadPersistence();
+      const runId = 'run-last-model-output';
+      const streamsDir = resolve(aceHome, 'runs', runId, 'streams');
+      await mkdir(streamsDir, { recursive: true });
+      await writeFile(resolve(streamsDir, 'Analyze.chunks.jsonl'), [
+        JSON.stringify({ kind: 'text', ts: '2026-11-30T13:55:09.954Z', text: 'answer' }),
+        JSON.stringify({ kind: 'tool', ts: '2026-11-30T13:56:00.000Z', tool: { toolName: 'shell' } }),
+      ].join('\n'));
+
+      expect(await getLastPersistedRunActivityAt(runId)).toBe('2026-11-30T13:55:09.954Z');
+    });
+  });
+
+  test('records an intentional service stop as the start of a run wait', async () => {
+    await withIsolatedAceHome(async () => {
+      const { markActiveRunsWaitingForServiceShutdown, saveRunState, loadRunState } = await loadPersistence();
+      const activeRun = minimalRunState({
+        runId: 'run-service-shutdown-wait',
+        startTime: '2026-07-16T00:00:00.000Z',
+      });
+      const alreadyWaitingRun = minimalRunState({
+        runId: 'run-already-waiting',
+        waitStartedAt: '2026-07-16T00:10:00.000Z',
+      });
+      const completedRun = minimalRunState({
+        runId: 'run-completed-before-shutdown',
+        status: 'completed',
+        endTime: '2026-07-16T00:20:00.000Z',
+      });
+      await saveRunState(activeRun);
+      await saveRunState(alreadyWaitingRun);
+      await saveRunState(completedRun);
+
+      const updatedCount = await markActiveRunsWaitingForServiceShutdown('2026-07-16T00:30:00.000Z');
+
+      expect(updatedCount).toBe(1);
+      expect((await loadRunState(activeRun.runId))?.waitStartedAt).toBe('2026-07-16T00:30:00.000Z');
+      expect((await loadRunState(activeRun.runId))?.status).toBe('running');
+      expect((await loadRunState(alreadyWaitingRun.runId))?.waitStartedAt).toBe('2026-07-16T00:10:00.000Z');
+      expect((await loadRunState(completedRun.runId))?.waitStartedAt).toBeUndefined();
+    });
+  });
+
   test('saveRunState and loadRunState round-trip preserves all fields', async () => {
     await withIsolatedAceHome(async () => {
       const { saveRunState, loadRunState } = await loadPersistence();

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, stat, unlink, writeFile } from 'fs/promises';
 import { existsSync } from 'fs';
 import { dirname, relative, resolve } from 'path';
@@ -10,6 +11,32 @@ import {
   getWorkspaceConfigsDir,
 } from '@/lib/core/app-paths';
 import { RETIRED_CATALOG_AGENT_NAMES } from '@/lib/agent/catalog';
+
+// Exact prompts from earlier bundled versions. User-edited prompts keep their text.
+const PREVIOUS_BUILTIN_PROMPT_HASHES: Readonly<Record<string, readonly string[]>> = {
+  "analyst": ["18794ba70828f3b1a97c7e72542e27b01872c297b8f1d85dd8c8698e9227cb9a", "6ba8e16f023ac6ec311e8aa22eff7319f8f1c9911a8c2cdd8136bd9455c0f170"],
+  "architect": ["15bb0c261ceb86756daf5c1f93813d70017a289f61a6c9daaf3ea73d8854d34f", "996d2dc39ce45a88a1df829417598ee1fea74994a3b4b83b71676a09fcc08443"],
+  "code-hunter": ["2cad0cbdc9b6ae20bb28f1aa995946383d6be5b2cedcffb93213ca1624265e7d", "b87af76c3a34e2531f50bbf828912f06e90fb45e3b8d81ce042fefc5656433ca"],
+  "code-judge": ["5648f0a70a2b951a8d99b4d182749f4ed9accf9af0d8f3e2aae6d76a8ca5e298", "40ac1d65f19732049e1712a7572a5ac30a9829dbeeac2706f64a6427fcf4bc8c"],
+  "copywriter": ["ccf11a02c89d9a8d9e5dd3737704e15b96a4a163240c5aba9577357af69fdf84", "d62543b7b97c4e888467635ef3c0c2b271b4a932a7d8d533dca17e56d5306c9a"],
+  "default-supervisor": ["f80a3e383a165344ce0bc375b2a10d92d2960c1b4c100427dbf7f6196ebafa74", "aa980bed0a139c527af0525ca834882b33a7db77908c6ad8168a42f2480770e4"],
+  "design-judge": ["963226420f8e2e714094dcdc0a95562d810e01c048e2fabe52895c62981b8e0f", "120f96e24f6c3cb1b090df912b431599c70dec8a3e7e1448e97127eeda93b01e"],
+  "developer": ["91b1f5d0ce0a55ffd8b7b3f079747e80dc8bfd2b7bac10141d80401c930685c3", "f3627526b50d88c791af8e7f9b3af305e2a2d7293f2fc9266485487da358de1f"],
+  "documentation-writer": ["298e3423898e870bbdf019fd74b2ca8d4e0ea4f157ca4b0c98e622d9bd420227", "1e225583dfdbe6f7b51b8c817cade887fb2e8cd5b784f4eb4be868874bee06c3"],
+  "evidence-judge": ["793926d0e3bfab3b38b7ae40d21302bc468a814d41197a058df299055484cc75", "8a0c44ff55899e4457bf6a4e1db73936a20fb2412c054bafad0125ddf9b8699d"],
+  "experience-designer": ["ae0f145970c993e51a35ba26fe83c5baae0e0c906d9e253503d2023982dc9899", "a6e13d75ffa12f372b2b0b1623f3dd5b9af47ea1809deaab1f0793b134a5aa15"],
+  "fact-checker": ["3c573c8f24f2412241559d7658a45249aa4b3658bd6f8a5c19389a02f713a852", "d68b0c95cacff69ece7406e2f3e5f2f50c32c795949c30b812e4dd3a2ad75553"],
+  "generalist": ["1d4de851407a1da7798535964c337c7d078dec9acc17cc3d7a6f7fd98e176f0b", "ee2208f62fd1a22e32ebed84f5f686c64410be3f0e412d9d26026107ed9ff084"],
+  "issue-reproducer": ["ae2727c42eb5fe944d1cdef501913127ba39ffba697a93fc4058445f9048e474", "a432304ccc021db5e226315ed1ee7e3a65b53d5e7370ff341befa66109937117"],
+  "performance-breaker": ["345ba3b071e5d7e5f3b03834cac3fdff266371a3af397e3baba1ae9a33ceb1fa", "160e5557ef1ea4192109d0e4ced2bce36d663dc4f71d1df6b618523ff01ce8b1"],
+  "performance-judge": ["780ad7157a3b6a1f4702209547774675bdab6b89fccdddbf687f67dc55a8159d", "84b3114b48dce7f929e3783389e8dd46876bad9976bae8ce7cf3033cca200c0e"],
+  "product-manager": ["ddf55ac035e23f118de07ddd01300f56aa9b5b632233d7b2360ece6679563d31", "128e539d7a393625a47bfa53d077a94bec34eaa098f1f66d9365b03b4e481b9e"],
+  "researcher": ["a7ca1042dc18065dae2d1f741f4833f38df80a9c2c6fc93e908ca68d0bb7e9ac", "82f65a4a26f541feb7145cc70d020e9b33b73a8aac87dbce6bf4fbf0d415e00a"],
+  "solution-breaker": ["bffd77515be0667b5748b5de4a86a7dce8eecd4470f6f34fc44dca554bdc658a", "f49e2e0fc7b69e664435895133f7383822b777a831959d97fed0e3b05381fb38"],
+  "stress-tester": ["22d2f22b3c684153060d3fd4490124c0f61a561251146d4db41f7a966e4e4ca9", "a691d323708f3f522ef3766960ec2a209789a83a00e71ad64deb1baeb94366ba"],
+  "tester": ["65d86cba057dacddc78c1e397749f937f7184a33c0350279c633f650c2b35a50", "037be55eed23008f482bc80b98facac2a3594ffbb3898ac0d90897ca9b0ac510"],
+  "writer": ["e6000972cf6e04d7733847d8572e2d72e142acfae93ccaf6975fc20e6ee23601", "ef5757fd849a5c542c7e208a4d3716c159ced71dbf15886db9c02c7c0adc5195"]
+};
 
 const DELETED_MARKER = '.deleted.json';
 
@@ -128,7 +155,9 @@ async function upgradeLegacyBuiltinAgentPrompts(installConfigsDir: string, runti
       const runtimeAgent = parse(runtimeContent);
       const currentPrompt = getAgentSystemPrompt(runtimeAgent);
       const bundledPrompt = getAgentSystemPrompt(bundledAgent);
-      if (currentPrompt !== legacyPrompt || !bundledPrompt || bundledPrompt === legacyPrompt) continue;
+      const currentPromptHash = createHash('sha256').update(currentPrompt).digest('hex');
+      const isPreviousBuiltin = PREVIOUS_BUILTIN_PROMPT_HASHES[name]?.includes(currentPromptHash);
+      if ((!isPreviousBuiltin && currentPrompt !== legacyPrompt) || !bundledPrompt || bundledPrompt === legacyPrompt || bundledPrompt === currentPrompt) continue;
 
       await writeFile(runtimePath, stringify({
         ...(runtimeAgent as Record<string, unknown>),

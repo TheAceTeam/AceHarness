@@ -18,7 +18,7 @@ import { processManager } from '@/lib/core/process-manager';
 import { createRun, updateRun } from '@/lib/run/store';
 import {
   saveRunState, saveProcessOutput, appendStreamContent, appendStreamToolEvent, appendFeedbackToStream,
-  loadRunState, findActiveRuns, isProcessAlive,
+  loadRunState, findActiveRuns, getLastPersistedRunActivityAt, isProcessAlive,
   type PersistedRunState,
   type PersistedProcessInfo,
   type PersistedStepLog,
@@ -5453,7 +5453,7 @@ try {
       nextState ? `建议下一状态: ${nextState}` : '',
       verdictTransitionContext,
       WORKFLOW_CONVERGENCE_GUIDANCE,
-      '阶段协调只处理当前目标的具体阻断项，不因可选建议反复推翻已有验收；外部阻塞或相同问题无新进展时，提出人工介入或恢复条件。',
+      '优先指出能让当前阶段继续的具体动作。已知阻塞需要外部介入时，给出继续所需的条件。',
       '',
       '问题摘要：',
       issueSummary,
@@ -8337,19 +8337,7 @@ try {
     }
 
     parts.push(
-      '步骤结论请使用以下结构：',
-      '<step-conclusion>',
-      '## 结果 / 裁决',
-      '- 当前步骤完成情况与真实结论。',
-      '## 任务清单完成情况',
-      '- 已完成任务、验证证据，以及仍在推进的事项。',
-      '## 涉及对象',
-      '- 修改、读取或交付的关键文件、命令、制品或配置。',
-      '## 验证状态',
-      '- 已执行的验证及结果。',
-      '## 剩余风险',
-      '- 当前仍需关注的风险或阻塞；无风险时明确写“无”。',
-      '</step-conclusion>',
+      '在 <step-conclusion> 中简述实际结果、产物路径、验证结果和剩余阻塞。',
     );
 
     if (options.reuseExistingSession) {
@@ -8456,7 +8444,7 @@ try {
 
     return [
       '\n# 当前状态 verdict 转移规则',
-      '本节是当前步骤必须遵守的流程控制规则，不是建议。',
+      '按当前状态配置的路由和实际验收结果选择裁决。',
       '`pass`、`conditional_pass`、`fail` 的下一步都以本状态 transitions 的真实配置为准，不要根据名称自行假设。',
       transitions.length > 0 ? transitions.join('\n') : '- 当前状态没有配置 verdict 转移。',
       '根据实际验收结果给出 verdict，再按上述配置解释流向；不要为到达期望状态而改写裁决。',
@@ -8531,20 +8519,7 @@ try {
     parts.push(
       '',
       '# 步骤结束协议',
-      '任务清单已完成或因明确外部阻塞无法继续时，请在回复末尾输出完整的 <step-conclusion>；阻塞时如实列出未完成项与恢复条件，不标为成功。',
-      '步骤结论应覆盖任务清单完成情况、交付物、验证证据和剩余风险，供运行记录与后续恢复直接使用。',
-      '<step-conclusion>',
-      '## 结果 / 裁决',
-      '- 当前步骤完成情况与真实结论。',
-      '## 任务清单完成情况',
-      '- 每项任务的完成与验证摘要。',
-      '## 涉及对象',
-      '- 关键文件、制品、命令或配置。',
-      '## 验证状态',
-      '- 已执行的验证与结果。',
-      '## 剩余风险',
-      '- 当前风险、阻塞或“无”。',
-      '</step-conclusion>',
+      '完成任务清单或尝试恢复后确实受阻时，在回复末尾用 <step-conclusion> 简述实际结果、产物路径、必要验证和剩余阻塞。',
     );
 
     return parts.join('\n');
@@ -8753,25 +8728,9 @@ try {
       parts.push(`\n# 项目路径\n${config.context.projectRoot}`);
     }
 
-    const conclusionScope = isLastStepInState
-      ? `当前步骤是状态 "${state.name}" 的最后一个步骤。`
-      : `当前步骤不是状态 "${state.name}" 的最后一个步骤。`;
-    const resultGuidance = isLastStepInState
-      ? '- 当前状态最终完成了什么，或给出了什么 pass / conditional_pass / fail 判断。'
-      : '- 当前步骤完成了什么；不要输出 pass / conditional_pass / fail 流程裁决。';
-
-    // Add system-managed step conclusion protocol for every step.
     if (stepRunId) {
-      const outputPath = `${join(getWorkspaceRunsDir(), stepRunId, 'outputs')}/`;
-      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      const summaryFileName = `${ts}-${state.name}-${step.name}.md`;
-      parts.push([
-        '\n# 文档输出要求',
-        `请将你产出的步骤成果详细总结写入以下目录：\n\`${outputPath}\``,
-        `当前步骤的步骤成果详细总结文件名必须是：\`${summaryFileName}\``,
-        '以上规则仅适用于系统要求的“步骤成果详细总结”归档文件。',
-        '除步骤成果详细总结外，其他正式产物文件（例如代码、设计文档、API 文档、说明文档、脚本、配置等）应严格按照用户要求、任务要求和项目目录约定写入；如果用户要求产出到工作目录，就写入工作目录，不要写入该归档目录。',
-      ].join('\n'));
+      const outputPath = join(getWorkspaceRunsDir(), stepRunId, 'outputs');
+      parts.push(`\n# 交付目录\n任务需要归档的文档和原始证据可放在 \`${outputPath}\`。任务指定了位置时遵循该位置。`);
     }
 
     // Add structured JSON output requirement for every state final decision step.
@@ -8781,33 +8740,19 @@ try {
         .filter((transition) => transition.condition?.verdict)
         .map((transition) => `- ${transition.condition.verdict}: 进入 "${transition.to}"${transition.label ? `（${transition.label}）` : ''}`)
         .join('\n') || '- 当前状态未配置 verdict 转移。';
-      parts.push(`\n# 结构化输出要求\n本节是当前步骤必须遵守的流程控制规则，不是建议。请输出以下 JSON 块（用 \`\`\`json 包裹），用于自动化流程判断；该 JSON 块必须放在 <step-conclusion> 之前。\n\n\`\`\`json\n{\n  "verdict": "pass | conditional_pass | fail",\n  "remaining_issues": 0,\n  "summary": "一句话总结"\n}\n\`\`\`\n\n字段说明：\n- \`verdict\`: 只能是 \`"pass"\`、\`"conditional_pass"\`、\`"fail"\`，它们是路由标签，真实流向完全由当前状态 transitions 决定，不要根据名称自行假设。\n- \`remaining_issues\`: 剩余未解决的问题数量（整数）。\n- \`summary\`: 一句话总结你的评估结论。\n\n# 当前状态 verdict 实际流向\n${verdictTransitions}\n根据当前阶段的实际验收结果选择 verdict，再由上述 transitions 决定流向；不要为到达期望状态而改变事实裁决。若流向无法处理已确认的外部阻塞，明确报告配置与恢复需求。\n\n# 裁决边界约束\n- 正式 verdict 只评估当前阶段/当前检查点的核心审查目标。\n- 只有会影响当前检查点是否通过的问题，才能计入 \`remaining_issues\`，并影响 \`pass / conditional_pass / fail\`。\n- 像附加文件命名、时间戳前缀、补充总结归档格式、展示文案、非核心输出排版这类低优先级问题，如果不影响当前检查点核心目标，不能计入 \`remaining_issues\`，也不能单独导致 \`conditional_pass\` 或 \`fail\`。\n- 这类非阻塞问题只能写进状态收尾结论的“后续建议”或普通补充观察，不要放进“结论”主项，不要渲染成阻塞项。`);
+      parts.push(`\n# 结构化输出要求\n根据阶段验收输出一个 JSON 块，放在 <step-conclusion> 之前。\n\n\`\`\`json\n{\n  "verdict": "pass | conditional_pass | fail",\n  "remaining_issues": 0,\n  "summary": "一句话结论"\n}\n\`\`\`\n\n# 当前状态 verdict 实际流向\n${verdictTransitions}`);
     }
 
     if (stepRunId) {
       parts.push([
         '\n# 步骤结论归档协议',
-        conclusionScope,
-        '步骤成果详细总结与步骤结论是两种不同输出。',
-        '步骤成果详细总结请按时间戳前缀命名写入 outputs 目录；步骤结论必须放在回复末尾的 <step-conclusion> 中。',
-        '如果本步骤还需输出流程裁决 JSON，顺序必须是：裁决 JSON -> <step-conclusion>。',
-        '请在回复末尾单独输出 <step-conclusion>，里面只写可被下一状态或后续 agent 直接复用的步骤结论，不要包含完整过程日志、命令回显、长篇原始证据或重复上下文。',
-        '步骤结论必须自包含：下一步 agent 不读完整对话时，也能知道本步骤做了什么、改了哪里、验证到什么程度、还剩什么风险。',
-        '建议结构:',
-        '<step-conclusion>',
-        '## 结果 / 裁决',
-        resultGuidance,
-        '## 下一步所需上下文',
-        '- 后续 agent 必须继承的事实、决策、约束、假设和用户确认点。',
-        '## 涉及对象',
-        '- 读取、修改或重点审查过的文件、符号、配置项、API、状态字段或制品路径。',
-        '## 验证状态',
-        '- 已运行的命令、人工检查或替代证据；如果未验证，说明原因和影响。',
-        '## 未决问题 / 风险',
-        '- 仍阻塞、待确认、兼容风险、失败路径或需要 owner/Supervisor 决策的事项；没有则写“无”。',
-        '## 下一步建议',
-        '- 建议下一个 agent 直接执行的最小动作，避免泛泛而谈。',
-        '</step-conclusion>',
+        isLastStepInState
+          ? `当前步骤是状态 "${state.name}" 的最后一个步骤。`
+          : `当前步骤不是状态 "${state.name}" 的最后一个步骤。`,
+        '在回复末尾用 <step-conclusion> 简述实际结果、可直接使用的产物路径、关键验证结果和仍阻塞的事项。按实际情况填写。',
+        requiresFinalVerdict
+          ? '路由裁决 JSON 放在结论之前。'
+          : '报告本步骤的执行结果，阶段路由裁决由指定步骤负责。',
       ].join('\n'));
     }
 
@@ -9906,6 +9851,9 @@ try {
         runState.status = 'crashed';
         runState.statusReason = `Service restart interrupted the state-machine run. Current state: ${runState.currentState || 'unknown'}; current step: ${runState.currentStep || 'unknown'}.`;
         runState.endTime = new Date().toISOString();
+        if (!runState.waitStartedAt) {
+          runState.waitStartedAt = await getLastPersistedRunActivityAt(runState.runId).catch(() => null);
+        }
         for (const agent of runState.agents || []) {
           if (agent.status === 'running') agent.status = 'failed';
         }
@@ -10569,9 +10517,10 @@ try {
     runId: string,
     stepName: string,
     actor?: WorkflowActionActor,
+    sessionMode: 'reuse' | 'new' = 'reuse',
   ): Promise<void> {
     return this.runContinuationInBackground((markStartupReady) => (
-      this.rerunFromStep(runId, stepName, actor, markStartupReady)
+      this.rerunFromStep(runId, stepName, actor, markStartupReady, sessionMode)
     ));
   }
 
@@ -10580,6 +10529,7 @@ try {
     stepName: string,
     actor?: WorkflowActionActor,
     markStartupReady?: () => void,
+    sessionMode: 'reuse' | 'new' = 'reuse',
   ): Promise<void> {
     if (this.status === 'running') {
       throw new Error('已有工作流正在运行');
@@ -10626,6 +10576,10 @@ try {
     if (!selectedStepKey) {
       throw new Error(`状态 "${stateName}" 没有可重新运行的步骤`);
     }
+    const latestSelectedStepLog = [...(runState.stepLogs || [])]
+      .reverse()
+      .find((log) => !log.superseded && log.stepName === selectedStepKey && log.agent);
+    const selectedRuntimeAgentName = latestSelectedStepLog?.agent || selectedStep?.step.agent;
     const stateIndex = persistedHistory.findIndex((record) => record.to === stateName);
     if (stateIndex === -1 && runState.currentState !== stateName) {
       throw new Error(`找不到步骤所属的历史状态: ${stateName}`);
@@ -10730,7 +10684,7 @@ try {
     await this.initializeMemoryV2(workflowConfig);
     for (const persistedAgent of runState.agents || []) {
       const agent = this.agents.find((item) => item.name === persistedAgent.name);
-      if (agent && persistedAgent.sessionId) {
+      if (agent && persistedAgent.sessionId && !(sessionMode === 'new' && agent.name === selectedRuntimeAgentName)) {
         agent.sessionId = persistedAgent.sessionId;
       }
     }

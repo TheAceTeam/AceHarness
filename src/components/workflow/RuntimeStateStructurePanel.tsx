@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { StateMachineState } from '@/lib/core/schemas';
 import { Badge } from '@/components/ui/badge';
+import { createRuntimeStepResolver } from '@/lib/workflow/runtime-step-identity';
 import { cn } from '@/lib/core/utils';
 
 type RuntimeStateStructurePanelProps = {
@@ -18,15 +19,6 @@ type RuntimeStateStructurePanelProps = {
 
 type RuntimeNodeStatus = 'running' | 'completed' | 'failed' | 'pending';
 type RuntimeStepTone = 'defender' | 'attacker' | 'judge';
-
-function stepMatchesRuntimeKey(stateName: string, stepName: string, runtimeKey: string) {
-  const candidates = [stepName, `${stateName}-${stepName}`];
-  return candidates.some((candidate) => (
-    runtimeKey === candidate
-    || runtimeKey.startsWith(`${candidate}-迭代`)
-    || runtimeKey.endsWith(`-${candidate}`)
-  ));
-}
 
 function conditionLabel(condition: any) {
   if (!condition || typeof condition !== 'object') return '默认';
@@ -117,6 +109,11 @@ export default function RuntimeStateStructurePanel({
     setSelectedStateName((selected) => states.some((state) => state.name === selected) ? selected : states[0]?.name || null);
   }, [currentState, states]);
 
+  const resolveRuntimeStep = useMemo(() => createRuntimeStepResolver(states), [states]);
+  const matches = (stateName: string, stepName: string, key: string, activeState?: string | null) => {
+    const target = resolveRuntimeStep(key, activeState);
+    return target?.stateName === stateName && target.step.name === stepName;
+  };
   const selectedState = states.find((state) => state.name === selectedStateName) || states[0] || null;
   const reachedStates = useMemo(() => new Set(stateHistory.flatMap((entry) => [entry.from, entry.to]).filter(Boolean)), [stateHistory]);
   const terminalWorkflowStatus = ['completed', 'failed', 'stopped', 'crashed', 'cancelled'].includes(String(workflowStatus || '').toLowerCase());
@@ -125,7 +122,7 @@ export default function RuntimeStateStructurePanel({
     : [currentStep].filter((key): key is string => Boolean(key));
 
   const resolveStateStatus = (state: StateMachineState): RuntimeNodeStatus => {
-    const stateFailed = failedSteps.some((key) => (state.steps || []).some((step) => stepMatchesRuntimeKey(state.name, step.name, key)));
+    const stateFailed = failedSteps.some((key) => (state.steps || []).some((step) => matches(state.name, step.name, key)));
     if (state.name === currentState && !terminalWorkflowStatus) return 'running';
     if (state.isFinal && state.name === currentState && workflowStatus === 'completed') return 'completed';
     // Leaving a state proves that a later attempt completed it. Historical
@@ -140,7 +137,7 @@ export default function RuntimeStateStructurePanel({
     const isCurrentStateActive = state.name === currentState && !terminalWorkflowStatus;
     const activeStepIndexes = isCurrentStateActive
       ? (state.steps || []).flatMap((step, index) => (
-          activeRuntimeKeys.some((key) => stepMatchesRuntimeKey(state.name, step.name, key)) ? [index] : []
+          activeRuntimeKeys.some((key) => matches(state.name, step.name, key, currentState)) ? [index] : []
         ))
       : [];
     const isActiveStep = activeStepIndexes.includes(stepIndex);
@@ -153,8 +150,8 @@ export default function RuntimeStateStructurePanel({
       return 'pending';
     }
 
-    const failed = failedSteps.some((key) => stepMatchesRuntimeKey(state.name, stepName, key));
-    const completed = completedSteps.some((key) => stepMatchesRuntimeKey(state.name, stepName, key));
+    const failed = failedSteps.some((key) => matches(state.name, stepName, key));
+    const completed = completedSteps.some((key) => matches(state.name, stepName, key));
     if (state.name === currentState && ['failed', 'crashed'].includes(String(workflowStatus || '').toLowerCase()) && failed) return 'failed';
     if (completed) return 'completed';
     if (failed) return 'failed';

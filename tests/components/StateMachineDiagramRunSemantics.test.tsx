@@ -56,6 +56,29 @@ describe('StateMachineDiagram run semantics', () => {
     await waitFor(() => expect(approval).toHaveStyle({ opacity: '0.5' }));
   });
 
+  test('colors same-named steps by their own state and execution status', async () => {
+    const states: StateMachineState[] = ['准备', '分析', '交付'].map((name, index) => ({
+      name,
+      isInitial: index === 0,
+      isFinal: false,
+      steps: [step({ name: '标准裁决收口' })],
+      transitions: [],
+    }));
+
+    const { container } = render(
+      <StateMachineDiagram states={states} currentState="分析"
+        currentStep="分析-标准裁决收口" isRunning
+        completedSteps={['准备-标准裁决收口']} />,
+    );
+
+    const pill = (stateName: string) => container
+      .querySelector(`[data-id="${stateName}"] [aria-label="标准裁决收口：标准步骤"]`)
+      ?.parentElement;
+    await waitFor(() => expect(pill('准备')).toHaveClass('bg-green-100'));
+    expect(pill('分析')).toHaveClass('bg-blue-500');
+    expect(pill('交付')).toHaveClass('bg-gray-100');
+  });
+
   test('renders the real run mode, adversarial roles, and isolated sessions instead of inferring from names', async () => {
     const states: StateMachineState[] = [
       {

@@ -556,6 +556,12 @@ async function updateServiceState(serviceId: string, patch: Partial<AceServiceSt
 }
 
 async function requestServiceStop(serviceId: string): Promise<void> {
+  try {
+    const { markActiveRunsWaitingForServiceShutdown } = await import('@/lib/run/state-persistence');
+    await markActiveRunsWaitingForServiceShutdown();
+  } catch (error) {
+    console.warn('[ACE] Failed to persist workflow shutdown timing:', error);
+  }
   await mkdir(SERVICE_STATE_DIR, { recursive: true });
   await writeFile(getServiceStopFile(serviceId), String(Date.now()), 'utf-8');
 }

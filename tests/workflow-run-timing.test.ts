@@ -30,6 +30,19 @@ describe('calculateWorkflowRunTiming', () => {
     expect(timing.isWaiting).toBe(true);
   });
 
+  it('ends a persisted wait interval at the run end time after recovery', () => {
+    const timing = calculateWorkflowRunTiming({
+      startTime: '2026-07-16T00:00:00.000Z',
+      endTime: '2026-07-16T00:40:00.000Z',
+      nowMs: new Date('2026-07-16T02:00:00.000Z').getTime(),
+      waitStartedAt: '2026-07-16T00:30:00.000Z',
+    });
+
+    expect(timing.totalMs).toBe(40 * 60 * 1000);
+    expect(timing.waitMs).toBe(10 * 60 * 1000);
+    expect(timing.executionMs).toBe(30 * 60 * 1000);
+  });
+
   it('clamps invalid or excessive wait values to the total duration', () => {
     const timing = calculateWorkflowRunTiming({
       startTime: '2026-07-16T00:00:00.000Z',

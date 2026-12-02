@@ -602,7 +602,7 @@ function standardCloser(
         id: createReviewEntityId(idFactory),
         name: '标准裁决收口',
         agent,
-        task: '汇总当前状态全部执行与验证结果，在同一次输出中给出严格的状态裁决 JSON，verdict 只能是 pass、conditional_pass 或 fail。',
+        task: '根据当前阶段的产物和实测结果判断是否满足验收。仍可恢复时，给出具体恢复动作及复核方式。',
       };
   return withReviewStepBaseline(step, 'review-policy', 'standard-closer');
 }

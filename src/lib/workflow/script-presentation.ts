@@ -8,12 +8,12 @@ export type ScriptExecutionRecord = {
   scriptExitCode?: number | null; scriptFailureAction?: 'continue' | 'transition' | 'stop';
   scriptStdout?: string; scriptStderr?: string; scriptOutputTruncated?: boolean; scriptCancelled?: boolean;
 };
-export function findScriptExecution(records: ScriptExecutionRecord[], stateName: string, stepName: string) {
+export function findScriptExecution(records: ScriptExecutionRecord[], stateName: string, stepName: string, allowUnqualified = true) {
   const current = records.filter(record => !record.superseded);
   const matches = (key: string) => key === `${stateName}-${stepName}` || key === `state:${stateName}#${stepName}`
     || key.startsWith(`${stateName}-${stepName}-迭代`) || key.startsWith(`state:${stateName}#${stepName}-迭代`);
   const qualified = current.filter(record => matches(record.stepName));
-  const candidates = qualified.length ? qualified : current.filter(record => record.stepName === stepName || record.stepName.startsWith(`${stepName}-迭代`));
+  const candidates = qualified.length || !allowUnqualified ? qualified : current.filter(record => record.stepName === stepName || record.stepName.startsWith(`${stepName}-迭代`));
   return candidates.reduce<ScriptExecutionRecord | undefined>((last, next) => !last || !next.timestamp || !last.timestamp || Date.parse(next.timestamp) >= Date.parse(last.timestamp) ? next : last, undefined);
 }
 export function scriptExecutionLabel(record?: ScriptExecutionRecord, running = false) {

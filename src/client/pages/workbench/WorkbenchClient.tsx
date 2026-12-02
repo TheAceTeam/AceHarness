@@ -11070,26 +11070,26 @@ export default function WorkbenchPage({
     }
   };
 
-  const handleRerunFromStep = async (stepName: string) => {
+  const handleRerunFromStep = async (stepName: string, reuseSession: boolean) => {
     const rid = runId || selectedRun?.id;
     if (!rid) return;
     const ok = await confirm({
       title: '从此步骤重新运行',
-      description: `将从步骤 "${stepName}" 开始重新运行，该步骤及之后的所有步骤结果将被清除。`,
+      description: `将从步骤 "${stepName}" 开始重新运行，该步骤及之后的所有步骤结果将被清除，并${reuseSession ? '复用当前会话' : '为该步骤新建会话'}。`,
       confirmLabel: '重新运行',
       variant: 'destructive',
     });
     if (!ok) return;
     try {
       await applyAcceptedWorkbenchRecovery(
-        () => workflowApi.rerunFromStep(rid, stepName),
+        () => workflowApi.rerunFromStep(rid, stepName, reuseSession),
         () => {
           setViewingHistoryRun(false);
           dispatch({ type: 'SET_WORKFLOW_STATUS', payload: 'running' });
           dispatch({ type: 'SET_STEP_RESULTS', payload: {} });
           dispatch({ type: 'SET_STEP_ID_MAP', payload: {} });
           dispatch({ type: 'SET_RUN_ID', payload: rid });
-          addLog('system', 'info', `正在从步骤 "${stepName}" 重新运行...`);
+          addLog('system', 'info', `正在从步骤 "${stepName}" 重新运行（${reuseSession ? '复用当前会话' : '新建会话'}）...`);
         },
       );
       dispatch({ type: 'SET_VIEW_MODE', payload: 'run' });

@@ -24,6 +24,7 @@ vi.mock('@/lib/run/state-persistence', () => ({
   loadRunState: vi.fn().mockResolvedValue(null),
   loadStepOutputs: vi.fn().mockResolvedValue({}),
   findActiveRuns: vi.fn().mockResolvedValue([]),
+  getLastPersistedRunActivityAt: vi.fn().mockResolvedValue(null),
   isProcessAlive: vi.fn().mockReturnValue(false),
 }));
 
@@ -541,6 +542,36 @@ describe('subworkflow step dispatch', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  test('uses the last persisted runtime event as the crash wait boundary', async () => {
+    const { StateMachineWorkflowManager } = await import('@/lib/state-machine/workflow-manager');
+    const { findActiveRuns, getLastPersistedRunActivityAt, saveRunState } = await import('@/lib/run/state-persistence');
+    const runState = {
+      runId: 'run-crash-runtime-activity',
+      configFile: 'compiler-issue-fix.yaml',
+      status: 'running',
+      mode: 'state-machine',
+      startTime: '2026-11-30T11:41:03.029Z',
+      endTime: null,
+      currentState: '分析',
+      currentStep: '读取 Issue',
+      completedSteps: [],
+      failedSteps: [],
+      stepLogs: [],
+      agents: [],
+      processes: [],
+    } as any;
+    vi.mocked(findActiveRuns).mockResolvedValueOnce([runState]);
+    vi.mocked(getLastPersistedRunActivityAt).mockResolvedValueOnce('2026-11-30T13:55:09.954Z');
+
+    await new StateMachineWorkflowManager().recoverFromCrash();
+
+    expect(saveRunState).toHaveBeenCalledWith(expect.objectContaining({
+      runId: runState.runId,
+      status: 'crashed',
+      waitStartedAt: '2026-11-30T13:55:09.954Z',
+    }));
   });
 
   test('uses child final output verdict for parent verdict when subworkflow is the deciding step', async () => {
@@ -1773,8 +1804,8 @@ describe('state machine live feedback', () => {
     expect(context).toContain('请使用 aceharness-tasklist。');
     expect(context).toMatch(/aceharness-tasklist[\\\\/]SKILL\.md/);
     expect(context).toContain('按实际工作量拆分边界清晰、依赖明确、可独立验证的任务');
-    expect(context).toContain('相同条件下重复操作没有新信息时');
-    expect(context).toContain('阻塞时如实列出未完成项与恢复条件，不标为成功');
+    expect(context).toContain('首次超时可延长限时');
+    expect(context).toContain('尝试恢复后确实受阻时');
     expect(context).toContain('当前 Agent 完成任务清单中的全部实施、验证与记录');
     expect(context).toContain('持续推进全部任务');
     expect(context).toContain('/tmp/runs/run-prompt/tasklist');
@@ -1801,13 +1832,13 @@ describe('state machine live feedback', () => {
     const context = await (StateMachineWorkflowManager.prototype as any).buildStepContext.call(
       manager, step, state, config, 'Fix the issue', undefined, undefined, null,
     );
-    expect(context).toContain('全局目标用于理解背景');
+    expect(context).toContain('在用户和项目约束内主动完成当前任务');
     expect(context).toContain('remaining_issues 仅统计有具体依据的当前阶段阻断项');
     expect(context).toContain('不得为了到达某个状态而改变事实裁决');
     const repair = (manager as any).buildMissingFinalVerdictPrompt('', 'Tests passed', state, step);
     expect(repair).toContain('不要重新执行任务');
     expect(repair).toContain('fail: 进入 "Blocked"');
-    expect(repair).toContain('不要为了结束循环而把未完成工作判为 pass');
+    expect(repair).toContain('已尝试可行恢复后仍有实际阻塞');
   });
 
   test('lightweight step confirms completion and repairs its conclusion in the original session', async () => {
@@ -1949,8 +1980,8 @@ describe('state machine live feedback', () => {
     expect(context).toContain('全局工作流路线与当前职责边界');
     expect(context).toContain('不能把当前步骤的核心交付留给后续步骤');
     expect(context).not.toContain('当前状态 verdict 转移规则');
-    expect(context).toContain('它们是路由标签，真实流向完全由当前状态 transitions 决定');
-    expect(context).toContain('根据当前阶段的实际验收结果选择 verdict');
+    expect(context).toContain('路由严格使用当前 transitions');
+    expect(context).toContain('根据阶段验收输出一个 JSON 块');
     expect(context).toContain('状态: 设计');
     expect(context).toContain('状态: 实施');
     expect(context).toContain('步骤: impl-step [待执行]');
@@ -1986,7 +2017,7 @@ describe('state machine live feedback', () => {
     expect(context).toContain('当前状态 verdict 实际流向');
     expect(context).toContain('- pass: 进入 "完成"');
     expect(context).toContain('- fail: 进入 "设计"');
-    expect(context).toContain('它们是路由标签，真实流向完全由当前状态 transitions 决定');
+    expect(context).toContain('路由严格使用当前 transitions');
     expect(context).not.toContain('# 可选的下一状态');
   });
 
@@ -2031,7 +2062,7 @@ describe('state machine live feedback', () => {
     expect(firstStepContext).not.toContain('verdict 流向:');
     expect(firstStepContext).not.toContain('"verdict": "pass | conditional_pass | fail"');
     expect(firstStepContext).toContain('当前步骤不是状态 "需求拆解" 的最后一个步骤');
-    expect(firstStepContext).toContain('不要输出 pass / conditional_pass / fail 流程裁决');
+    expect(firstStepContext).toContain('阶段路由裁决由指定步骤负责。');
 
     const finalStepContext = await (StateMachineWorkflowManager.prototype as any).buildStepContext.call(
       manager,
@@ -2277,9 +2308,12 @@ describe('state machine resume', () => {
       stepLogs: [
         { id: 'completed', stepName: '设计-design-step', status: 'completed', output: 'done' },
         { id: 'review-completed', stepName: '设计-review-step', status: 'completed', output: 'old review result' },
-        { id: 'failed', stepName: '设计-review-step', status: 'failed', error: 'retry me' },
+        { id: 'failed', stepName: '设计-review-step', status: 'failed', error: 'retry me', agent: 'developer' },
       ],
-      agents: [],
+      agents: [
+        { name: 'developer', sessionId: 'blocked-developer-session' },
+        { name: 'architect', sessionId: 'healthy-architect-session' },
+      ],
       requirements: 'Build a feature',
       stateHistory: [],
       transitionCount: 0,
@@ -2308,13 +2342,18 @@ describe('state machine resume', () => {
     (manager as any).resolveWorkflowMcpServers = vi.fn().mockResolvedValue(undefined);
     (manager as any).loadAgentConfigs = vi.fn().mockResolvedValue(undefined);
     (manager as any).ensureSupervisorAgentExists = vi.fn();
-    (manager as any).initializeAgents = vi.fn();
+    (manager as any).initializeAgents = vi.fn().mockImplementation(() => {
+      (manager as any).agents = [
+        { name: 'developer', sessionId: null },
+        { name: 'architect', sessionId: null },
+      ];
+    });
     (manager as any).initializeMemoryV2 = vi.fn().mockResolvedValue(undefined);
     (manager as any).startWorkflowAgentPrewarm = vi.fn();
     (manager as any).executeStateMachine = vi.fn().mockResolvedValue(undefined);
     (manager as any).finalizeRun = vi.fn().mockResolvedValue(undefined);
 
-    await (manager as any).rerunFromStep('run-rerun-step-key', '设计-review-step');
+    await (manager as any).rerunFromStep('run-rerun-step-key', '设计-review-step', undefined, undefined, 'new');
 
     expect(restoreRunStateForContinuation).toHaveBeenCalledWith(expect.objectContaining({
       completedSteps: ['设计-design-step'],
@@ -2353,6 +2392,10 @@ describe('state machine resume', () => {
     }, config)).toBeNull();
     expect((manager as any).resumeStateName).toBe('设计');
     expect((manager as any).resumeStepKey).toBe('设计-review-step');
+    expect((manager as any).agents).toEqual([
+      { name: 'developer', sessionId: null },
+      { name: 'architect', sessionId: 'healthy-architect-session' },
+    ]);
     expect((manager as any).executeStateMachine).toHaveBeenCalledWith(
       expect.objectContaining({ workflow: expect.objectContaining({ name: 'Test Workflow' }) }),
       'Build a feature',
@@ -2948,6 +2991,8 @@ describe('state machine execution flow', () => {
     expect(defenderPrompt).toContain('# 步骤结论归档协议');
     expect(defenderPrompt).toContain('<step-conclusion>');
     expect(defenderPrompt).not.toContain('# 结构化输出要求');
+    expect(defenderPrompt).not.toContain('步骤成果详细总结');
+    expect(defenderPrompt).toContain('可直接使用的产物路径');
     expect(intermediateJudgePrompt).toContain('# 步骤结论归档协议');
     expect(intermediateJudgePrompt).toContain('<step-conclusion>');
     expect(intermediateJudgePrompt).not.toContain('# 结构化输出要求');

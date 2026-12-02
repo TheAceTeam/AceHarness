@@ -26,7 +26,14 @@ import type { StateMachineState, StateTransition, StateTransitionRecord, Workflo
 import { Badge } from './ui/badge';
 import { ScriptExecutionMetrics, WorkflowScriptExecutionDialog } from '@/components/workflow/WorkflowScriptExecution';
 import { SCRIPT_INTERPRETER_LABELS, findScriptExecution, scriptExecutionLabel, type ScriptExecutionRecord } from '@/lib/workflow/script-presentation';
+import { createRuntimeStepResolver } from '@/lib/workflow/runtime-step-identity';
 import { RotateCcw } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 // 稳定的空数组引用：避免默认参数 = [] 在每次渲染产生新数组，
 // 进而触发 useMemo 重算与 setNodes 写入新对象 → Maximum update depth exceeded
@@ -555,7 +562,7 @@ interface StateMachineDiagramProps {
   agents?: Array<{ name: string; team?: string | null }>;
   onStateClick?: (stateName: string) => void;
   onStepClick?: (step: any) => void;
-  onRerunFromStep?: (stepName: string) => void;
+  onRerunFromStep?: (stepName: string, reuseSession: boolean) => void;
   onTransitionClick?: (from: string, to: string) => void;
   onForceTransition?: (targetState: string) => void;
   currentState?: string | null;
@@ -771,33 +778,12 @@ function getStepIdleClass(kind: StateDiagramStepSemantics['kind']): string {
   return 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600';
 }
 
-export function stateDiagramStepKeyMatches(stepKey: string | null | undefined, stateName: string, stepName: string): boolean {
-  const key = String(stepKey || '').trim();
-  const name = String(stepName || '').trim();
-  const state = String(stateName || '').trim();
-  if (!key || !name) return false;
-  const baseName = name.replace(/-迭代\d+$/, '');
-  const variants = [
-    name,
-    baseName,
-    state ? `${state}-${name}` : '',
-    state ? `${state}-${baseName}` : '',
-    state ? `state:${state}#${name}` : '',
-    state ? `state:${state}#${baseName}` : '',
-  ].filter(Boolean);
-  return variants.some((variant) => (
-    key === variant
-    || key.startsWith(`${variant}-迭代`)
-    || key.endsWith(`-${variant}`)
-  ));
-}
-
 export function getStateDiagramRerunStepKey(stateName: string, stepName: string): string {
   return `${stateName}-${stepName}`;
 }
 
 function StateNode({ data }: any) {
-  const { state, isInitial, isFinal, isCurrent, currentStep, activeSteps = EMPTY_ACTIVE_STEPS, completedSteps = EMPTY_COMPLETED_STEPS, failedSteps = EMPTY_FAILED_STEPS, scriptExecutions = EMPTY_SCRIPT_EXECUTIONS, agents, onStepClick, onScriptClick, onRerunFromStep, onForceTransition, isRunning, allowForceTransition, pendingHumanQuestion, semanticsScope = 'run' } = data;
+  const { state, isInitial, isFinal, isCurrent, currentStep, activeSteps = EMPTY_ACTIVE_STEPS, completedSteps = EMPTY_COMPLETED_STEPS, failedSteps = EMPTY_FAILED_STEPS, scriptExecutions = EMPTY_SCRIPT_EXECUTIONS, agents, onStepClick, onScriptClick, onRerunFromStep, onForceTransition, isRunning, allowForceTransition, pendingHumanQuestion, semanticsScope = 'run', resolveRuntimeStep, currentState } = data;
   const reviewMode = getStateDiagramReviewMode(state, semanticsScope);
   const isHumanCheckpoint = state.type === 'human-checkpoint';
   const isHumanApprovalState = state.name === '人工审查' || state.name === '__human_approval__';
@@ -808,13 +794,17 @@ function StateNode({ data }: any) {
   const pendingParallelGroupId = isParallelManualJoinPending ? String(pendingHumanQuestion?.source?.groupId || '') : '';
   const pendingHumanHelpStep = isHumanHelpPending ? pendingHumanQuestion?.source?.stepName : '';
   const getStepStatus = (step: any) => {
-    const isDone = completedSteps.some((key: string) => stateDiagramStepKeyMatches(key, state.name, step.name));
-    const isFailed = failedSteps.some((key: string) => stateDiagramStepKeyMatches(key, state.name, step.name));
-    const runningKeys = [currentStep, ...activeSteps].filter(Boolean);
-    const isRunningStep = runningKeys.some((key) => stateDiagramStepKeyMatches(key, state.name, step.name));
+    const matches = (key: string | null | undefined, activeState?: string | null) => {
+      const target = resolveRuntimeStep(key, activeState);
+      return target?.stateName === state.name && target.step === step;
+    };
+    const isDone = completedSteps.some((key: string) => matches(key));
+    const isFailed = failedSteps.some((key: string) => matches(key));
+    const runningKeys = [currentStep, ...activeSteps];
+    const isRunningStep = runningKeys.some((key) => matches(key, currentState));
     const isWaitingHumanHelp = Boolean(isHumanHelpPending && pendingHumanHelpStep && pendingHumanHelpStep === step.name);
     const isWaitingParallelApproval = Boolean(isParallelManualJoinPending && pendingParallelGroupId && getStateDiagramParallelGroup(step) === pendingParallelGroupId);
-    const scriptRecord = step.type === 'script' ? findScriptExecution(scriptExecutions, state.name, step.name) : undefined;
+    const scriptRecord = step.type === 'script' ? findScriptExecution(scriptExecutions, state.name, step.name, matches(step.name)) : undefined;
     return { isDone: scriptRecord ? scriptRecord.status === 'completed' : isDone,
       isFailed: scriptRecord ? scriptRecord.status === 'failed' : isFailed,
       isRunningStep: scriptRecord ? scriptRecord.status === 'running' : isRunningStep,
@@ -857,18 +847,27 @@ function StateNode({ data }: any) {
           </span>
         ) : null}
         {!isRunning && (isDone || isFailed) && onRerunFromStep ? (
-          <button
-            type="button"
-            className="nodrag nopan inline-flex h-4 w-4 shrink-0 items-center justify-center rounded hover:bg-black/10"
-            aria-label={`从 ${state.name} / ${step.name} 重新运行`}
-            title="从此步骤重新运行"
-            onClick={(event) => {
-              event.stopPropagation();
-              onRerunFromStep(getStateDiagramRerunStepKey(state.name, step.name));
-            }}
-          >
-            <RotateCcw size={compact ? 10 : 11} aria-hidden="true" />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="nodrag nopan inline-flex h-4 w-4 shrink-0 items-center justify-center rounded hover:bg-black/10"
+                aria-label={`从 ${state.name} / ${step.name} 重新运行`}
+                title="选择会话后从此步骤重新运行"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <RotateCcw size={compact ? 10 : 11} aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
+              <DropdownMenuItem onSelect={() => onRerunFromStep(getStateDiagramRerunStepKey(state.name, step.name), true)}>
+                复用当前会话
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onRerunFromStep(getStateDiagramRerunStepKey(state.name, step.name), false)}>
+                新建会话
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         ) : null}
       </div>
     );
@@ -1383,8 +1382,8 @@ function StateMachineDiagramInner({
     onStepClickRef.current?.(step);
   }, []);
 
-  const handleRerunFromStepClick = useCallback((stepName: string) => {
-    onRerunFromStepRef.current?.(stepName);
+  const handleRerunFromStepClick = useCallback((stepName: string, reuseSession: boolean) => {
+    onRerunFromStepRef.current?.(stepName, reuseSession);
   }, []);
 
   const handleForceTransitionClick = useCallback((targetState: string) => {
@@ -1394,6 +1393,7 @@ function StateMachineDiagramInner({
   const executedTransitions = useMemo(() => buildExecutedStateTransitions(stateHistory), [stateHistory]);
   const visitOrder = useMemo(() => getStateVisitOrder(executedTransitions), [executedTransitions]);
   const layoutPositions = useMemo(() => calculateNodeLayout(states, true), [states]);
+  const resolveRuntimeStep = useMemo(() => createRuntimeStepResolver(states), [states]);
 
   // 转换为 ReactFlow 节点
   const initialNodes: Node[] = useMemo(() => {
@@ -1412,6 +1412,8 @@ function StateMachineDiagramInner({
           isInitial: state.isInitial,
           isFinal: state.isFinal,
           isCurrent: currentState === state.name,
+          currentState,
+          resolveRuntimeStep,
           currentStep,
           activeSteps,
           completedSteps,
@@ -1450,6 +1452,8 @@ function StateMachineDiagramInner({
         isInitial: false,
         isFinal: false,
         isCurrent: currentState === '__human_approval__',
+        currentState,
+        resolveRuntimeStep,
         currentStep,
         activeSteps,
         completedSteps,
@@ -1468,7 +1472,7 @@ function StateMachineDiagramInner({
     });
 
     return nodes;
-  }, [states, agents, currentState, currentStep, activeSteps, completedSteps, failedSteps, scriptExecutions, handleScriptClick, handleStepClick, handleRerunFromStepClick, handleForceTransitionClick, isRunning, allowForceTransition, pendingHumanQuestion, semanticsScope, layoutPositions]);
+  }, [states, agents, currentState, currentStep, activeSteps, completedSteps, failedSteps, scriptExecutions, handleScriptClick, handleStepClick, handleRerunFromStepClick, handleForceTransitionClick, isRunning, allowForceTransition, pendingHumanQuestion, semanticsScope, layoutPositions, resolveRuntimeStep]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
 
