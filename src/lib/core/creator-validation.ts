@@ -223,7 +223,8 @@ export function validateWorkflowDraft(input: any, options: WorkflowValidationOpt
   const validationMode = options.mode || 'runtime';
   const shouldCheckRuntimeEnvironment = validationMode === 'runtime';
   const workflowAny = normalized.workflow as any;
-  const isLightweightWorkflow = workflowAny.profile === 'lightweight';
+  const isCanvasLightweightWorkflow = workflowAny.lightweight?.editor === 'canvas';
+  const isLightweightWorkflow = workflowAny.profile === 'lightweight' || isCanvasLightweightWorkflow;
   const projectRoot = typeof normalized?.context?.projectRoot === 'string'
     ? normalized.context.projectRoot.trim()
     : '';
@@ -454,9 +455,9 @@ export function validateWorkflowDraft(input: any, options: WorkflowValidationOpt
 
   const supervisorAgent = normalized.workflow.supervisor?.agent?.trim();
   const effectiveSupervisorAgent = isLightweightWorkflow
-    ? undefined
+    ? (isCanvasLightweightWorkflow ? (supervisorAgent || DEFAULT_SUPERVISOR_NAME) : undefined)
     : (supervisorAgent || DEFAULT_SUPERVISOR_NAME);
-  if (isLightweightWorkflow) {
+  if (isLightweightWorkflow && !isCanvasLightweightWorkflow) {
     if (input?.workflow?.supervisor) {
       pushIssue(issues, 'error', ['workflow', 'supervisor'], '轻量工作流不支持 Supervisor 配置');
     }

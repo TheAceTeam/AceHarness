@@ -47,6 +47,8 @@ import AIAgentCreatorModal from '@/components/AIAgentCreatorModal';
 import NewConfigModal from '@/components/NewConfigModal';
 import WorkflowPreflightManagerDialog from '@/components/WorkflowPreflightManagerDialog';
 import { WorkflowCanvasViewport } from '@/components/workflow/WorkflowCanvasViewport';
+import LightweightWorkflowDesignPanel from '@/components/LightweightWorkflowDesignPanel';
+import { compileCanvasDocument } from '@/lib/workflow/canvas-compiler';
 import { AgentHeroCard } from '@/components/agent/AgentHeroCard';
 import Markdown from '@/components/Markdown';
 import { WorkflowBoardPanel } from './WorkflowBoardPanel';
@@ -91,7 +93,7 @@ import WorkspaceDirectoryPicker from '@/components/common/WorkspaceDirectoryPick
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { DetailDrawer, DetailDrawerBody, DetailDrawerContent, DetailDrawerDescription, DetailDrawerHeader, DetailDrawerTitle } from '@/components/ui/detail-drawer';
-import { Check, ChevronDown, RotateCcw } from 'lucide-react';
+import { ArrowDown, Check, ChevronDown, RotateCcw } from 'lucide-react';
 import { useDashboardShellHeader } from '@/components/dashboard/DashboardShellHeader';
 import { useToast } from '@/components/ui/toast';
 import { useConfirmDialog } from '@/hooks/useConfirmDialog';
@@ -135,10 +137,12 @@ import {
 import {
   attachWorkflowTaskInputFieldLabels,
   DEFAULT_WORKFLOW_TASK_INPUT_FIELDS,
+  getMissingRequiredWorkflowTaskInputFields,
   getWorkflowTaskInputFieldValue,
   getWorkflowTaskInputTitle,
   hasWorkflowTaskInput,
   normalizeWorkflowTaskInput,
+  normalizeWorkflowTaskInputFieldDefinitions,
   resolveWorkflowTaskInputFields,
   setWorkflowTaskInputFieldValue,
   type WorkflowTaskInputFieldDefinition,
@@ -1659,7 +1663,7 @@ function ContextWorkspaceDialog(props: ContextWorkspaceDialogProps) {
     props.startContextTargets.find((name) => (props.phaseDrafts[name] || '').trim()) || ''
   ));
   const previewCommands = effectivePreflightPreview?.commands || [];
-  const taskInputFields = props.taskInputFields?.length ? props.taskInputFields : DEFAULT_WORKFLOW_TASK_INPUT_FIELDS;
+  const taskInputFields = props.taskInputFields ?? DEFAULT_WORKFLOW_TASK_INPUT_FIELDS;
   const shortTaskInputFields = taskInputFields.filter((field) => field.type !== 'textarea');
   const longTaskInputFields = taskInputFields.filter((field) => field.type === 'textarea');
   // Rebuilt exactly as the projection aggregates them, so the plan-level list can
@@ -1707,7 +1711,7 @@ function ContextWorkspaceDialog(props: ContextWorkspaceDialogProps) {
     setLocalTaskInput((current) => setWorkflowTaskInputFieldValue(current, fieldId, value));
   };
   const missingRequiredTaskFields = props.taskInputEditable
-    ? taskInputFields.filter((field) => field.required && !getWorkflowTaskInputFieldValue(localTaskInput, field.id).trim())
+    ? getMissingRequiredWorkflowTaskInputFields(localTaskInput, taskInputFields)
     : [];
   const taskInputInvalid = missingRequiredTaskFields.length > 0;
 
@@ -2068,12 +2072,12 @@ function ContextWorkspaceDialog(props: ContextWorkspaceDialogProps) {
           </div>
         ) : (
           <>
-        {props.taskInputEditable ? (
+        {props.taskInputEditable && taskInputFields.length > 0 ? (
           <section className="grid gap-3 border-b border-border py-5 sm:grid-cols-[190px_minmax(0,1fr)]">
             <div>
               <Label className="text-sm font-medium">本次任务</Label>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                每次启动单独填写，写入当前 run；默认均为选填。
+                每次启动单独填写，仅用于本次运行。
               </p>
             </div>
             <div className="min-w-0 space-y-3">
@@ -3145,8 +3149,8 @@ export default function WorkbenchPage({
       ? value
       : 'orchestration'
   );
-  const [orchestrationView, setOrchestrationView] = useState<'form' | 'canvas'>('form');
-  const [canvasFullscreen, setCanvasFullscreen] = useState(true);
+  const [orchestrationView, setOrchestrationView] = useState<'form' | 'canvas'>('canvas');
+  const [canvasFullscreen, setCanvasFullscreen] = useState(false);
   const [designTab, setDesignTab] = useState<DesignTab>(() => normalizeDesignTab(effectiveSearchParams.get('designTab')));
   const [preflightManagerOpen, setPreflightManagerOpen] = useState(false);
   const [designOptimizationDialogOpen, setDesignOptimizationDialogOpen] = useState(false);
@@ -3224,7 +3228,8 @@ export default function WorkbenchPage({
   const liveStreamScrollRef = useRef<HTMLDivElement | null>(null);
   const LIVE_STREAM_PAGE_SIZE = 30;
   const [liveStreamVisibleCount, setLiveStreamVisibleCount] = useState(LIVE_STREAM_PAGE_SIZE);
-  const liveStreamUserScrolledUp = useRef(false);
+  const liveStreamScrollTop = useRef(0);
+  const [liveStreamLockedItemCount, setLiveStreamLockedItemCount] = useState<number | null>(null);
   const [liveStreamScrollLocked, setLiveStreamScrollLocked] = useState(false);
   const {
     viewMode, workflowConfig, editingConfig, agentConfigs,
@@ -3248,8 +3253,8 @@ export default function WorkbenchPage({
       || specRevisionVoteHistory.length > 0,
   );
   const isLightweightWorkflow = isLightweightWorkflowConfig(workflowConfig);
-  const showOrchestrationCanvas = !isLightweightWorkflow && orchestrationView === 'canvas';
-  const OrchestrationPanel = showOrchestrationCanvas ? StateMachineGraphPanel : StateMachineDesignPanel;
+  const showOrchestrationCanvas = isLightweightWorkflow || orchestrationView === 'canvas';
+  const OrchestrationPanel = orchestrationView === 'canvas' ? StateMachineGraphPanel : StateMachineDesignPanel;
   const showFullscreenCanvas = showOrchestrationCanvas && canvasFullscreen;
   const specDesignEnabled = !specCodingDisabled && Boolean(
     workflowConfig?.context?.specCodingEnabled === true
@@ -3260,8 +3265,10 @@ export default function WorkbenchPage({
       || specArtifactSnapshots.length > 0
   );
   const workflowTaskInputFields = useMemo(
-    () => resolveWorkflowTaskInputFields((workflowConfig?.context as any)?.taskInput),
-    [workflowConfig?.context]
+    () => isLightweightWorkflow
+      ? normalizeWorkflowTaskInputFieldDefinitions(workflowConfig?.context?.taskInput)
+      : resolveWorkflowTaskInputFields(workflowConfig?.context?.taskInput),
+    [isLightweightWorkflow, workflowConfig?.context?.taskInput],
   );
   useEffect(() => {
     if (designTab !== 'spec' || specDesignEnabled) return;
@@ -9909,7 +9916,6 @@ export default function WorkbenchPage({
     liveStreamLenRef.current = liveStreamRawRef.current.length;
     setLiveStream(chunks);
     setLiveToolEvents(toolEvents);
-    setLiveStreamVisibleCount(LIVE_STREAM_PAGE_SIZE);
   }, [
     getCachedLiveStreamChunks,
     getCachedLiveStreamContent,
@@ -10060,7 +10066,8 @@ export default function WorkbenchPage({
     setLiveFeedbackDraft('');
     liveFeedbackEditorRef.current?.clear();
     setLiveStreamVisibleCount(LIVE_STREAM_PAGE_SIZE);
-    liveStreamUserScrolledUp.current = false;
+    liveStreamScrollTop.current = 0;
+    setLiveStreamLockedItemCount(null);
     setLiveStreamScrollLocked(false);
     setInlineFeedbacks(pendingLiveFeedbackRef.current);
 
@@ -10283,6 +10290,8 @@ export default function WorkbenchPage({
     liveStreamRawRef.current = '';
     setShowLiveStream(false);
     setLiveStreamFullscreen(false);
+    liveStreamScrollTop.current = 0;
+    setLiveStreamLockedItemCount(null);
     setLiveStreamScrollLocked(false);
   };
 
@@ -10388,8 +10397,12 @@ export default function WorkbenchPage({
     };
 
     if (liveStream.length === 0 && inlineFeedbacks.length === 0 && liveToolEvents.length === 0) {
-      if (isRunning) return <div className="py-3">{renderLiveThinkingIndicator()}</div>;
-      return <div className="py-8 text-center text-sm text-muted-foreground">(等待输出...)</div>;
+      return {
+        count: 0,
+        content: isRunning
+          ? <div className="py-3">{renderLiveThinkingIndicator()}</div>
+          : <div className="py-8 text-center text-sm text-muted-foreground">(等待输出...)</div>,
+      };
     }
 
     type ChunkItem = { type: 'chunk'; content: string; index: number | string; page?: number; pageCount?: number };
@@ -10549,10 +10562,11 @@ export default function WorkbenchPage({
     timelineItems.splice(0, timelineItems.length, ...groupedTimelineItems);
     if (isRunning) timelineItems.push({ type: 'thinking' });
 
-    const hasMore = timelineItems.length > liveStreamVisibleCount;
-    const visibleItems = hasMore ? timelineItems.slice(timelineItems.length - liveStreamVisibleCount) : timelineItems;
-    const displayItems: Item[] = hasMore
-      ? [{ type: 'load-more', remaining: timelineItems.length - liveStreamVisibleCount }, ...visibleItems]
+    const windowEnd = Math.min(liveStreamLockedItemCount ?? timelineItems.length, timelineItems.length);
+    const hiddenItemCount = Math.max(0, windowEnd - liveStreamVisibleCount);
+    const visibleItems = timelineItems.slice(hiddenItemCount);
+    const displayItems: Item[] = hiddenItemCount > 0
+      ? [{ type: 'load-more', remaining: hiddenItemCount }, ...visibleItems]
       : visibleItems;
 
     const renderLiveStreamItem = (item: Item, i: number) => {
@@ -10692,10 +10706,13 @@ export default function WorkbenchPage({
       );
     };
 
-    return (
-      <div className="flex h-full min-h-0 flex-col">
+    return {
+      count: timelineItems.length,
+      content: (
         <VirtualList
+          key={liveSectionRefreshKey}
           items={displayItems}
+          followEnd={!liveStreamScrollLocked}
           estimateSize={180}
           height="100%"
           className="min-h-0 flex-1"
@@ -10704,19 +10721,24 @@ export default function WorkbenchPage({
           scrollRef={liveStreamScrollRef}
           onScroll={(e) => {
             const el = e.currentTarget;
-            const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 50;
-            liveStreamUserScrolledUp.current = !atBottom;
-            setLiveStreamScrollLocked(!atBottom);
-            if (el.scrollTop === 0 && timelineItems.length > liveStreamVisibleCount) {
-              setLiveStreamVisibleCount(prev => prev + LIVE_STREAM_PAGE_SIZE);
+            const previousTop = liveStreamScrollTop.current;
+            liveStreamScrollTop.current = el.scrollTop;
+            const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+            if (nearBottom && el.scrollTop > previousTop && liveStreamScrollLocked) unlockLiveStreamScroll();
+            if (!nearBottom && el.scrollTop < previousTop) {
+              if (!liveStreamScrollLocked) {
+                setLiveStreamLockedItemCount(timelineItems.length);
+                setLiveStreamScrollLocked(true);
+              }
+              if (el.scrollTop <= 0 && hiddenItemCount > 0) setLiveStreamVisibleCount(prev => prev + LIVE_STREAM_PAGE_SIZE);
             }
           }}
-          getKey={(item, index) => item.type === 'feedback'
-            ? `feedback:${item.id || item.timestamp}:${item.streamIndex}:${index}`
+          getKey={(item) => item.type === 'feedback'
+            ? `feedback:${item.id || item.timestamp}:${item.streamIndex}`
             : item.type === 'load-more'
-              ? `load-more:${item.remaining}`
+              ? 'load-more'
                 : item.type === 'thinking'
-                  ? `thinking:${index}`
+                  ? 'thinking'
                   : item.type === 'tool-group'
                     ? item.index
                   : item.type === 'tool'
@@ -10724,129 +10746,139 @@ export default function WorkbenchPage({
                     : `chunk:${item.index}`}
           renderItem={renderLiveStreamItem}
         />
+      ),
+    };
+  };
+
+  const renderLiveStreamPanel = () => {
+    const { count, content } = renderLiveStreamItems();
+    return (
+      <div className="flex h-full min-h-0 flex-col bg-background">
+        <div className="flex shrink-0 items-start justify-between gap-3 px-3 pb-2 pt-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="outline" className="max-w-full text-[10px] font-normal">
+                <span className="mr-1 text-muted-foreground">状态</span>
+                <span className="truncate">{liveStreamSource.stateName ? formatStateName(liveStreamSource.stateName) : '未定位'}</span>
+              </Badge>
+              <Badge variant="outline" className="max-w-full text-[10px] font-normal">
+                <span className="mr-1 text-muted-foreground">步骤</span>
+                <span className="truncate">{liveStreamSource.stepName || '未定位'}</span>
+              </Badge>
+            </div>
+            {liveStreamSources.length > 0 ? (
+              <div className="mt-2 flex items-center gap-2">
+                <span className="shrink-0 text-[11px] text-muted-foreground">实时源</span>
+                <Select
+                  value={selectedLiveStreamSource?.key || liveStreamSourceSelection || liveStreamSources[0]?.key || ''}
+                  onValueChange={(value) => {
+                    setLiveStreamSourceSelection(value);
+                    const source = liveStreamSources.find((item) => item.key === value);
+                    if (!source) return;
+                    if (source.runId === (runId || selectedRun?.id || '')) {
+                      setLiveStreamStepSelection(source.stepKey);
+                    }
+                  }}
+                >
+                  <SelectTrigger className="h-8 min-w-0 flex-1 text-xs">
+                    <SelectValue placeholder="选择实时输出源" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {liveStreamSources.map((source) => (
+                      <SelectItem key={source.key} value={source.key} className="text-xs">
+                        {source.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 px-0"
+            onClick={() => void refreshLiveStreamContent()}
+            title="刷新实时输出"
+          >
+            <span className="material-symbols-outlined text-base">refresh</span>
+          </Button>
+          <Button
+            variant={liveStreamScrollLocked ? 'secondary' : 'ghost'}
+            size="sm"
+            className="h-8 shrink-0 gap-1.5 px-2 text-xs"
+            onClick={() => {
+              if (liveStreamScrollLocked) unlockLiveStreamScroll();
+              else {
+                setLiveStreamLockedItemCount(count);
+                setLiveStreamScrollLocked(true);
+              }
+            }}
+            title={liveStreamScrollLocked ? '解除滚动锁并跳到底部' : '锁定当前滚动位置'}
+          >
+            <span className="material-symbols-outlined text-base">{liveStreamScrollLocked ? 'lock' : 'lock_open'}</span>
+            <span>{liveStreamScrollLocked ? '已锁定' : '跟随'}</span>
+          </Button>
+        </div>
+        <div className="relative min-h-0 flex-1 pb-4">
+          {content}
+          {liveStreamScrollLocked && (
+            <Button type="button" variant="outline" size="sm"
+              className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 gap-1.5 bg-card shadow-sm"
+              onClick={unlockLiveStreamScroll}>
+              <ArrowDown className="size-4 text-primary" />返回最新
+            </Button>
+          )}
+        </div>
+        <div className="p-3 pt-0">
+          <div className="home-chat-composer relative overflow-hidden rounded-[24px] border border-border/70 bg-background shadow-[0_10px_26px_rgba(15,23,42,0.05)]">
+            <RichTextEditor
+              ref={liveFeedbackEditorRef}
+              content={liveFeedbackDraft}
+              onChange={(markdown: string) => setLiveFeedbackDraft(markdown)}
+              onEnter={() => { void sendLiveFeedback(); }}
+              placeholder="输入实时反馈"
+              minHeight={96}
+              maxHeight={180}
+              disabled={sendingFeedback || !isRunning}
+              autoFocus={false}
+              showFullscreenToggle={false}
+              showToolbar={false}
+              trimPastedTrailingNewlines
+              footerInside
+              surfaceClassName="rounded-[24px] border-0 bg-transparent shadow-none"
+              contentAreaClassName="min-h-[58px] items-start px-4 pb-2 pt-3"
+              footerClassName="gap-3 border-border/60 px-4 pb-3 pt-2"
+              footerContent={<span className="text-[10px] text-muted-foreground">实时反馈</span>}
+              footerAfterCountContent={(
+                <div className="ml-2 flex items-center gap-2">
+                  <Button
+                    className="h-9 w-9 rounded-2xl px-0"
+                    size="sm"
+                    onClick={() => sendLiveFeedback()}
+                    disabled={sendingFeedback || !liveFeedbackDraft.trim() || !isRunning}
+                    title="发送反馈"
+                  >
+                    <span className="material-symbols-outlined text-sm">send</span>
+                  </Button>
+                  <Button
+                    className="h-9 w-9 rounded-2xl px-0"
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => sendLiveFeedback(true)}
+                    disabled={sendingFeedback || !liveFeedbackDraft.trim() || !isRunning}
+                    title="打断当前执行，立即处理反馈"
+                  >
+                    <span className="material-symbols-outlined text-sm">bolt</span>
+                  </Button>
+                </div>
+              )}
+            />
+          </div>
+        </div>
       </div>
     );
   };
-
-  const renderLiveStreamPanel = () => (
-    <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex shrink-0 items-start justify-between gap-3 px-3 pb-2 pt-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="max-w-full text-[10px] font-normal">
-              <span className="mr-1 text-muted-foreground">状态</span>
-              <span className="truncate">{liveStreamSource.stateName ? formatStateName(liveStreamSource.stateName) : '未定位'}</span>
-            </Badge>
-            <Badge variant="outline" className="max-w-full text-[10px] font-normal">
-              <span className="mr-1 text-muted-foreground">步骤</span>
-              <span className="truncate">{liveStreamSource.stepName || '未定位'}</span>
-            </Badge>
-          </div>
-          {liveStreamSources.length > 0 ? (
-            <div className="mt-2 flex items-center gap-2">
-              <span className="shrink-0 text-[11px] text-muted-foreground">实时源</span>
-              <Select
-                value={selectedLiveStreamSource?.key || liveStreamSourceSelection || liveStreamSources[0]?.key || ''}
-                onValueChange={(value) => {
-                  setLiveStreamSourceSelection(value);
-                  const source = liveStreamSources.find((item) => item.key === value);
-                  if (!source) return;
-                  if (source.runId === (runId || selectedRun?.id || '')) {
-                    setLiveStreamStepSelection(source.stepKey);
-                  }
-                }}
-              >
-                <SelectTrigger className="h-8 min-w-0 flex-1 text-xs">
-                  <SelectValue placeholder="选择实时输出源" />
-                </SelectTrigger>
-                <SelectContent>
-                  {liveStreamSources.map((source) => (
-                    <SelectItem key={source.key} value={source.key} className="text-xs">
-                      {source.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          ) : null}
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 w-8 px-0"
-          onClick={() => void refreshLiveStreamContent()}
-          title="刷新实时输出"
-        >
-          <span className="material-symbols-outlined text-base">refresh</span>
-        </Button>
-        <Button
-          variant={liveStreamScrollLocked ? 'secondary' : 'ghost'}
-          size="sm"
-          className="h-8 shrink-0 gap-1.5 px-2 text-xs"
-          onClick={() => {
-            if (liveStreamScrollLocked) unlockLiveStreamScroll();
-            else {
-              liveStreamUserScrolledUp.current = true;
-              setLiveStreamScrollLocked(true);
-            }
-          }}
-          title={liveStreamScrollLocked ? '解除滚动锁并跳到底部' : '锁定当前滚动位置'}
-        >
-          <span className="material-symbols-outlined text-base">{liveStreamScrollLocked ? 'lock' : 'lock_open'}</span>
-          <span>{liveStreamScrollLocked ? '已锁定' : '跟随'}</span>
-        </Button>
-      </div>
-      <div className="min-h-0 flex-1 pb-4">
-        {renderLiveStreamItems()}
-      </div>
-      <div className="p-3 pt-0">
-        <div className="home-chat-composer relative overflow-hidden rounded-[24px] border border-border/70 bg-background shadow-[0_10px_26px_rgba(15,23,42,0.05)]">
-          <RichTextEditor
-            ref={liveFeedbackEditorRef}
-            content={liveFeedbackDraft}
-            onChange={(markdown: string) => setLiveFeedbackDraft(markdown)}
-            onEnter={() => { void sendLiveFeedback(); }}
-            placeholder="输入实时反馈"
-            minHeight={96}
-            maxHeight={180}
-            disabled={sendingFeedback || !isRunning}
-            autoFocus={false}
-            showFullscreenToggle={false}
-            showToolbar={false}
-            trimPastedTrailingNewlines
-            footerInside
-            surfaceClassName="rounded-[24px] border-0 bg-transparent shadow-none"
-            contentAreaClassName="min-h-[58px] items-start px-4 pb-2 pt-3"
-            footerClassName="gap-3 border-border/60 px-4 pb-3 pt-2"
-            footerContent={<span className="text-[10px] text-muted-foreground">实时反馈</span>}
-            footerAfterCountContent={(
-              <div className="ml-2 flex items-center gap-2">
-                <Button
-                  className="h-9 w-9 rounded-2xl px-0"
-                  size="sm"
-                  onClick={() => sendLiveFeedback()}
-                  disabled={sendingFeedback || !liveFeedbackDraft.trim() || !isRunning}
-                  title="发送反馈"
-                >
-                  <span className="material-symbols-outlined text-sm">send</span>
-                </Button>
-                <Button
-                  className="h-9 w-9 rounded-2xl px-0"
-                  size="sm"
-                  variant="destructive"
-                  onClick={() => sendLiveFeedback(true)}
-                  disabled={sendingFeedback || !liveFeedbackDraft.trim() || !isRunning}
-                  title="打断当前执行，立即处理反馈"
-                >
-                  <span className="material-symbols-outlined text-sm">bolt</span>
-                </Button>
-              </div>
-            )}
-          />
-        </div>
-      </div>
-    </div>
-  );
 
   const renderContextInspectorPanel = () => (
     <div className="flex h-full min-h-0 flex-col overflow-auto bg-background p-4">
@@ -11038,26 +11070,26 @@ export default function WorkbenchPage({
     }
   };
 
-  const handleRerunFromStep = async (stepName: string) => {
+  const handleRerunFromStep = async (stepName: string, reuseSession: boolean) => {
     const rid = runId || selectedRun?.id;
     if (!rid) return;
     const ok = await confirm({
       title: '从此步骤重新运行',
-      description: `将从步骤 "${stepName}" 开始重新运行，该步骤及之后的所有步骤结果将被清除。`,
+      description: `将从步骤 "${stepName}" 开始重新运行，该步骤及之后的所有步骤结果将被清除，并${reuseSession ? '复用当前会话' : '为该步骤新建会话'}。`,
       confirmLabel: '重新运行',
       variant: 'destructive',
     });
     if (!ok) return;
     try {
       await applyAcceptedWorkbenchRecovery(
-        () => workflowApi.rerunFromStep(rid, stepName),
+        () => workflowApi.rerunFromStep(rid, stepName, reuseSession),
         () => {
           setViewingHistoryRun(false);
           dispatch({ type: 'SET_WORKFLOW_STATUS', payload: 'running' });
           dispatch({ type: 'SET_STEP_RESULTS', payload: {} });
           dispatch({ type: 'SET_STEP_ID_MAP', payload: {} });
           dispatch({ type: 'SET_RUN_ID', payload: rid });
-          addLog('system', 'info', `正在从步骤 "${stepName}" 重新运行...`);
+          addLog('system', 'info', `正在从步骤 "${stepName}" 重新运行（${reuseSession ? '复用当前会话' : '新建会话'}）...`);
         },
       );
       dispatch({ type: 'SET_VIEW_MODE', payload: 'run' });
@@ -11173,32 +11205,9 @@ export default function WorkbenchPage({
     };
   }, []);
 
-  // Auto-scroll live stream to bottom when content updates (only if user hasn't scrolled up)
-  useEffect(() => {
-    if (liveStreamScrollLocked) return;
-    const scrollToBottom = () => {
-      const el = liveStreamScrollRef.current;
-      if (!el) return;
-      el.scrollTop = el.scrollHeight;
-    };
-    scrollToBottom();
-    const firstFrame = window.requestAnimationFrame(() => {
-      scrollToBottom();
-      window.requestAnimationFrame(scrollToBottom);
-    });
-    return () => window.cancelAnimationFrame(firstFrame);
-  }, [liveStream, liveStreamScrollLocked]);
-
   const unlockLiveStreamScroll = useCallback(() => {
-    liveStreamUserScrolledUp.current = false;
+    setLiveStreamLockedItemCount(null);
     setLiveStreamScrollLocked(false);
-    const scrollToBottom = () => {
-      const el = liveStreamScrollRef.current;
-      if (!el) return;
-      el.scrollTop = el.scrollHeight;
-    };
-    scrollToBottom();
-    window.requestAnimationFrame(() => window.requestAnimationFrame(scrollToBottom));
   }, []);
 
   // Find the latest iteration result key for a step (e.g. "代码审计" → UUID or "代码审计-迭代3" if that's the latest)
@@ -11281,6 +11290,14 @@ export default function WorkbenchPage({
   const handleSaveConfig = useCallback(async (): Promise<boolean> => {
     const draftConfig = latestEditingConfigRef.current || editingConfig;
     if (!draftConfig) return false;
+    const lightweightCanvas = draftConfig.workflow?.lightweight?.canvas;
+    if (lightweightCanvas) {
+      const result = compileCanvasDocument(lightweightCanvas, { lightweight: true, workflowName: draftConfig.workflow.name });
+      if (!result.ok) {
+        toast('error', result.diagnostics[0]?.message || '请完成节点配置和连线后再保存。');
+        return false;
+      }
+    }
     setSaving(true);
     try {
       const rawConfig = buildWorkflowDesignConfigForSave(draftConfig, currentWorkflowDesignDraftState);
@@ -13642,8 +13659,8 @@ export default function WorkbenchPage({
                       className={cn(styles.workbenchRunCard, active && styles.workbenchRunCardActive)}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 truncate text-xs font-semibold text-primary">{item.id}</span>
-                        <StatusPill tone={getWorkflowStatusTone(item.status)}>{formatWorkflowStatusLabel(item.status)}</StatusPill>
+                        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-primary" title={item.id}>{item.id}</span>
+                        <StatusPill className="shrink-0 whitespace-nowrap" tone={getWorkflowStatusTone(item.status)}>{formatWorkflowStatusLabel(item.status)}</StatusPill>
                       </div>
                       <div className="mt-2 truncate text-sm font-semibold text-foreground">{workflowConfig?.workflow?.name || configFile}</div>
                       {item.taskTitle ? (
@@ -13687,8 +13704,8 @@ export default function WorkbenchPage({
               </button>
               <div className={styles.workbenchSelectedRunCard}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate text-xs font-semibold text-primary">{selectedRunId || '当前运行'}</span>
-                  <StatusPill tone={getWorkflowStatusTone(actionWorkflowStatus || workflowStatus || selectedRun?.status)}>{formatWorkflowStatusLabel(actionWorkflowStatus || workflowStatus || selectedRun?.status)}</StatusPill>
+                  <span className="min-w-0 flex-1 truncate text-xs font-semibold text-primary" title={selectedRunId || undefined}>{selectedRunId || '当前运行'}</span>
+                  <StatusPill className="shrink-0 whitespace-nowrap" tone={getWorkflowStatusTone(actionWorkflowStatus || workflowStatus || selectedRun?.status)}>{formatWorkflowStatusLabel(actionWorkflowStatus || workflowStatus || selectedRun?.status)}</StatusPill>
                 </div>
                 <div className="mt-2 truncate text-sm font-semibold text-foreground">{workflowConfig?.workflow?.name || configFile}</div>
                 <div className="mt-1 truncate text-xs text-muted-foreground">{formatWorkflowLocation(currentPhase, currentStep, '运行摘要')}</div>
@@ -14573,7 +14590,7 @@ export default function WorkbenchPage({
               {renderWorkbenchNavigation()}
             </aside>
             <section className={styles.designEditorCanvas}>
-              {!designAssistantPanelOpen ? (
+              {!designAssistantPanelOpen && !(designTab === 'orchestration' && showOrchestrationCanvas) ? (
                 <div className="shrink-0 border-b bg-background px-5 py-3">
                   <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs" onClick={() => setDesignAssistantPanelOpen(true)}>
                     <span className="material-symbols-outlined" style={{ fontSize: 16 }}>right_panel_open</span>
@@ -14581,7 +14598,7 @@ export default function WorkbenchPage({
                   </Button>
                 </div>
               ) : null}
-              {hasUnsavedDesignConfigChanges ? (
+              {hasUnsavedDesignConfigChanges && !(designTab === 'orchestration' && showOrchestrationCanvas) ? (
                 <div className="shrink-0 border-b border-amber-500/20 bg-amber-500/10 px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-2">
@@ -14610,12 +14627,12 @@ export default function WorkbenchPage({
               {/* Orchestration Tab */}
               {designTab === 'orchestration' && editingConfig?.workflow && (
                 <WorkflowCanvasViewport fullscreen={showFullscreenCanvas} onExit={() => setCanvasFullscreen(false)}>
-                  <div className="flex h-full flex-col overflow-hidden">
-                    <div className="border-b bg-background/80 px-4 py-3">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                    <div className="shrink-0 border-b bg-background px-3 py-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="flex flex-wrap items-center gap-3">
-                            <div className="text-sm font-semibold">状态、步骤、转移与 Agent 编排</div>
+                            <div className="text-sm font-semibold">工作流编排</div>
                             {!isLightweightWorkflow && (
                               <ButtonGroup aria-label="编排视图">
                                 {([
@@ -14631,7 +14648,7 @@ export default function WorkbenchPage({
                                     className="relative h-7 gap-1.5 px-2.5 text-xs focus-visible:z-10"
                                     onClick={() => {
                                       setOrchestrationView(view);
-                                      if (view === 'canvas') setCanvasFullscreen(true);
+                                      if (view === 'form') setCanvasFullscreen(false);
                                     }}
                                   >
                                     <span className="material-symbols-outlined" aria-hidden style={{ fontSize: 15 }}>{icon}</span>
@@ -14641,9 +14658,12 @@ export default function WorkbenchPage({
                               </ButtonGroup>
                             )}
                           </div>
-                          <div className="mt-1 text-xs text-muted-foreground">维护当前工作流结构；执行参数统一放在“执行配置”。</div>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
+                          {showOrchestrationCanvas && hasUnsavedDesignConfigChanges && <span className="text-xs text-muted-foreground">未保存</span>}
+                          {showOrchestrationCanvas && !designAssistantPanelOpen && (
+                            <Button type="button" size="sm" variant="ghost" className="h-8 text-xs" onClick={() => setDesignAssistantPanelOpen(true)}>打开检查器</Button>
+                          )}
                           {showOrchestrationCanvas && (
                             <Button
                               type="button"
@@ -14674,7 +14694,7 @@ export default function WorkbenchPage({
                             <span className="material-symbols-outlined" style={{ fontSize: 16 }}>fact_check</span>
                             Preflight 校验管理
                           </Button>
-                          {showFullscreenCanvas && (
+                          {showOrchestrationCanvas && (
                             <Button
                               type="button"
                               size="sm"
@@ -14691,7 +14711,40 @@ export default function WorkbenchPage({
                     </div>
 
                     <div className="min-h-0 flex-1">
-                      <OrchestrationPanel
+                      {isLightweightWorkflow ? (
+                        <LightweightWorkflowDesignPanel
+                          key={configFile}
+                          states={editingConfig.workflow.states || []}
+                          availableAgents={agentConfigs}
+                          availableSkills={availableSkills}
+                          availableMcpServers={availableMcpServers}
+                          metadata={{ workflowName: editingConfig.workflow.name }}
+                          canvas={editingConfig.workflow.lightweight?.canvas}
+                          taskInput={editingConfig.context?.taskInput}
+                          onTaskInputFieldsChange={(fields) => {
+                            const current = latestEditingConfigRef.current || editingConfig;
+                            const next = {
+                              ...current,
+                              context: { ...current.context, taskInput: { ...current.context?.taskInput, fields } },
+                            };
+                            latestEditingConfigRef.current = next;
+                            dispatch({ type: 'SET_EDITING_CONFIG', payload: next });
+                          }}
+                          onCanvasChange={(canvas, states) => {
+                            const current = latestEditingConfigRef.current || editingConfig;
+                            const next = {
+                              ...current,
+                              workflow: {
+                                ...current.workflow,
+                                ...(states ? { states } : {}),
+                                lightweight: { ...current.workflow.lightweight, editor: 'canvas', version: 1, canvas },
+                              },
+                            };
+                            latestEditingConfigRef.current = next;
+                            dispatch({ type: 'SET_EDITING_CONFIG', payload: next });
+                          }}
+                        />
+                      ) : <OrchestrationPanel
                         {...(showOrchestrationCanvas ? {
                           configFile,
                           onSave: handleSaveConfig,
@@ -14731,6 +14784,7 @@ export default function WorkbenchPage({
                         }}
                         availableAgents={agentConfigs}
                         availableSkills={availableSkills}
+                        availableMcpServers={availableMcpServers}
                         specTasks={designOptimizationSpecTaskOptions}
                         onOptimizeState={handleOptimizeStateMachineState}
                         onOptimizeStep={handleOptimizeStateMachineStep}
@@ -14742,7 +14796,7 @@ export default function WorkbenchPage({
                           newConfig.workflow.states = states;
                           dispatch({ type: 'SET_EDITING_CONFIG', payload: newConfig });
                         }}
-                      />
+                      />}
                     </div>
                   </div>
                 </WorkflowCanvasViewport>
@@ -15228,7 +15282,6 @@ export default function WorkbenchPage({
                     if (liveStreamScrollLocked) {
                       unlockLiveStreamScroll();
                     } else {
-                      liveStreamUserScrolledUp.current = true;
                       setLiveStreamScrollLocked(true);
                     }
                   }}
@@ -15246,7 +15299,6 @@ export default function WorkbenchPage({
             <div ref={liveStreamScrollRef} className="min-h-0 flex-1 overflow-auto p-5" onScroll={(e) => {
               const el = e.currentTarget;
               const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 50;
-              liveStreamUserScrolledUp.current = !atBottom;
               setLiveStreamScrollLocked(!atBottom);
               if (el.scrollTop === 0 && liveStream.length > liveStreamVisibleCount) {
                 setLiveStreamVisibleCount(prev => prev + LIVE_STREAM_PAGE_SIZE);
@@ -16498,7 +16550,7 @@ export default function WorkbenchPage({
               startContextTargets={startContextTargets}
               startContextScopeLabel={startContextScopeLabel}
               projectRoot={resolvedProjectRoot || projectRoot}
-              runReviewPlanning={workflowConfig?.workflow?.mode === 'state-machine' ? {
+              runReviewPlanning={workflowConfig?.workflow?.mode === 'state-machine' && !isLightweightWorkflow ? {
                 configFile,
                 rehearsal: pendingStartRequest.mode === 'rehearsal',
                 baselineIntent: inferBaselineAdversarialIntent(workflowConfig),

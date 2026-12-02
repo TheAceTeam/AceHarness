@@ -160,6 +160,7 @@ export function buildWorkflowStepFromEditData(data: any, existingStep?: Workflow
         channelIds: data.channelIds,
         specTaskBinding: data.specTaskBinding,
         ...(normalizedSkills !== undefined ? { skills: normalizedSkills } : {}),
+        ...(Array.isArray(data.mcpServers) ? { mcpServers: data.mcpServers } : {}),
       } as WorkflowStep);
   delete newStep.script;
   if (data.type === 'agent') {
@@ -174,6 +175,7 @@ export function buildWorkflowStepFromEditData(data: any, existingStep?: Workflow
     delete (newStep as any).enableReviewPanel;
     delete (newStep as any).preCommands;
     delete (newStep as any).skills;
+    delete newStep.mcpServers;
   }
   if (data.type !== 'subworkflow' && Array.isArray(data.preCommands) && data.preCommands.length > 0) {
     newStep.preCommands = data.preCommands;

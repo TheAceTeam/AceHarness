@@ -1086,6 +1086,57 @@ export async function findActiveRuns(): Promise<PersistedRunState[]> {
   return results;
 }
 
+/** Resolve the last persisted runtime activity so crash recovery can exclude offline time. */
+export async function getLastPersistedRunActivityAt(runId: string): Promise<string | null> {
+  const runStreamsDir = streamDir(runId);
+  const streamFiles = await readdir(runStreamsDir).catch(() => []);
+  let latestModelOutputAt: string | null = null;
+  let latestModelOutputMs = Number.NEGATIVE_INFINITY;
+
+  for (const fileName of streamFiles) {
+    if (!fileName.endsWith('.chunks.jsonl')) continue;
+    const content = await readFile(resolve(runStreamsDir, fileName), 'utf-8').catch(() => '');
+    for (const line of content.split(/\r?\n/)) {
+      if (!line) continue;
+      try {
+        const chunk = JSON.parse(line);
+        if (chunk.kind !== 'text' || typeof chunk.ts !== 'string') continue;
+        const timestampMs = Date.parse(chunk.ts);
+        if (!Number.isFinite(timestampMs) || timestampMs <= latestModelOutputMs) continue;
+        latestModelOutputAt = chunk.ts;
+        latestModelOutputMs = timestampMs;
+      } catch {
+        // A partially written final JSONL line does not invalidate earlier output timestamps.
+      }
+    }
+  }
+
+  if (latestModelOutputAt) return latestModelOutputAt;
+
+  const store = getWorkflowEventStore();
+  const latestRuntimeActivity = await store.readLatest(runId, ['stream.tool', 'stream.chunk']);
+  if (latestRuntimeActivity?.timestamp) return latestRuntimeActivity.timestamp;
+
+  const latestRunEvent = await store.readLatest(runId);
+  return latestRunEvent?.timestamp || null;
+}
+
+/** Mark active runs as waiting from the moment the service is intentionally stopped. */
+export async function markActiveRunsWaitingForServiceShutdown(
+  stoppedAt = new Date().toISOString(),
+): Promise<number> {
+  const activeRuns = await findActiveRuns();
+  let updatedCount = 0;
+
+  for (const runState of activeRuns) {
+    if (runState.waitStartedAt) continue;
+    await saveRunState({ ...runState, waitStartedAt: stoppedAt });
+    updatedCount += 1;
+  }
+
+  return updatedCount;
+}
+
 export function isProcessAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);

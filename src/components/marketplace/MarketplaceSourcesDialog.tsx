@@ -12,12 +12,14 @@ const PROTOCOL_LABELS: Record<MarketplaceProtocol, string> = {
   catalog: 'JSON 技能目录',
   matrix: 'Matrix 兼容 API',
   skillhub: 'SkillHub 兼容 API',
+  'git-repo': 'Git 仓库 Agent 市场',
 };
 
 const PROTOCOL_HINTS: Record<MarketplaceProtocol, string> = {
   catalog: '填写 catalog.json 的完整地址。ZIP 可以用目录同源的相对路径。',
   matrix: '填写技能 API 基址，例如 https://example.com/api/registry/skill。',
   skillhub: '填写 API 基址，例如 https://example.com，由市场提供 /api/skills 等接口。',
+  'git-repo': '填写公开 Git 仓库地址，仓库根目录需包含 aceharness-market.yaml。',
 };
 
 interface MarketplaceSourcesDialogProps {

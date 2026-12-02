@@ -1,5 +1,6 @@
 'use client';
 
+import { ChatIcon } from '@/components/ui/chat-icon';
 import { useEffect, useMemo, useState } from 'react';
 import dynamic from '@/lib/navigation/dynamic';
 import StateMachineExecutionView from '@/components/StateMachineExecutionView';
@@ -365,7 +366,7 @@ function WorkflowLiveOutputPanel({
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
       <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
         <div className="flex min-w-0 items-center gap-2 text-xs font-medium">
-          <span className="material-symbols-outlined text-[15px] text-primary">terminal</span>
+          <ChatIcon className=" text-primary" name="terminal" size={15} />
           <span>实时输出</span>
         </div>
         {sources.length > 1 ? (

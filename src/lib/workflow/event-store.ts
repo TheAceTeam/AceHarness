@@ -24,6 +24,7 @@ export interface WorkflowEventStore {
   append(runId: string, type: string, payload: any): Promise<WorkflowEventRecord>;
   appendBatch(runId: string, events: Array<{ type: string; payload: any }>): Promise<WorkflowEventRecord[]>;
   read(runId: string, options?: { afterSeq?: number; limit?: number }): Promise<WorkflowEventRecord[]>;
+  readLatest(runId: string, types?: string[]): Promise<WorkflowEventRecord | null>;
   saveSnapshot(runId: string, snapshot: any, options?: { seq?: number; version?: number }): Promise<WorkflowSnapshotRecord>;
   getSnapshot(runId: string): Promise<WorkflowSnapshotRecord | null>;
 }
@@ -100,6 +101,12 @@ class JsonlWorkflowEventStore implements WorkflowEventStore {
       .map((line) => parseJson(line) as WorkflowEventRecord)
       .filter((event) => event && event.runId === runId && event.seq > afterSeq)
       .slice(0, limit);
+  }
+
+  async readLatest(runId: string, types?: string[]): Promise<WorkflowEventRecord | null> {
+    const events = await this.read(runId, { limit: 1_000_000 });
+    const allowedTypes = types ? new Set(types) : null;
+    return [...events].reverse().find((event) => !allowedTypes || allowedTypes.has(event.type)) || null;
   }
 
   async saveSnapshot(runId: string, snapshot: any, options: { seq?: number; version?: number } = {}): Promise<WorkflowSnapshotRecord> {
@@ -195,6 +202,30 @@ class SqliteWorkflowEventStore implements WorkflowEventStore {
       timestamp: row.timestamp,
       payload: parseJson(row.payload_json),
     }));
+  }
+
+  async readLatest(runId: string, types?: string[]): Promise<WorkflowEventRecord | null> {
+    const normalizedTypes = Array.from(new Set((types || []).filter((type) => typeof type === 'string' && type)));
+    const typeFilter = normalizedTypes.length > 0
+      ? ` AND type IN (${normalizedTypes.map(() => '?').join(', ')})`
+      : '';
+    const row = this.db
+      .prepare(`
+        SELECT run_id, seq, type, timestamp, payload_json
+        FROM workflow_events
+        WHERE run_id = ?${typeFilter}
+        ORDER BY seq DESC
+        LIMIT 1
+      `)
+      .get(runId, ...normalizedTypes);
+    if (!row) return null;
+    return {
+      runId: row.run_id,
+      seq: Number(row.seq),
+      type: row.type,
+      timestamp: row.timestamp,
+      payload: parseJson(row.payload_json),
+    };
   }
 
   async saveSnapshot(runId: string, snapshot: any, options: { seq?: number; version?: number } = {}): Promise<WorkflowSnapshotRecord> {

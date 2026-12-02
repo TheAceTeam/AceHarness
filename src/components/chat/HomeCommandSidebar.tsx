@@ -1,5 +1,6 @@
 'use client';
 
+import { ChatIcon } from '@/components/ui/chat-icon';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { usePathname, useRouter, useSearchParams } from '@/lib/navigation/client';
 import { agentApi, configApi, workflowApi } from '@/lib/core/api';
@@ -1126,7 +1127,7 @@ export default function HomeCommandSidebar({
             <div className="flex items-center gap-2">
               <StatusPill tone="warning">指挥官</StatusPill>
               <Button size="icon" variant="ghost" className="h-11 w-11" onClick={expanded ? onCollapse : onExpand}>
-                <span className="material-symbols-outlined" style={{ fontSize: '28px' }}>{expanded ? 'right_panel_close' : 'right_panel_open'}</span>
+                <ChatIcon name={expanded ? 'right_panel_close' : 'right_panel_open'} size={28} />
               </Button>
             </div>
           </div>
@@ -1190,7 +1191,7 @@ export default function HomeCommandSidebar({
 
         <div className="flex shrink-0 items-center justify-center border-t bg-background/80 px-3 py-2">
           <Button size="sm" variant="ghost" className="h-10 w-full gap-2" onClick={expanded ? onCollapse : onExpand} title={expanded ? '收起首页指挥区' : '展开首页指挥区'}>
-            <span className="material-symbols-outlined" style={{ fontSize: '24px' }}>{expanded ? 'right_panel_close' : 'right_panel_open'}</span>
+            <ChatIcon name={expanded ? 'right_panel_close' : 'right_panel_open'} size={24} />
             <span className="text-xs">{expanded ? '收起上下文' : '展开上下文'}</span>
           </Button>
         </div>

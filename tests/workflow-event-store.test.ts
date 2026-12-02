@@ -57,6 +57,22 @@ describe('workflow event store', () => {
     });
   });
 
+  test('reads the latest event overall or by selected event type', async () => {
+    await withIsolatedAceHome(async () => {
+      const { getWorkflowEventStore } = await loadEventStore();
+      const store = getWorkflowEventStore();
+      const runId = 'run-event-store-latest';
+
+      await store.append(runId, 'stream.chunk', { text: 'answer' });
+      const toolEvent = await store.append(runId, 'stream.tool', { name: 'shell' });
+      const statusEvent = await store.append(runId, 'workflow.status', { status: 'running' });
+
+      expect(await store.readLatest(runId)).toEqual(statusEvent);
+      expect(await store.readLatest(runId, ['stream.chunk', 'stream.tool'])).toEqual(toolEvent);
+      expect(await store.readLatest(runId, ['missing'])).toBeNull();
+    });
+  });
+
   test('uses sqlite event store by default when better-sqlite3 is available', async () => {
     await withTempDir('aceharness-sqlite-event-store-', async (baseDir) => {
       const aceHome = path.join(baseDir, process.platform === 'win32' ? 'ACEHarness' : 'aceharness');

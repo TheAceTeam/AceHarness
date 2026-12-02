@@ -1,6 +1,7 @@
 import { requireAdmin, requireAuth } from '@/lib/auth/middleware';
 import { BUILTIN_MARKETPLACE_SOURCES } from '@/constants/marketplace';
 import { searchMarketplaceSource } from '@/lib/marketplace/provider';
+import { fetchAgentMarketplaceManifest } from '@/lib/marketplace/agent-repository';
 import { listMarketplaceSources, parseMarketplaceSource, updateCustomSources } from '@/lib/marketplace/sources';
 import { errorMessage, jsonError, jsonOk, readJsonBody } from '@/server/api-route-runtime/request-utils';
 
@@ -18,7 +19,8 @@ export async function POST(request: Request) {
     if ((await listMarketplaceSources()).some((entry) => entry.protocol === source.protocol && entry.url === source.url)) {
       return jsonError('该市场来源已存在。', 409);
     }
-    await searchMarketplaceSource(source, 1, 1);
+    if (source.protocol === 'git-repo') await fetchAgentMarketplaceManifest(source);
+    else await searchMarketplaceSource(source, 1, 1);
     await updateCustomSources((sources) => {
       if (sources.some((entry) => entry.id === source.id)) throw new Error('该市场来源已存在。');
       return [...sources, source];

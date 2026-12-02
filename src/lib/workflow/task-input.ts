@@ -150,6 +150,8 @@ export function normalizeWorkflowTaskInputFieldDefinitions(input: unknown): Work
 }
 
 export function resolveWorkflowTaskInputFields(input: unknown): WorkflowTaskInputFieldDefinition[] {
+  const fields = Array.isArray(input) ? input : (input as { fields?: unknown } | null)?.fields;
+  if (Array.isArray(fields) && fields.length === 0) return [];
   const configured = normalizeWorkflowTaskInputFieldDefinitions(input);
   return configured.length > 0 ? configured : DEFAULT_WORKFLOW_TASK_INPUT_FIELDS;
 }
@@ -161,7 +163,8 @@ export function getWorkflowTaskInputFieldValue(input: WorkflowTaskInput | null |
   if (CORE_FIELD_IDS.has(id)) {
     return String((normalized as any)[id] || '');
   }
-  return normalized.fields?.[id] || '';
+  const fields = normalized.fields;
+  return fields && Object.prototype.hasOwnProperty.call(fields, id) ? fields[id] : '';
 }
 
 export function setWorkflowTaskInputFieldValue(input: WorkflowTaskInput | null | undefined, fieldId: string, value: string): WorkflowTaskInput {
@@ -171,13 +174,16 @@ export function setWorkflowTaskInputFieldValue(input: WorkflowTaskInput | null |
   if (CORE_FIELD_IDS.has(id)) {
     return normalizeWorkflowTaskInput({ ...normalized, [id]: value });
   }
-  const nextFields = { ...(normalized.fields || {}) };
-  if (value.trim()) {
-    nextFields[id] = value;
-  } else {
-    delete nextFields[id];
-  }
+  const nextFields = { ...normalized.fields, [id]: value };
+  if (!value.trim()) delete nextFields[id];
   return normalizeWorkflowTaskInput({ ...normalized, fields: nextFields });
+}
+
+export function getMissingRequiredWorkflowTaskInputFields(
+  input: WorkflowTaskInput | null | undefined,
+  fields: WorkflowTaskInputFieldDefinition[],
+): WorkflowTaskInputFieldDefinition[] {
+  return fields.filter((field) => field.required && !getWorkflowTaskInputFieldValue(input, field.id));
 }
 
 export function attachWorkflowTaskInputFieldLabels(input: WorkflowTaskInput | null | undefined, fields: WorkflowTaskInputFieldDefinition[]): WorkflowTaskInput {

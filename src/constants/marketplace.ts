@@ -4,8 +4,8 @@ export const MATRIX_API_BASE = 'https://matrix.openharmony.cn/api/registry/skill
 export const SKILLHUB_API_BASE = 'https://api.skillhub.cn';
 
 export const BUILTIN_MARKETPLACE_SOURCES: MarketplaceSourceConfig[] = [
-  { id: 'matrix', label: '鸿蒙 Matrix', protocol: 'matrix', url: MATRIX_API_BASE, builtin: true },
-  { id: 'skillhub', label: '腾讯 SkillHub', protocol: 'skillhub', url: SKILLHUB_API_BASE, builtin: true },
+  { id: 'matrix', label: '鸿蒙 Matrix', protocol: 'matrix', url: MATRIX_API_BASE, builtin: true, resourceTypes: ['skill'] },
+  { id: 'skillhub', label: '腾讯 SkillHub', protocol: 'skillhub', url: SKILLHUB_API_BASE, builtin: true, resourceTypes: ['skill'] },
 ];
 
 const EXTERNAL_MARKETPLACE_PREFIX = 'marketplace--';

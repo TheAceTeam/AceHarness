@@ -454,7 +454,7 @@ function LiveTimer({ status, startTime, endTime, accumulatedWaitMs, waitStartedA
       // 扣除等待时长：已累计 + 当前进行中的等待。
       let waited = accumulatedWaitMs || 0;
       if (waitStartedAt) {
-        waited += Math.max(0, Date.now() - new Date(waitStartedAt).getTime());
+        waited += Math.max(0, end - new Date(waitStartedAt).getTime());
       }
       setElapsed(Math.floor(Math.max(0, end - start - waited) / 1000));
     };

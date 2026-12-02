@@ -7,6 +7,7 @@ import { getInstallConfigsDir, getWorkspaceRunsDir } from '@/lib/core/app-paths'
 import { stateMachineWorkflowSchema } from '@/lib/core/schemas';
 import {
   ensureLightweightWorkflowStepSkill,
+  isCanvasLightweightWorkflowConfig,
   normalizeLightweightWorkflowConfig,
 } from '@/lib/workflow/lightweight';
 import {
@@ -382,7 +383,7 @@ export async function assertSubworkflowDependenciesForConfig(
   options: { maxDepth?: number; maxGraphSize?: number; maxSnapshotBytes?: number } = {},
 ): Promise<void> {
   const refs = listSubworkflowReferences(config);
-  if (config?.workflow?.profile === 'lightweight' && refs.length > 0) {
+  if (config?.workflow?.profile === 'lightweight' && !isCanvasLightweightWorkflowConfig(config) && refs.length > 0) {
     throw new Error('轻量工作流不能包含子工作流步骤');
   }
   if (refs.length === 0) return;

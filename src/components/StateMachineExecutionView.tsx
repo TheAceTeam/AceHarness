@@ -230,7 +230,7 @@ interface StateMachineExecutionViewProps {
   // 回调
   onStateClick?: (stateName: string) => void;
   onStepClick?: (step: any) => void;
-  onRerunFromStep?: (stepName: string) => void;
+  onRerunFromStep?: (stepName: string, reuseSession: boolean) => void;
   onForceTransition?: (targetState: string) => void;
   onOpenSubworkflowRun?: (child: SubworkflowRunView) => void;
   onActiveTabChange?: (tab: string) => void;

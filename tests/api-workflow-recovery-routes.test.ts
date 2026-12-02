@@ -274,7 +274,43 @@ describe('workflow recovery routes', () => {
       'run-recovery-1',
       'implementation-build',
       { id: 'user-1', name: 'Tester' },
+      'reuse',
     );
     expect(mocks.appendWorkflowAuditEvent).toHaveBeenCalledTimes(1);
+  });
+
+  test('passes a requested fresh session mode to step reruns', async () => {
+    const manager = makeStateMachineManager();
+    mocks.getManager.mockResolvedValue(manager);
+
+    const { POST } = await import('@/server/api-routes/workflow/rerun-from-step/route');
+    const response = await POST(postRequest('/api/workflow/rerun-from-step', {
+      runId: 'run-recovery-1',
+      stepName: 'implementation-build',
+      sessionMode: 'new',
+    }));
+
+    expect(response.status).toBe(200);
+    expect(manager.rerunFromStepInBackground).toHaveBeenCalledWith(
+      'run-recovery-1',
+      'implementation-build',
+      { id: 'user-1', name: 'Tester' },
+      'new',
+    );
+  });
+
+  test('rejects unsupported session modes for step reruns', async () => {
+    const manager = makeStateMachineManager();
+    mocks.getManager.mockResolvedValue(manager);
+
+    const { POST } = await import('@/server/api-routes/workflow/rerun-from-step/route');
+    const response = await POST(postRequest('/api/workflow/rerun-from-step', {
+      runId: 'run-recovery-1',
+      stepName: 'implementation-build',
+      sessionMode: 'reset-everything',
+    }));
+
+    expect(response.status).toBe(400);
+    expect(manager.rerunFromStepInBackground).not.toHaveBeenCalled();
   });
 });

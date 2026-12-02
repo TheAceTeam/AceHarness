@@ -411,6 +411,7 @@ function LightweightTaskExecutionGraphInner({ tasks = [], provisional = false, c
           nodesConnectable={false}
           elementsSelectable
           fitView
+          proOptions={{ hideAttribution: true }}
           fitViewOptions={{ padding: 0.22 }}
           attributionPosition="bottom-left"
         >

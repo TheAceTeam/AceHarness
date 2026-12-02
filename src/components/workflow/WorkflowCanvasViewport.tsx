@@ -1,21 +1,19 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { type ReactNode } from 'react';
+import { cn } from '@/lib/core/utils';
 
 export function WorkflowCanvasViewport({ fullscreen, onExit, children }: {
   fullscreen: boolean;
   onExit: () => void;
   children: ReactNode;
 }) {
-  if (!fullscreen) return children;
-
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onExit(); }}>
-      <DialogContent fullscreen aria-describedby={undefined}>
-        <DialogTitle className="sr-only">工作流编排画布</DialogTitle>
-        {children}
-      </DialogContent>
-    </Dialog>
+    <div className={cn('flex min-h-0 flex-1 flex-col overflow-hidden', fullscreen && 'fixed inset-0 z-[45] bg-background')}
+      onKeyDown={(event) => {
+        if (fullscreen && event.key === 'Escape' && !event.defaultPrevented) onExit();
+      }}>
+      {children}
+    </div>
   );
 }

@@ -273,7 +273,6 @@ interface EditNodeModalProps {
   initialSection?: 'spec';
   onClose: () => void;
   onSave: (data: any) => void;
-  onAgentMcpServersChange?: (agentName: string, servers: string[]) => void | Promise<void>;
   onAgentRagKnowledgeBasesChange?: (agentName: string, knowledgeBases: string[]) => void | Promise<void>;
   onDelete?: () => void;
 }
@@ -293,7 +292,6 @@ export default function EditNodeModal({
   initialSection,
   onClose,
   onSave,
-  onAgentMcpServersChange,
   onAgentRagKnowledgeBasesChange,
   onDelete,
 }: EditNodeModalProps) {
@@ -338,9 +336,7 @@ export default function EditNodeModal({
       preCommands: Array.isArray(data?.preCommands) ? data.preCommands.join('\n') : '',
       enableReviewPanel: data?.enableReviewPanel || false,
       skills: Array.isArray(data?.skills) ? data.skills : [],
-      mcpServers: Array.isArray(initialAgent?.mcpServers)
-        ? initialAgent?.mcpServers
-        : (Array.isArray(data?.mcpServers) ? data.mcpServers : []),
+      mcpServers: data?.mcpServers || [],
       ragKnowledgeBases: Array.isArray(initialAgent?.ragKnowledgeBases)
         ? initialAgent?.ragKnowledgeBases
         : (Array.isArray(data?.ragKnowledgeBases) ? data.ragKnowledgeBases : []),
@@ -382,6 +378,7 @@ export default function EditNodeModal({
     return {
       value: role.name,
       label: role.name,
+      keywords: role.tags,
       description: role.description || meta.join(' · '),
       className: tone.option,
     };
@@ -407,13 +404,10 @@ export default function EditNodeModal({
 
   useEffect(() => {
     if (!selectedAgentName) return;
-    const agentMcpServers = selectedAgent?.mcpServers;
     const agentRagKnowledgeBases = selectedAgent?.ragKnowledgeBases;
-    const preRuntimeStepMcp = selectedAgentName === data?.agent && Array.isArray(data?.mcpServers) ? data.mcpServers : [];
     const preRuntimeStepRag = selectedAgentName === data?.agent && Array.isArray(data?.ragKnowledgeBases) ? data.ragKnowledgeBases : [];
-    setValue('mcpServers', Array.isArray(agentMcpServers) ? agentMcpServers.map((server: any) => typeof server === 'string' ? server : server?.name).filter(Boolean) : preRuntimeStepMcp);
     setValue('ragKnowledgeBases', Array.isArray(agentRagKnowledgeBases) ? agentRagKnowledgeBases : preRuntimeStepRag);
-  }, [data?.agent, data?.mcpServers, data?.ragKnowledgeBases, selectedAgent?.mcpServers, selectedAgent?.ragKnowledgeBases, selectedAgentName, setValue]);
+  }, [data?.agent, data?.ragKnowledgeBases, selectedAgent?.ragKnowledgeBases, selectedAgentName, setValue]);
 
   const handleCopyFrom = (sourceName: string) => {
     if (!sourceName) return;
@@ -440,9 +434,7 @@ export default function EditNodeModal({
       preCommands: Array.isArray(source.preCommands) ? source.preCommands.join('\n') : '',
       enableReviewPanel: source.enableReviewPanel || false,
       skills: Array.isArray(source.skills) ? source.skills : [],
-      mcpServers: Array.isArray(sourceRole?.mcpServers)
-        ? sourceRole.mcpServers.map((server: any) => typeof server === 'string' ? server : server?.name).filter(Boolean)
-        : (Array.isArray(source.mcpServers) ? source.mcpServers : []),
+      mcpServers: source.mcpServers || [],
       ragKnowledgeBases: Array.isArray(sourceRole?.ragKnowledgeBases)
         ? sourceRole.ragKnowledgeBases
         : (Array.isArray(source.ragKnowledgeBases) ? source.ragKnowledgeBases : []),
@@ -486,14 +478,7 @@ export default function EditNodeModal({
       stepData.agent = formData.agent;
       stepData.task = formData.task;
       stepData.skills = normalizeSkillNames(formData.skills);
-    }
-    if (formData.type !== 'subworkflow' && onAgentMcpServersChange && formData.agent) {
-      try {
-        await onAgentMcpServersChange(formData.agent, Array.isArray(formData.mcpServers) ? formData.mcpServers : []);
-      } catch (error: any) {
-        alert(error?.message || '保存 Agent MCP Servers 失败');
-        return;
-      }
+      stepData.mcpServers = normalizeSkillNames(formData.mcpServers);
     }
     if (data?.role === 'attacker' || data?.role === 'defender' || data?.role === 'judge') {
       stepData.role = data.role;
@@ -656,7 +641,7 @@ export default function EditNodeModal({
                           value={selectedAgentName}
                           onValueChange={(v) => setValue('agent', v)}
                           options={agentOptions}
-                          placeholder="选择 Agent..."
+                          placeholder="按名称或标签搜索" ariaLabel="执行 Agent"
                           triggerClassName={errors.agent ? 'border-destructive' : ''}
                           renderSelected={(option) => (
                             <AgentSelectedContent
@@ -810,9 +795,9 @@ export default function EditNodeModal({
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Agent MCP Servers</Label>
+                      <Label>节点 MCP</Label>
                       <p className="text-xs leading-5 text-muted-foreground">
-                        跟随所选 Agent；保存后写入 Agent 配置。
+                        运行此节点时，与工作流和 Agent 的 MCP 一起使用。
                       </p>
                       <MultiCombobox
                         value={selectedMcpServers}
@@ -984,9 +969,9 @@ export default function EditNodeModal({
                   )}
 
                   <div className="hidden">
-                    <input {...register('specTaskId')} />
-                    <input {...register('requirementIds')} />
-                    <input {...register('artifactKeys')} />
+                    <Input type="hidden" {...register('specTaskId')} />
+                    <Input type="hidden" {...register('requirementIds')} />
+                    <Input type="hidden" {...register('artifactKeys')} />
                   </div>
                 </div>
               </div>

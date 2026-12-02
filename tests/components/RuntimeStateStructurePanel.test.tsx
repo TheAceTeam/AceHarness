@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import RuntimeStateStructurePanel from '@/components/workflow/RuntimeStateStructurePanel';
 
@@ -61,6 +61,32 @@ describe('RuntimeStateStructurePanel', () => {
     expect(screen.getByText('对抗审查').closest('[data-step-tone]')).toHaveAttribute('data-step-tone', 'attacker');
     expect(screen.getByText('独立裁决').closest('[data-step-tone]')).toHaveAttribute('data-step-tone', 'judge');
     expect(screen.getByText('已触发 1 次').closest('[data-triggered]')).toHaveAttribute('data-triggered', 'true');
+  });
+
+  test('keeps the completed closer in its owning state', () => {
+    const states = ['准备', '分析', '交付'].map((name, index) => ({
+      name,
+      isInitial: index === 0,
+      isFinal: false,
+      steps: [{ name: '标准裁决收口', agent: 'reviewer', task: '检查当前阶段结果' }],
+      transitions: [],
+    }));
+
+    render(
+      <RuntimeStateStructurePanel
+        states={states}
+        currentState="分析"
+        completedSteps={['准备-标准裁决收口']}
+        workflowStatus="running"
+      />,
+    );
+
+    const closerStatus = () => screen.getByText('标准裁决收口').closest('[data-runtime-status]');
+    expect(closerStatus()).toHaveAttribute('data-runtime-status', 'pending');
+    fireEvent.click(screen.getByRole('button', { name: /交付/ }));
+    expect(closerStatus()).toHaveAttribute('data-runtime-status', 'pending');
+    fireEvent.click(screen.getByRole('button', { name: /准备/ }));
+    expect(closerStatus()).toHaveAttribute('data-runtime-status', 'completed');
   });
 
   test('shows the current retry instead of a historical judge failure', () => {

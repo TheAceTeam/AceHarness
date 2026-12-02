@@ -1,5 +1,6 @@
 'use client';
 
+import { ChatIcon } from '@/components/ui/chat-icon';
 import { ActionState, getStreamingResultDisplay, parseActions, stripMachineResultBlocks } from '@/lib/chat/actions';
 import Markdown from '@/components/Markdown';
 import markdownStyles from '@/components/Markdown.module.css';
@@ -1109,7 +1110,7 @@ function ProcessCodeBlock({
           className="absolute right-2 top-2 z-10 rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           title="复制代码"
         >
-          <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>content_copy</span>
+          <ChatIcon name="content_copy" size={16} />
         </button>
         <div className="tool-path-scroll overflow-x-auto px-3 py-2 pr-10">
           <code className="block whitespace-pre font-mono text-[12px] text-foreground">{text}</code>
@@ -1128,9 +1129,7 @@ function ProcessCodeBlock({
                 className="inline-flex h-7 items-center gap-1 rounded px-2 text-xs text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
                 title="运行仓颉代码"
               >
-                <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
-                  {running ? 'progress_activity' : 'play_arrow'}
-                </span>
+                <ChatIcon name={running ? 'progress_activity' : 'play_arrow'} size={14} />
                 <span>{running ? '运行中' : '运行'}</span>
               </button>
             ) : null}
@@ -1245,7 +1244,7 @@ function ProcessTerminalBlock({
         className="absolute right-2 top-2 z-10 rounded p-1 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
         title="复制终端输出"
       >
-        <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>content_copy</span>
+        <ChatIcon name="content_copy" size={16} />
       </button>
       <Terminal output={text} isStreaming={isStreaming} className="rounded-md border-0 bg-transparent shadow-none">
         <TerminalContent data-testid="ace-terminal-content" className="max-h-80 overflow-auto px-3 py-2 pr-10 font-mono text-[12px] leading-5 text-zinc-100" />
@@ -1902,7 +1901,7 @@ export function ThinkingBot() {
 function TranscriptTag({ label, icon, className }: { label: string; icon: string; className: string }) {
   return (
     <div className={`home-chat-surface flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-xs ${className}`} aria-live="polite">
-      <span className="material-symbols-outlined text-sm" aria-hidden="true">{icon}</span>
+      <ChatIcon name={icon} size={14} />
       <span className="whitespace-normal break-words">{label}</span>
     </div>
   );
@@ -2116,7 +2115,7 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
           {!isStreaming ? (
             <div className={`ml-10 ${actionBarClass}`}>
               <button onClick={() => { void copyMessageContent(); }} className={actionButtonClass} title="复制">
-                <span className="material-symbols-outlined text-sm">content_copy</span>
+                <ChatIcon name="content_copy" size={14} />
               </button>
               {onQuoteMessage && (
                 <button onClick={() => onQuoteMessage(message.id)} className={actionButtonClass} title="回复">
@@ -2125,22 +2124,22 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
               )}
               {onEditMessage && (
                 <button onClick={() => onEditMessage(message.id)} className={actionButtonClass} title="编辑">
-                  <span className="material-symbols-outlined text-sm">edit</span>
+                  <ChatIcon name="edit" size={14} />
                 </button>
               )}
               {onRetryFromMessage && (
                 <button onClick={() => onRetryFromMessage(message.id)} className={actionButtonClass} title="重试">
-                  <span className="material-symbols-outlined text-sm">refresh</span>
+                  <ChatIcon name="refresh" size={14} />
                 </button>
               )}
               {onSaveAsNotebook && (
                 <button onClick={() => onSaveAsNotebook(message.id)} className={actionButtonClass} title="另存为 Notebook">
-                  <span className="material-symbols-outlined text-sm">note_add</span>
+                  <ChatIcon name="note_add" size={14} />
                 </button>
               )}
               {onDelete && (
                 <button onClick={() => onDelete(message.id)} className={destructiveActionButtonClass} title="删除">
-                  <span className="material-symbols-outlined text-sm">delete</span>
+                  <ChatIcon name="delete" size={14} />
                 </button>
               )}
             </div>
@@ -2164,7 +2163,7 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
             {sentAt ? <div className="text-[11px] text-muted-foreground opacity-70">{sentAt}</div> : null}
             <div className={`${actionBarClass} justify-center`}>
               <button onClick={() => { void copyMessageContent(); }} className={actionButtonClass} title="复制">
-                <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>content_copy</span>
+                <ChatIcon name="content_copy" size={16} />
               </button>
               {onQuoteMessage && (
                 <button onClick={() => onQuoteMessage(message.id)} className={actionButtonClass} title="引用">
@@ -2173,7 +2172,7 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
               )}
               {onDelete && (
                 <button onClick={() => onDelete(message.id)} className={destructiveActionButtonClass} title="删除">
-                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>delete</span>
+                  <ChatIcon name="delete" size={16} />
                 </button>
               )}
             </div>
@@ -2207,7 +2206,7 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
           ) : null}
           <MessageActions className="justify-end">
             <MessageAction label="复制" onClick={() => { void copyMessageContent(); }}>
-              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>content_copy</span>
+              <ChatIcon name="content_copy" size={16} />
             </MessageAction>
             {onQuoteMessage && (
               <MessageAction label="引用" onClick={() => onQuoteMessage(message.id)}>
@@ -2216,17 +2215,17 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
             )}
             {onEditMessage && (
               <MessageAction label="编辑" onClick={() => onEditMessage(message.id)}>
-                <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>edit</span>
+                <ChatIcon name="edit" size={16} />
               </MessageAction>
             )}
             {onRetryFromMessage && (
               <MessageAction label="重试" onClick={() => onRetryFromMessage(message.id)}>
-                <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>refresh</span>
+                <ChatIcon name="refresh" size={16} />
               </MessageAction>
             )}
             {onDelete && (
               <MessageAction label="删除" variant="danger" onClick={() => onDelete(message.id)}>
-                <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>delete</span>
+                <ChatIcon name="delete" size={16} />
               </MessageAction>
             )}
           </MessageActions>
@@ -2246,7 +2245,7 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
           {!isStreaming ? (
             <div className={`ml-10 ${actionBarClass}`}>
               <button onClick={() => { void copyMessageContent(); }} className={actionButtonClass} title="复制">
-                <span className="material-symbols-outlined text-sm">content_copy</span>
+                <ChatIcon name="content_copy" size={14} />
               </button>
               {onQuoteMessage && (
                 <button onClick={() => onQuoteMessage(message.id)} className={actionButtonClass} title="回复">
@@ -2255,17 +2254,17 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
               )}
               {isTimeout && onContinue && (
                 <button onClick={() => onContinue(message.id)} className={actionButtonClass} title="继续">
-                  <span className="material-symbols-outlined text-sm">play_arrow</span>
+                  <ChatIcon name="play_arrow" size={14} />
                 </button>
               )}
               {onSaveAsNotebook && (
                 <button onClick={() => onSaveAsNotebook(message.id)} className={actionButtonClass} title="另存为 Notebook">
-                  <span className="material-symbols-outlined text-sm">note_add</span>
+                  <ChatIcon name="note_add" size={14} />
                 </button>
               )}
               {onDelete && (
                 <button onClick={() => onDelete(message.id)} className={destructiveActionButtonClass} title="删除">
-                  <span className="material-symbols-outlined text-sm">delete</span>
+                  <ChatIcon name="delete" size={14} />
                 </button>
               )}
             </div>
@@ -2284,7 +2283,7 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
       <div className="group flex items-start gap-2">
         <div className={`${STANDARD_CHAT_BUBBLE_WIDTH_CLASS} space-y-1`}>
           <div className="rounded-xl rounded-tl-sm border border-destructive/20 bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
-            <span className="material-symbols-outlined text-sm mr-1 align-middle">{isTimeout ? 'schedule' : 'error'}</span>
+            <ChatIcon className=" mr-1 align-middle" name={isTimeout ? 'schedule' : 'error'} size={14} />
             {message.content}
             {isTimeout && onContinue && (
               <button
@@ -2302,7 +2301,7 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
           </div>
           <div className={`${actionBarClass} justify-start px-1`}>
             <button onClick={() => { void copyMessageContent(); }} className={actionButtonClass} title="复制">
-              <span className="material-symbols-outlined text-sm">content_copy</span>
+              <ChatIcon name="content_copy" size={14} />
             </button>
             {onQuoteMessage && (
               <button onClick={() => onQuoteMessage(message.id)} className={actionButtonClass} title="引用">
@@ -2311,12 +2310,12 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
             )}
             {!isStreaming && onSaveAsNotebook && (
               <button onClick={() => onSaveAsNotebook(message.id)} className={actionButtonClass} title="另存为 Notebook">
-                <span className="material-symbols-outlined text-sm">note_add</span>
+                <ChatIcon name="note_add" size={14} />
               </button>
             )}
             {onDelete && (
               <button onClick={() => onDelete(message.id)} className={destructiveActionButtonClass} title="删除">
-                <span className="material-symbols-outlined text-sm">delete</span>
+                <ChatIcon name="delete" size={14} />
               </button>
             )}
           </div>
@@ -2332,7 +2331,7 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
         <CollaborationChatBubble card={collaborationCard} message={message} isStreaming={isStreaming} />
         <div className={`ml-10 ${actionBarClass}`}>
           <button onClick={() => { void copyMessageContent(); }} className={actionButtonClass} title="复制">
-            <span className="material-symbols-outlined text-sm">content_copy</span>
+            <ChatIcon name="content_copy" size={14} />
           </button>
           {onQuoteMessage && (
             <button onClick={() => onQuoteMessage(message.id)} className={actionButtonClass} title="引用">
@@ -2341,12 +2340,12 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
           )}
           {!isStreaming && onSaveAsNotebook && (
             <button onClick={() => onSaveAsNotebook(message.id)} className={actionButtonClass} title="另存为 Notebook">
-              <span className="material-symbols-outlined text-sm">note_add</span>
+              <ChatIcon name="note_add" size={14} />
             </button>
           )}
           {onDelete && (
             <button onClick={() => onDelete(message.id)} className={destructiveActionButtonClass} title="删除">
-              <span className="material-symbols-outlined text-sm">delete</span>
+              <ChatIcon name="delete" size={14} />
             </button>
           )}
         </div>
@@ -2439,7 +2438,7 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
         {!isStreaming && !isWorkflowThinkingMessage && (
           <div className={`${actionBarClass} justify-start`}>
             <button onClick={() => { void copyMessageContent(); }} className={actionButtonClass} title="复制">
-              <span className="material-symbols-outlined text-sm">content_copy</span>
+              <ChatIcon name="content_copy" size={14} />
             </button>
             {onQuoteMessage && (
               <button onClick={() => onQuoteMessage(message.id)} className={actionButtonClass} title="引用">
@@ -2448,12 +2447,12 @@ export default memo(function ChatMessage({ message, isStreaming, compactTranscri
             )}
             {onSaveAsNotebook && (
               <button onClick={() => onSaveAsNotebook(message.id)} className={actionButtonClass} title="另存为 Notebook">
-                <span className="material-symbols-outlined text-sm">note_add</span>
+                <ChatIcon name="note_add" size={14} />
               </button>
             )}
             {onDelete && (
               <button onClick={() => onDelete(message.id)} className={destructiveActionButtonClass} title="删除">
-                <span className="material-symbols-outlined text-sm">delete</span>
+                <ChatIcon name="delete" size={14} />
               </button>
             )}
           </div>

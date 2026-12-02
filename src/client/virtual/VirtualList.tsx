@@ -1,5 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useRef, type CSSProperties, type ReactNode, type UIEventHandler } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type UIEventHandler } from 'react';
 
 type WritableRefObject<T> = {
   current: T;
@@ -15,6 +15,7 @@ export type VirtualListProps<T> = {
   testId?: string;
   scrollRef?: WritableRefObject<HTMLDivElement | null>;
   onScroll?: UIEventHandler<HTMLDivElement>;
+  followEnd?: boolean;
   style?: CSSProperties;
   getKey: (item: T, index: number) => string | number;
   renderItem: (item: T, index: number) => ReactNode;
@@ -30,6 +31,7 @@ export function VirtualList<T>({
   testId = 'virtual-list',
   scrollRef,
   onScroll,
+  followEnd,
   style,
   getKey,
   renderItem,
@@ -48,7 +50,13 @@ export function VirtualList<T>({
     estimateSize: () => estimateSize,
     getItemKey: (index) => getKey(items[index], index),
     overscan: 8,
+    ...(followEnd !== undefined && { anchorTo: 'end' as const, scrollEndThreshold: followEnd ? 80 : -1 }),
   });
+  const totalSize = rowVirtualizer.getTotalSize();
+  const lastKey = items.length > 0 ? getKey(items[items.length - 1], items.length - 1) : undefined;
+  useLayoutEffect(() => {
+    if (followEnd && lastKey !== undefined) rowVirtualizer.scrollToEnd();
+  }, [followEnd, lastKey, rowVirtualizer, totalSize]);
   const virtualItems = rowVirtualizer.getVirtualItems();
   const renderedItems = typeof maxRenderedItems === 'number'
     ? virtualItems.slice(0, Math.max(0, maxRenderedItems))
@@ -84,7 +92,7 @@ export function VirtualList<T>({
     >
       <div
         style={{
-          height: rowVirtualizer.getTotalSize(),
+          height: totalSize,
           position: 'relative',
           width: '100%',
         }}

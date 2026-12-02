@@ -135,7 +135,7 @@ function hasCompletedAgoraResult(rawContent: string): boolean {
 }
 
 function renderRoomMessageContent(message: CollaborationRoomMessage) {
-  const rawContent = String(message.rawContent || message.content || '').trim();
+  const rawContent = getRoomMessageText(message);
   const finalContent = String(message.content || '').trim();
   if (message.status === 'error') {
     const errorContent = finalContent || rawContent;
@@ -184,7 +184,15 @@ function renderRoomMessageContent(message: CollaborationRoomMessage) {
 }
 
 function getRoomMessageText(message: CollaborationRoomMessage) {
-  return String(message.rawContent || message.content || '').trim();
+  const finalContent = String(message.content || '').trim();
+  const rawContent = String(message.rawContent || finalContent).trim();
+  if (message.speakerType === 'supervisor' && message.status === 'done' && finalContent
+    && /\n[\t ]*\n/.test(rawContent)
+    && rawContent.replace(/\s+/g, '') === finalContent.replace(/\s+/g, '')) {
+    // Older workflow reviews inserted blank lines between individual text deltas.
+    return finalContent;
+  }
+  return rawContent;
 }
 
 function escapeMentionAttribute(value: string) {

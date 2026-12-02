@@ -4,23 +4,33 @@ import {
   getStateDiagramReviewMode,
   getStateDiagramRerunStepKey,
   getStateDiagramStepSemantics,
-  stateDiagramStepKeyMatches,
 } from '@/components/StateMachineDiagram';
+import { createRuntimeStepResolver } from '@/lib/workflow/runtime-step-identity';
+import type { StateMachineState } from '@/lib/core/schemas';
 
-describe('stateDiagramStepKeyMatches', () => {
+describe('runtime step matching', () => {
+  const states = ['准备', '分析', '交付'].map((name) => ({
+    name,
+    steps: [{ name: '标准裁决收口' }, ...(name === '分析' ? [{ name: '复现与修复方案' }] : [])],
+  })) as StateMachineState[];
+  const resolve = createRuntimeStepResolver(states);
+
   test.each([
-    ['实现功能', '设计', '实现功能'],
-    ['设计-实现功能', '设计', '实现功能'],
-    ['state:设计#实现功能', '设计', '实现功能'],
-    ['实现功能-迭代2', '设计', '实现功能'],
-    ['设计-实现功能-迭代2', '设计', '实现功能'],
-    ['并发:设计:group-1-设计-实现功能', '设计', '实现功能'],
-  ])('matches runtime step key %s', (key, stateName, stepName) => {
-    expect(stateDiagramStepKeyMatches(key, stateName, stepName)).toBe(true);
+    ['准备-标准裁决收口', '准备'],
+    ['分析-标准裁决收口-迭代2', '分析'],
+    ['state:交付#标准裁决收口', '交付'],
+    ['state:交付#1:标准裁决收口', '交付'],
+    ['并发:准备:group-1-准备-标准裁决收口-迭代2', '准备'],
+    ['复现与修复方案-迭代2', '分析'],
+  ])('matches %s only to its owning state', (key, stateName) => {
+    expect(resolve(key)?.stateName).toBe(stateName);
   });
 
-  test('does not match unrelated steps', () => {
-    expect(stateDiagramStepKeyMatches('设计-测试验证', '设计', '实现功能')).toBe(false);
+  test('uses an active state only for bare legacy keys', () => {
+    expect(resolve('标准裁决收口')).toBeUndefined();
+    expect(resolve('未配置-标准裁决收口')).toBeUndefined();
+    expect(resolve('标准裁决收口-迭代2', '分析')?.stateName).toBe('分析');
+    expect(resolve('准备-标准裁决收口', '分析')?.stateName).toBe('准备');
   });
 
   test('builds the canonical state-machine rerun step key', () => {

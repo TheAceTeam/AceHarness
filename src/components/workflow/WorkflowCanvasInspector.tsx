@@ -8,11 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { WorkflowIconPicker } from '@/components/ui/workflow-icon-picker';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SingleCombobox } from '@/components/ui/combobox';
 import { useConfigOptionsQuery } from '@/client/query/configs';
-import { isWorkflowStepSelectableAgent } from '@/lib/agent/catalog';
+import { WorkflowAgentField, WorkflowNodeResourceFields, workflowAgentOptions, type WorkflowNodeResources } from './WorkflowNodeFields';
 import type { StateMachineState, WorkflowScript, WorkflowScriptInterpreter, WorkflowStep } from '@/lib/core/schemas';
 import type { StateMachineDesignPanelProps } from '@/components/StateMachineDesignPanel';
 import {
@@ -139,7 +140,7 @@ function SubworkflowPicker({ value, configFile, onChange }: { value: string; con
   );
 }
 
-export function CanvasStepInspector({ state, index, kind, role, agents, configFile, onSave, onNavigate }: {
+export function CanvasStepInspector({ state, index, kind, role, agents, availableSkills, availableMcpServers, configFile, onSave, onNavigate }: WorkflowNodeResources & {
   state: StateMachineState;
   index?: number;
   kind: CanvasStepKind;
@@ -150,10 +151,13 @@ export function CanvasStepInspector({ state, index, kind, role, agents, configFi
   onNavigate: (index?: number) => void;
 }) {
   const step = index === undefined ? undefined : state.steps[index];
-  const agentOptions = agents.filter(isWorkflowStepSelectableAgent).map((agent) => ({ value: agent.name as string, label: agent.name as string }));
+  const agentOptions = workflowAgentOptions(agents);
   const [name, setName] = useState(step?.name || '');
+  const [icon, setIcon] = useState(step?.icon);
   const [agent, setAgent] = useState(step ? step.agent || '' : agentOptions[0]?.value || '');
   const [task, setTask] = useState(step?.task || '');
+  const [skills, setSkills] = useState(step?.skills || []);
+  const [mcpServers, setMcpServers] = useState(step?.mcpServers || []);
   const [workflow, setWorkflow] = useState(step?.workflow || step?.subworkflow?.configFile || '');
   const locked = Boolean(state.reviewPolicy?.locked && (step?.provenance?.origin === 'review-policy' || step?.provenance?.managedRole === 'standard-closer'));
   const managedRole = !step && (role === 'judge' || role === 'attacker') && Boolean(state.reviewPolicy);
@@ -177,36 +181,39 @@ export function CanvasStepInspector({ state, index, kind, role, agents, configFi
     event.preventDefault();
     if (!name.trim() || locked || managedRole || duplicateName || (kind === 'agent' ? !agent || !task.trim() : !workflow)) return;
     const changes: WorkflowStep = kind === 'agent'
-      ? { ...step, name: name.trim(), agent, task: task.trim(), role: step?.role ?? role }
+      ? { ...step, name: name.trim(), agent, task: task.trim(), skills, mcpServers, role: step?.role ?? role, icon }
       : buildWorkflowStepFromEditData({
           ...step, name: name.trim(), type: 'subworkflow', workflow,
           subworkflow: { ...step?.subworkflow, configFile: workflow },
           inputs: step?.inputs ?? { requirements: 'inherit', workspace: 'inherit', context: 'inherit', skills: 'merge', mcpServers: 'merge', rag: 'merge', engine: 'child' },
         }, step);
+    changes.icon = icon;
     if (index === undefined) onSave(insertDesignStep(state, changes));
     else onSave({ ...state, steps: state.steps.map((item, position) => position === index ? changes : item) });
     onNavigate();
   }
 
-  const currentAgent = agent && !agentOptions.some((option) => option.value === agent)
-    ? [{ value: agent, label: agent }, ...agentOptions]
-    : agentOptions;
   if (managedRole) return <p className="px-4 py-4 text-xs leading-5 text-muted-foreground">此状态已启用审查策略。攻击与裁判步骤由状态审查策略维护。</p>;
   return (
     <form onSubmit={submit} className="space-y-4 px-4 py-4">
       {locked ? <p className="rounded-md border bg-muted/35 p-2 text-xs text-muted-foreground">此步骤由审查策略管理。</p> : null}
       <div className="space-y-1.5">
         <Label htmlFor={nameId}>步骤名称</Label>
-        <Input id={nameId} value={name} onChange={(event) => setName(event.target.value)} disabled={locked} required />
+        <div className="flex items-center gap-2">
+          {!locked && <WorkflowIconPicker value={icon} fallback={kind === 'agent' ? 'cpu' : 'widget'} onChange={setIcon} />}
+          <Input id={nameId} value={name} onChange={(event) => setName(event.target.value)} disabled={locked} required />
+        </div>
         {duplicateName ? <p role="alert" className="text-xs text-destructive">当前状态已存在同名步骤。</p> : null}
       </div>
       {kind === 'agent' ? (
         <>
-          <InspectorSelect label="Agent" value={agent} options={currentAgent} onChange={setAgent} disabled={locked} />
+          <WorkflowAgentField agents={agents} value={agent} onChange={setAgent} disabled={locked} />
           <div className="space-y-1.5">
             <Label htmlFor={taskId}>任务描述</Label>
             <Textarea id={taskId} rows={5} value={task} onChange={(event) => setTask(event.target.value)} disabled={locked} required />
           </div>
+          <WorkflowNodeResourceFields availableSkills={availableSkills} availableMcpServers={availableMcpServers}
+            skills={skills} mcpServers={mcpServers} onSkillsChange={setSkills} onMcpChange={setMcpServers} disabled={locked} />
         </>
       ) : locked ? <p className="truncate text-xs text-muted-foreground">{workflow}</p>
         : <SubworkflowPicker value={workflow} onChange={setWorkflow} configFile={configFile} />}
@@ -235,6 +242,7 @@ export function CanvasScriptInspector({ state, states, index, interpreter, onSav
   const step = index === undefined ? undefined : state.steps[index];
   const initial = step?.script;
   const [name, setName] = useState(step?.name || SCRIPT_INTERPRETER_LABELS[interpreter] + ' 脚本');
+  const [icon, setIcon] = useState(step?.icon);
   const [language, setLanguage] = useState(initial?.interpreter ?? interpreter);
   const [source, setSource] = useState(initial?.source || '');
   const [action, setAction] = useState(initial?.onFailure.action || 'stop');
@@ -256,14 +264,17 @@ export function CanvasScriptInspector({ state, states, index, interpreter, onSav
         interpreter: language, source, timeoutMs: Math.round(Number(timeout) * 1000),
         onFailure: action === 'transition' ? { action, target } : { action },
       };
-      const next: WorkflowStep = { ...step, type: 'script', name: name.trim(), agent: '', task: '', script };
+      const next: WorkflowStep = { ...step, type: 'script', name: name.trim(), agent: '', task: '', script, icon };
       onSave(index === undefined ? insertDesignStep(state, next) : {
         ...state, steps: state.steps.map((item, position) => position === index ? next : item),
       });
     }}>
       <div className="space-y-1.5">
         <Label htmlFor={prefix + '-name'}>步骤名称</Label>
-        <Input id={prefix + '-name'} value={name} onChange={(event) => setName(event.target.value)} />
+        <div className="flex items-center gap-2">
+          <WorkflowIconPicker value={icon} fallback="code-square" onChange={setIcon} />
+          <Input id={prefix + '-name'} value={name} onChange={(event) => setName(event.target.value)} />
+        </div>
         {duplicate ? <p role="alert" className="text-xs text-destructive">当前状态已存在同名步骤。</p> : null}
       </div>
       <InspectorSelect label="解释器" value={language} onChange={(value) => setLanguage(value as WorkflowScriptInterpreter)}

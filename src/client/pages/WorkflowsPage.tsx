@@ -348,12 +348,27 @@ export default function WorkflowsPage({ routeSearch, onRouteSearchChange }: Work
     sortKey: 'name',
     sortDirection: 'asc',
   }) as WorkflowConfig[];
-  const workflowRows = useWorkflowConfigRows({
+  const syncedWorkflowRows = useWorkflowConfigRows({
     keyword: debouncedSearchQuery,
     mode: 'all',
     sortKey,
     sortDirection,
   }) as WorkflowConfig[];
+  const queryWorkflowRows = (configsQuery.data?.configs || []) as WorkflowConfig[];
+  const workflowRows = useMemo(() => {
+    const byFilename = new Map<string, WorkflowConfig>();
+    for (const workflow of syncedWorkflowRows) byFilename.set(workflow.filename, workflow);
+    for (const workflow of queryWorkflowRows) byFilename.set(workflow.filename, { ...byFilename.get(workflow.filename), ...workflow });
+    const keyword = debouncedSearchQuery.trim().toLowerCase();
+    return [...byFilename.values()]
+      .filter((workflow) => !keyword || `${workflow.name} ${workflow.filename} ${workflow.description || ''}`.toLowerCase().includes(keyword))
+      .sort((left, right) => {
+        const leftValue = sortKey === 'name' ? left.name : String(left.createdAt || '');
+        const rightValue = sortKey === 'name' ? right.name : String(right.createdAt || '');
+        const comparison = leftValue.localeCompare(rightValue);
+        return sortDirection === 'asc' ? comparison : -comparison;
+      });
+  }, [debouncedSearchQuery, queryWorkflowRows, sortDirection, sortKey, syncedWorkflowRows]);
   const filteredWorkflowRows = useMemo(() => (
     selectedMode === 'all'
       ? workflowRows

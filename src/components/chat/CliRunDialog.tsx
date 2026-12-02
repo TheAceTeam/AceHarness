@@ -1,5 +1,6 @@
 'use client';
 
+import { ChatIcon } from '@/components/ui/chat-icon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Play, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -400,7 +401,7 @@ export default function CliRunDialog({ open, request, onOpenChange }: CliRunDial
               {executableCommands.length > 0 ? (
                 <div className="mb-3 rounded-lg border border-sky-400/20 bg-sky-400/10 p-2 font-sans text-xs text-sky-100">
                   <div className="mb-2 flex items-center gap-2 text-sky-200">
-                    <span className="material-symbols-outlined text-[15px]">bolt</span>
+                    <ChatIcon name="bolt" size={15} />
                     <span>检测到可继续执行的 CodeSpec 命令</span>
                   </div>
                   <div className="flex flex-wrap gap-2">

@@ -28,7 +28,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import WorkflowModeSelector, { type WorkflowCreationMode } from './WorkflowModeSelector';
 import { EngineModelSelect } from './EngineModelSelect';
-import { ComboboxPortalProvider, SingleCombobox } from './ui/combobox';
+import { ComboboxPortalProvider } from './ui/combobox';
 import Markdown from './Markdown';
 import ChatMessage from './chat/ChatMessage';
 import { MessageHistoryCollapse } from './chat/MessageHistoryCollapse';
@@ -2747,7 +2747,7 @@ export default function NewConfigModal({
   const [workflowMode, setWorkflowMode] = useState<WorkflowCreationMode>(
     aiGuidedEntry ? 'ai-guided' : normalizeWorkflowCreationMode(initialMode),
   );
-  const [creationAdversarialIntent, setCreationAdversarialIntent] = useState<WorkflowCreationAdversarialIntent | null>(null);
+  const [requestedAdversarialIntent, setCreationAdversarialIntent] = useState<WorkflowCreationAdversarialIntent | null>(null);
   const [directAssessmentTargetWorkflowKind, setDirectAssessmentTargetWorkflowKind] = useState<WorkflowTargetKind | null>(null);
   // Step 1 = form, step 2 = clarification form, step 3 = plan generation, step 4 = plan preview, step 5 = AI workflow creation (ai-guided only)
   const [formStep, setFormStep] = useState<1 | 2 | 3 | 4 | 5>(1);
@@ -2903,6 +2903,7 @@ export default function NewConfigModal({
   const persistModeValue = watch('persistMode') || 'none';
   const specRootValue = watch('specRoot') || '.spec';
   const isLightweight = workflowMode === 'lightweight';
+  const creationAdversarialIntent = isLightweight ? 'disabled' : requestedAdversarialIntent;
   const creationJourney: WorkflowCreationJourney = directAssessmentTargetWorkflowKind
     ? 'direct'
     : workflowMode === 'ai-guided'
@@ -2983,11 +2984,6 @@ export default function NewConfigModal({
     };
   }, [agents, availableWorkflowStepAgentNames, effectiveReferenceWorkflowValue, referenceConfig, referenceWorkflows, workflowStepAgents]);
   const recommendationsLoading = agentsQuery.isLoading || referenceConfigLoading;
-  const agentOptions = useMemo(() => workflowStepAgents.map((agent) => ({
-    value: agent.name,
-    label: agent.name,
-    description: [agent.description, agent.team, agent.roleType].filter(Boolean).join(' · '),
-  })), [workflowStepAgents]);
   const recommendedAgents = useMemo(() => effectiveCreationRecommendations?.recommendedAgents || [], [effectiveCreationRecommendations?.recommendedAgents]);
   const handleWorkingDirectoryChange = useCallback((path: string) => {
     setValue('workingDirectory', path, { shouldDirty: true, shouldValidate: true });
@@ -7773,11 +7769,11 @@ export default function NewConfigModal({
             </div>
           ) : null}
 
-          <input type="hidden" {...register('mode')} />
-          <input type="hidden" {...register('referenceWorkflow')} />
-          <input type="hidden" {...register('workingDirectory')} />
-          <input type="hidden" {...register('workspaceMode')} />
-          <input type="hidden" {...register('persistMode')} />
+          <Input type="hidden" {...register('mode')} />
+          <Input type="hidden" {...register('referenceWorkflow')} />
+          <Input type="hidden" {...register('workingDirectory')} />
+          <Input type="hidden" {...register('workspaceMode')} />
+          <Input type="hidden" {...register('persistMode')} />
 
           {true && (
             <>
@@ -7799,6 +7795,7 @@ export default function NewConfigModal({
             </>
           )}
 
+          {!isLightweight && (
           <section className="space-y-3 rounded-lg border bg-muted/20 p-4" aria-label="是否开启红蓝对抗">
             <div>
               <Label className="text-sm font-semibold">是否开启红蓝对抗</Label>
@@ -7836,6 +7833,7 @@ export default function NewConfigModal({
               <p className="text-xs text-destructive">请选择一项后再创建或调用 AI。</p>
             ) : null}
           </section>
+          )}
 
           {/* AI 引导模式的需求输入 */}
           {isLightweight ? (
@@ -7845,19 +7843,7 @@ export default function NewConfigModal({
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">{LIGHTWEIGHT_WORKFLOW_DESCRIPTION}</p>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="lightweight-agent">执行 Agent <span className="text-destructive">*</span></Label>
-                <SingleCombobox
-                  value={lightweightValues.agent}
-                  onValueChange={(agent) => updateLightweightValues({ agent })}
-                  options={agentOptions}
-                  placeholder={agentsQuery.isLoading ? '加载 Agent 中...' : '选择执行 Agent'}
-                  emptyText="没有可用 Agent"
-                  triggerClassName={lightweightErrors.agent ? 'border-destructive' : ''}
-                  disabled={isDirectCreationPending}
-                />
-                {lightweightErrors.agent ? <p className="text-sm text-destructive">{lightweightErrors.agent}</p> : null}
-              </div>
+              {lightweightErrors.agent && <p className="text-xs text-destructive">暂无可用 Agent，请先在 Agent 页面启用一个执行角色。</p>}
 
               <div className="space-y-2">
                 <Label htmlFor="lightweight-task">完整目标 <span className="text-destructive">*</span></Label>

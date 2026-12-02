@@ -1,5 +1,6 @@
 'use client';
 
+import { ChatIcon } from '@/components/ui/chat-icon';
 import { ActionState, RISK_MAP } from '@/lib/chat/actions';
 import { Button } from '@/components/ui/button';
 import { useRouter } from '@/lib/navigation/client';
@@ -51,11 +52,11 @@ export default function ActionCard({ action, onConfirm, onReject, onUndo, onRetr
     return (
       <div className="border rounded-lg p-3 bg-muted/30 my-2">
         <div className="flex items-center gap-2 text-sm text-green-500 mb-2">
-          <span className="material-symbols-outlined text-base">check_circle</span>
+          <ChatIcon name="check_circle" size={16} />
           <span>{action.action.description}</span>
         </div>
         <Button size="sm" variant="outline" onClick={() => router.push(action.result.url)}>
-          <span className="material-symbols-outlined text-sm mr-1">open_in_new</span>
+          <ChatIcon className=" mr-1" name="open_in_new" size={14} />
           跳转到 {action.result.url}
         </Button>
       </div>
@@ -72,7 +73,7 @@ export default function ActionCard({ action, onConfirm, onReject, onUndo, onRetr
       {/* Header */}
       <div className="flex items-center gap-2 text-sm mb-1">
         {action.status === 'pending' && (
-          <span className="material-symbols-outlined text-base text-yellow-500">pending</span>
+          <ChatIcon className=" text-yellow-500" name="pending" size={16} />
         )}
         {(action.status === 'executing' || action.status === 'auto_executing') && (
           <svg className="animate-spin w-4 h-4 text-blue-500 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -81,13 +82,13 @@ export default function ActionCard({ action, onConfirm, onReject, onUndo, onRetr
           </svg>
         )}
         {action.status === 'success' && (
-          <span className="material-symbols-outlined text-base text-green-500">check_circle</span>
+          <ChatIcon className=" text-green-500" name="check_circle" size={16} />
         )}
         {action.status === 'error' && (
-          <span className="material-symbols-outlined text-base text-red-500">error</span>
+          <ChatIcon className=" text-red-500" name="error" size={16} />
         )}
         {action.status === 'undone' && (
-          <span className="material-symbols-outlined text-base text-yellow-500">undo</span>
+          <ChatIcon className=" text-yellow-500" name="undo" size={16} />
         )}
         <span className="font-medium">{action.action.description}</span>
         <span className="text-xs text-muted-foreground ml-auto">{action.action.type}</span>
@@ -135,13 +136,13 @@ export default function ActionCard({ action, onConfirm, onReject, onUndo, onRetr
       <div className="flex gap-2 mt-2 pl-6">
         {action.status === 'success' && action.snapshot && (
           <Button size="sm" variant="ghost" onClick={onUndo}>
-            <span className="material-symbols-outlined text-sm mr-1">undo</span>
+            <ChatIcon className=" mr-1" name="undo" size={14} />
             撤销
           </Button>
         )}
         {action.status === 'error' && action.error !== '用户已拒绝' && (
           <Button size="sm" variant="ghost" onClick={onRetry}>
-            <span className="material-symbols-outlined text-sm mr-1">refresh</span>
+            <ChatIcon className=" mr-1" name="refresh" size={14} />
             重试
           </Button>
         )}

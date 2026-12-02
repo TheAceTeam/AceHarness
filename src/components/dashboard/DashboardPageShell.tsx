@@ -31,6 +31,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import ThemeTabs from '@/components/ui/theme-tabs';
+import { Tooltip as SidebarTooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import LanguageSelectorDropdown from '@/components/ui/language-selector-dropdown';
 import NewConfigModal from '@/components/NewConfigModal';
 import UserMenu from '@/components/UserMenu';
@@ -83,8 +84,8 @@ const DASHBOARD_CACHE_TTL = 5 * 60 * 1000;
 const SIDEBAR_COOKIE_NAME = 'sidebar:state';
 const DASHBOARD_NAVIGATION_MODE_STORAGE_KEY = 'aceharness:dashboard:navigation-mode';
 const DASHBOARD_SIDEBAR_WIDTH_STORAGE_KEY = 'aceharness:dashboard:sidebar-width';
-const DASHBOARD_SIDEBAR_WIDTH_DEFAULT = 288;
-const DASHBOARD_SIDEBAR_WIDTH_MIN = 224;
+const DASHBOARD_SIDEBAR_WIDTH_DEFAULT = 175;
+const DASHBOARD_SIDEBAR_WIDTH_MIN = 160;
 const DASHBOARD_SIDEBAR_WIDTH_MAX = 360;
 type DashboardPanel = 'chat' | 'overview' | 'agents' | 'skills' | 'settings';
 type DashboardDragTab = DashboardDockTab;
@@ -215,32 +216,30 @@ function DashboardSidebarFooter({ onUseClassicMode }: { onUseClassicMode: () => 
 
   return (
     <SidebarFooter className="border-t border-sidebar-border/70 p-3">
-      <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
-        <ThemeTabs className="shrink-0" />
-        <LanguageSelectorDropdown className="min-w-0 flex-1" />
+      <div className="flex flex-col items-start gap-2 group-data-[collapsible=icon]:hidden">
+        <ThemeTabs />
+        <LanguageSelectorDropdown className="w-full" />
       </div>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="h-9 w-full justify-start gap-2 px-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
-        onClick={toggleSidebar}
-        title={toggleLabel}
-      >
-        {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
-        <span className="group-data-[collapsible=icon]:hidden">{toggleLabel}</span>
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="h-9 w-full justify-start gap-2 px-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
-        onClick={onUseClassicMode}
-        title={t('dashboard.sidebar.classicMode')}
-      >
-        <Grid2X2 className="h-4 w-4" />
-        <span className="group-data-[collapsible=icon]:hidden">{t('dashboard.sidebar.classicMode')}</span>
-      </Button>
+      <TooltipProvider>
+        <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
+          <SidebarTooltip>
+            <TooltipTrigger asChild>
+              <Button type="button" variant="ghost" size="icon" className="size-8" aria-label={toggleLabel} onClick={toggleSidebar}>
+                {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side={collapsed ? 'right' : 'top'}>{toggleLabel}</TooltipContent>
+          </SidebarTooltip>
+          <SidebarTooltip>
+            <TooltipTrigger asChild>
+              <Button type="button" variant="ghost" size="icon" className="size-8" aria-label={t('dashboard.sidebar.classicMode')} onClick={onUseClassicMode}>
+                <Grid2X2 className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side={collapsed ? 'right' : 'top'}>{t('dashboard.sidebar.classicMode')}</TooltipContent>
+          </SidebarTooltip>
+        </div>
+      </TooltipProvider>
     </SidebarFooter>
   );
 }
@@ -330,8 +329,8 @@ function clampDashboardSidebarWidth(width: number): number {
 function readStoredDashboardSidebarWidth(): number {
   if (typeof window === 'undefined') return DASHBOARD_SIDEBAR_WIDTH_DEFAULT;
   try {
-    const stored = Number(window.localStorage.getItem(DASHBOARD_SIDEBAR_WIDTH_STORAGE_KEY));
-    return Number.isFinite(stored) ? clampDashboardSidebarWidth(stored) : DASHBOARD_SIDEBAR_WIDTH_DEFAULT;
+    const stored = window.localStorage.getItem(DASHBOARD_SIDEBAR_WIDTH_STORAGE_KEY);
+    return stored && Number.isFinite(Number(stored)) ? clampDashboardSidebarWidth(Number(stored)) : DASHBOARD_SIDEBAR_WIDTH_DEFAULT;
   } catch {
     return DASHBOARD_SIDEBAR_WIDTH_DEFAULT;
   }

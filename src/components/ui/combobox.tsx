@@ -224,6 +224,7 @@ interface ComboboxOptionType {
   value: string;
   label: string;
   description?: string;
+  keywords?: readonly string[];
   icon?: React.ReactNode;
   disabled?: boolean;
   className?: string;
@@ -248,6 +249,7 @@ interface SingleComboboxProps {
   triggerClassName?: string;
   emptyText?: string;
   searchable?: boolean;
+  ariaLabel?: string;
   renderOption?: (option: ComboboxOptionType) => React.ReactNode;
   renderSelected?: (option: ComboboxOptionType | null) => React.ReactNode;
 }
@@ -263,6 +265,7 @@ function SingleCombobox({
   disabled = false,
   triggerClassName,
   emptyText = '无匹配项',
+  ariaLabel,
   renderOption,
   renderSelected,
 }: SingleComboboxProps) {
@@ -297,6 +300,11 @@ function SingleCombobox({
       disabled={disabled}
       items={items}
       itemToStringValue={(opt) => opt.label}
+      filter={allOptions.some((option) => option.keywords?.length) ? (option, query) => {
+        const words = query.trim().toLocaleLowerCase().split(/\s+/);
+        const haystack = [option.label, option.value, ...(option.keywords || [])].join(' ').toLocaleLowerCase();
+        return words.every((word) => haystack.includes(word));
+      } : undefined}
       inputValue={inputValue}
       onInputValueChange={(nextValue, details) => {
         if (details.reason === 'none' && nextValue === selected?.label && inputValueRef.current === '') {
@@ -312,6 +320,7 @@ function SingleCombobox({
       }}
     >
       <ComboboxInput
+        aria-label={ariaLabel}
         placeholder={selectedDisplayValue ? '' : placeholder}
         className={triggerClassName}
         leading={triggerIcon}
