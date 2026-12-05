@@ -1,0 +1,73 @@
+diff --git a/packages/client/ui-workspace/src/client/contract/slots.ts b/packages/client/ui-workspace/src/client/contract/slots.ts
+index b0b7218..e8d6743 100644
+--- a/packages/client/ui-workspace/src/client/contract/slots.ts
++++ b/packages/client/ui-workspace/src/client/contract/slots.ts
+@@ -179,6 +179,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+      * its trailing status line. Mounted only while that card is open.
+      */
+     'sidebar.session.row.hover': { kind: 'list'; scope: 'root'; owner: SessionRowScheduleOwnerProps }
++    /** Wrap the native parent row with a disclosure and subagent rows. */
++    'sidebar.session.row.frame': { kind: 'hoc'; scope: 'root'; owner: SessionRowOwnerProps }
+     /**
+      * Legacy external Session menu rows, in ascending `order`, rendered
+      * together before the built-in Archive action. Built-in actions use
+@@ -539,6 +541,7 @@ export type WorkspaceBrowserProps =
+     | 'sidebar.session.row.trailing'
+     | 'sidebar.session.row.leading'
+     | 'sidebar.session.row.hover'
++    | 'sidebar.session.row.frame'
+   >
+   & PropsStore<WorkspaceViewStoreHandle>
+   & Omit<WorkspaceBrowserInjected, 'hooks'>
+diff --git a/packages/client/ui-workspace/src/client/index.ts b/packages/client/ui-workspace/src/client/index.ts
+index 090b9bf..07fd438 100644
+--- a/packages/client/ui-workspace/src/client/index.ts
++++ b/packages/client/ui-workspace/src/client/index.ts
+@@ -386,6 +386,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+         'sidebar.session.row.leading': { kind: 'list', scope: 'root', inline: true },
+         'sidebar.session.row.trailing': { kind: 'list', scope: 'root', inline: true },
+         'sidebar.session.row.hover': { kind: 'list', scope: 'root' },
++        'sidebar.session.row.frame': { kind: 'hoc', scope: 'root' },
+       },
+       store: viewStore,
+       inject: browserInjected,
+diff --git a/packages/client/ui-workspace/src/client/rows/Rows.tsx b/packages/client/ui-workspace/src/client/rows/Rows.tsx
+index 00d8862..247aeba 100644
+--- a/packages/client/ui-workspace/src/client/rows/Rows.tsx
++++ b/packages/client/ui-workspace/src/client/rows/Rows.tsx
+@@ -541,6 +541,7 @@ export function SessionNodeItem({
+   | 'sidebar.session.row.trailing'
+   | 'sidebar.session.row.leading'
+   | 'sidebar.session.row.hover'
++  | 'sidebar.session.row.frame'
+ >) {
+   const { getTriggerProps } = useContextMenu()
+   const row = node
+@@ -688,7 +689,7 @@ export function SessionNodeItem({
+       )}
+     </div>
+   )
+-  return (
++  const rowWithHover = (
+     <HoverCard
+       anchor={ownRow}
+       content={<SessionHoverContent
+@@ -706,4 +707,6 @@ export function SessionNodeItem({
+       copiedLabel={t('hover.copied')}
+     />
+   )
++  if (row.blank || row.archived) return rowWithHover
++  return renderSlot('sidebar.session.row.frame', { sessionId: node.id, displayTitle: row.title }, { children: rowWithHover })
+ }
+diff --git a/packages/client/ui-workspace/src/client/rows/WorkspaceBrowser.tsx b/packages/client/ui-workspace/src/client/rows/WorkspaceBrowser.tsx
+index 84d9280..e176d41 100644
+--- a/packages/client/ui-workspace/src/client/rows/WorkspaceBrowser.tsx
++++ b/packages/client/ui-workspace/src/client/rows/WorkspaceBrowser.tsx
+@@ -260,6 +260,7 @@ type SessionTreeProps = Pick<
+   | 'sidebar.session.row.trailing'
+   | 'sidebar.session.row.leading'
+   | 'sidebar.session.row.hover'
++  | 'sidebar.session.row.frame'
+ > & {
+   shortcuts: readonly import('@deepseek-ai/dsh-client-shortcuts/client').ShortcutCatalogEntry[]
+   /** Always-mounted Session list snapshot. */

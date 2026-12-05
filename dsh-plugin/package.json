@@ -1,0 +1,63 @@
+{
+  "name": "dsh-plugin-aceflow",
+  "version": "0.1.2",
+  "description": "AceFlow plugin for DeepSeek Harness",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout", "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-primitives", "@deepseek-ai/dsh-client-resources",
+        "@deepseek-ai/dsh-client-ui-sidebar-right", "@deepseek-ai/dsh-client-ui-subagent",
+        "@deepseek-ai/dsh-client-ui-conversation", "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-user-questions", "@deepseek-ai/dsh-client-ui-model-selection",
+        "@deepseek-ai/dsh-client-ui-workspace", "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-tool", "@deepseek-ai/dsh-client-ui-settings-general"
+      ]
+    }
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js"
+  },
+  "files": [
+    "onboarding.js",
+    "workflow-library.js",
+    "index.js", "management.js", "client.js", "types.js", "role-categories.js", "native-agent.js",
+    "workflow-dsl.js", "workflow-engine.js", "workflow-host.js", "icons", "cordis.patch.yml", "aceflow-dsl.md",
+    "assets/material-symbols-LICENSE.txt"
+  ],
+  "scripts": {
+    "dev": "node dev.mjs",
+    "build": "node build.mjs",
+    "check": "tsc -p tsconfig.json",
+    "pack:desktop": "node pack-desktop.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "@radix-ui/react-popover": "^1.1.15",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "cmdk": "^1.1.1",
+    "esbuild": "^0.28.1",
+    "lucide-react": "^0.564.0",
+    "postcss": "^8.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "reactflow": "^11.10.0",
+    "tailwindcss": "^3.4.19",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^5.9.3"
+  }
+}

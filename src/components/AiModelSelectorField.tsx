@@ -49,6 +49,13 @@ interface AiModelSelectorFieldProps {
   triggerLabel?: string;
   triggerIcon?: ReactNode;
   forceSidebar?: boolean;
+  renderTrigger?: (input: { label: string; icon: ReactNode; disabled: boolean }) => ReactNode;
+  renderPopover?: (input: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    trigger: ReactNode;
+    children: ReactNode;
+  }) => ReactNode;
 }
 
 export function AiModelSelectorField({
@@ -66,6 +73,8 @@ export function AiModelSelectorField({
   triggerLabel,
   triggerIcon,
   forceSidebar = false,
+  renderTrigger,
+  renderPopover,
 }: AiModelSelectorFieldProps) {
   const [open, setOpen] = useState(false);
   const [activeGroupIndex, setActiveGroupIndex] = useState(0);
@@ -101,7 +110,7 @@ export function AiModelSelectorField({
         : placeholder
       : selectedOption?.label || placeholder);
   const resolvedIcon = triggerIcon ?? (isMulti ? selectedOptions[0]?.icon : selectedOption?.icon) ?? null;
-  const showSidebar = forceSidebar ? normalizedGroups.length > 1 : normalizedGroups.length > 2;
+  const showSidebar = forceSidebar || normalizedGroups.length > 2;
 
   const scrollToGroup = useCallback((index: number) => {
     const el = groupElMap.current.get(index);
@@ -152,7 +161,7 @@ export function AiModelSelectorField({
     listEl.addEventListener('scroll', syncActiveGroupFromScroll, { passive: true });
   }, [syncActiveGroupFromScroll]);
 
-  const triggerButton = (
+  const triggerButton = renderTrigger ? renderTrigger({ label: resolvedLabel, icon: resolvedIcon, disabled }) : (
     <Button
       type="button"
       variant="outline"
@@ -186,7 +195,7 @@ export function AiModelSelectorField({
             return;
           }
           onValueChange(item.value);
-          setOpen(false);
+          handleOpenChange(false);
         }}
         disabled={item.disabled}
         className="flex items-center gap-2"
@@ -204,6 +213,83 @@ export function AiModelSelectorField({
       </ModelSelectorItem>
     ));
 
+  const renderSearchList = () => (
+    <Command className="**:data-[slot=command-input-wrapper]:h-auto">
+      <ModelSelectorInput placeholder={searchPlaceholder} aria-label={searchPlaceholder} />
+      <ModelSelectorList>
+        <ModelSelectorEmpty>{emptyLabel}</ModelSelectorEmpty>
+        {normalizedGroups.map((group) => (
+          <ModelSelectorGroup key={group.label} heading={group.label}>
+            {renderGroupItems(group)}
+          </ModelSelectorGroup>
+        ))}
+      </ModelSelectorList>
+    </Command>
+  );
+
+  const renderSidebarSearchList = () => (
+    <div className="flex" style={{ maxHeight: 'min(420px, 80vh)' }}>
+      <nav className="flex w-36 shrink-0 flex-col border-r">
+        <div className="shrink-0 px-2.5 pb-1 pt-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">引擎</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-1.5 space-y-0.5">
+          <TooltipProvider delayDuration={300}>
+            {normalizedGroups.map((group, i) => (
+              <Tooltip key={group.label} open={hoveredGroupIndex === i}>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(
+                      'w-full flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-left rounded-sm transition-colors hover:bg-accent',
+                      activeGroupIndex === i && 'bg-accent font-medium',
+                    )}
+                    onPointerEnter={() => setHoveredGroupIndex(i)}
+                    onPointerLeave={() => setHoveredGroupIndex((current) => (current === i ? null : current))}
+                    onBlur={() => setHoveredGroupIndex((current) => (current === i ? null : current))}
+                    onClick={() => scrollToGroup(i)}
+                  >
+                    {group.icon || group.items[0]?.icon ? (
+                      <span className="shrink-0">{group.icon || group.items[0]?.icon}</span>
+                    ) : null}
+                    <span className="truncate">{group.label}</span>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right" className="text-xs">
+                  {group.label}
+                </TooltipContent>
+              </Tooltip>
+            ))}
+          </TooltipProvider>
+        </div>
+      </nav>
+      <Command className="flex-1 min-w-0 **:data-[slot=command-input-wrapper]:h-auto">
+        <ModelSelectorInput placeholder={searchPlaceholder} aria-label={searchPlaceholder} />
+        <div ref={handleListWrapperRef} className="min-h-0 flex-1">
+          <ModelSelectorList className="max-h-none h-full">
+            <ModelSelectorEmpty>{emptyLabel}</ModelSelectorEmpty>
+            {normalizedGroups.map((group, i) => (
+              <div
+                key={group.label}
+                ref={(el) => {
+                  if (el) groupElMap.current.set(i, el);
+                  else groupElMap.current.delete(i);
+                }}
+              >
+                <ModelSelectorGroup heading={group.label}>
+                  {renderGroupItems(group)}
+                </ModelSelectorGroup>
+              </div>
+            ))}
+          </ModelSelectorList>
+        </div>
+      </Command>
+    </div>
+  );
+
+  if (renderPopover) {
+    return renderPopover({ open, onOpenChange: handleOpenChange, trigger: triggerButton,
+      children: showSidebar ? renderSidebarSearchList() : renderSearchList() });
+  }
+
   if (showSidebar) {
     return (
       <ModelSelector open={open} onOpenChange={handleOpenChange}>
@@ -213,61 +299,7 @@ export function AiModelSelectorField({
           className="outline! border-none! p-0 outline-border! outline-solid! sm:max-w-[680px]"
         >
           <DialogTitle className="sr-only">{placeholder}</DialogTitle>
-          <div className="flex" style={{ maxHeight: 'min(420px, 80vh)' }}>
-            <nav className="flex w-36 shrink-0 flex-col border-r">
-              <div className="shrink-0 px-2.5 pb-1 pt-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">引擎</div>
-              <div className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-1.5 space-y-0.5">
-                <TooltipProvider delayDuration={300}>
-                  {normalizedGroups.map((group, i) => (
-                    <Tooltip key={group.label} open={hoveredGroupIndex === i}>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          className={cn(
-                            'w-full flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-left rounded-sm transition-colors hover:bg-accent',
-                            activeGroupIndex === i && 'bg-accent font-medium',
-                          )}
-                          onPointerEnter={() => setHoveredGroupIndex(i)}
-                          onPointerLeave={() => setHoveredGroupIndex((current) => (current === i ? null : current))}
-                          onBlur={() => setHoveredGroupIndex((current) => (current === i ? null : current))}
-                          onClick={() => scrollToGroup(i)}
-                        >
-                          {group.icon || group.items[0]?.icon ? (
-                            <span className="shrink-0">{group.icon || group.items[0]?.icon}</span>
-                          ) : null}
-                          <span className="truncate">{group.label}</span>
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="right" className="text-xs">
-                        {group.label}
-                      </TooltipContent>
-                    </Tooltip>
-                  ))}
-                </TooltipProvider>
-              </div>
-            </nav>
-            <Command className="flex-1 min-w-0 **:data-[slot=command-input-wrapper]:h-auto">
-              <ModelSelectorInput placeholder={searchPlaceholder} />
-              <div ref={handleListWrapperRef} className="min-h-0 flex-1">
-                <ModelSelectorList className="max-h-none h-full">
-                  <ModelSelectorEmpty>{emptyLabel}</ModelSelectorEmpty>
-                  {normalizedGroups.map((group, i) => (
-                    <div
-                      key={group.label}
-                      ref={(el) => {
-                        if (el) groupElMap.current.set(i, el);
-                        else groupElMap.current.delete(i);
-                      }}
-                    >
-                      <ModelSelectorGroup heading={group.label}>
-                        {renderGroupItems(group)}
-                      </ModelSelectorGroup>
-                    </div>
-                  ))}
-                </ModelSelectorList>
-              </div>
-            </Command>
-          </div>
+          {renderSidebarSearchList()}
         </DialogContent>
       </ModelSelector>
     );
@@ -281,17 +313,7 @@ export function AiModelSelectorField({
         className="outline! border-none! p-0 outline-border! outline-solid! sm:max-w-[560px]"
       >
         <DialogTitle className="sr-only">{placeholder}</DialogTitle>
-        <Command className="**:data-[slot=command-input-wrapper]:h-auto">
-          <ModelSelectorInput placeholder={searchPlaceholder} />
-          <ModelSelectorList>
-            <ModelSelectorEmpty>{emptyLabel}</ModelSelectorEmpty>
-            {normalizedGroups.map((group) => (
-              <ModelSelectorGroup key={group.label} heading={group.label}>
-                {renderGroupItems(group)}
-              </ModelSelectorGroup>
-            ))}
-          </ModelSelectorList>
-        </Command>
+        {renderSearchList()}
       </DialogContent>
     </ModelSelector>
   );

@@ -1,0 +1,43 @@
+declare module '*.css' {
+  const css: string;
+  export default css;
+}
+
+declare module '*.png' {
+  const src: string;
+  export default src;
+}
+
+declare module '*.ico' {
+  const src: string;
+  export default src;
+}
+
+declare module '*.svg' {
+  const src: string;
+  export default src;
+}
+
+declare module '@deepseek-ai/dsh-client-ui-primitives' {
+  import type { ButtonHTMLAttributes, ForwardRefExoticComponent, ReactNode, RefAttributes } from 'react';
+
+  export const Button: ForwardRefExoticComponent<
+    ButtonHTMLAttributes<HTMLButtonElement> & {
+      variant?: 'primary' | 'ghost' | 'outline' | 'toolbar';
+      size?: 'md' | 'sm';
+      icon?: ReactNode;
+    } & RefAttributes<HTMLButtonElement>
+  >;
+  type PickerIconProps = { className?: string; size?: number };
+  export function Modal(props: {
+    open: boolean; title: string; closeLabel?: string; onClose(): void; children: ReactNode;
+    className?: string; contentClassName?: string;
+  }): ReactNode;
+  export function IconChevronDownOutlineRegular(props: PickerIconProps): ReactNode;
+  export function IconDataOutlineRegular(props: PickerIconProps): ReactNode;
+  export function IconUsersOutlineRegular(props: PickerIconProps): ReactNode;
+  export function IconWarningOutlineRegular(props: PickerIconProps): ReactNode;
+  export function StateDot(props: { state: 'ongoing' }): ReactNode;
+  export function Tag(props: { children?: ReactNode; className?: string; tone: 'neutral' | 'info' | 'success' | 'warning' }): ReactNode;
+  export function Toast(props: { text: string; icon: ReactNode; anchor: HTMLElement | null; onDone(): void }): ReactNode;
+}

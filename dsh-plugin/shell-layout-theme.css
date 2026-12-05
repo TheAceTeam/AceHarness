@@ -1,0 +1,103 @@
+/* ACEHarness chrome layered over DSH's native sidebar and panel components. */
+body[data-aceflow-palette='aceharness'] {
+  --af-shell-sidebar: #141720;
+  --af-shell-panel: #181c27;
+  --af-shell-raised: #202633;
+  --af-shell-line: #292f3d;
+  --af-shell-active: #242a37;
+  --af-shell-focus: #8f9fff;
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.root'] {
+  color: var(--dsw-alias-label-primary);
+  background-color: var(--af-shell-sidebar);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'] :is(button, [role='button']),
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'] :is(button, [role='button']) {
+  border-radius: 9px;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'] :is(button, [role='button']):hover,
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'] :is(button, [role='button']):hover {
+  background-color: var(--dsw-alias-interactive-bg-hover);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'] :is(button, [role='button'])[aria-current='page'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'] :is(button, [role='button'])[data-active='true'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'] :is(button, [role='button'])[aria-current='page'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'] :is(button, [role='button'])[data-active='true'] {
+  color: var(--dsw-alias-label-primary);
+  background: linear-gradient(100deg, #303849, #252b39 74%);
+  box-shadow: inset 2px 0 0 var(--af-shell-focus);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.content'] {
+  color: var(--dsw-alias-label-primary);
+  background:
+    radial-gradient(ellipse at 100% 0, rgb(113 136 211 / 8%), transparent 36%),
+    var(--af-shell-panel);
+  border-color: var(--af-shell-line);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.tab'] {
+  color: var(--dsw-alias-label-secondary);
+  border-color: transparent;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.tab']:hover {
+  color: var(--dsw-alias-label-primary);
+  background-color: var(--dsw-alias-interactive-bg-hover);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.tab'][aria-selected='true'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.tab'][data-state='active'] {
+  color: var(--dsw-alias-label-primary);
+  border-color: var(--af-shell-focus);
+  background-color: var(--af-shell-active);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='conversation.session.header.actions'] {
+  border-color: var(--af-shell-line);
+}
+
+body[data-aceflow-palette='aceharness'] :is(button, [role='button'], a):focus-visible {
+  outline: 2px solid var(--af-shell-focus);
+  outline-offset: 2px;
+}
+
+body[data-aceflow-palette='aceharness'] :is([role='dialog'], [data-radix-popper-content-wrapper] > *) {
+  border-color: var(--af-shell-line);
+  background-color: var(--dsw-alias-bg-overlay);
+  box-shadow: 0 20px 64px rgb(0 0 0 / 38%), 0 0 0 1px rgb(255 255 255 / 2%);
+}
+
+body[data-aceflow-palette='aceharness'] ::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+body[data-aceflow-palette='aceharness'] ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #566176;
+  background-clip: padding-box;
+}
+
+body[data-aceflow-palette='aceharness'] ::-webkit-scrollbar-thumb:hover {
+  background: #71809c;
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'] :is(button, [role='button']),
+  body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'] :is(button, [role='button']),
+  body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.tab'] {
+    transition: none;
+  }
+}
