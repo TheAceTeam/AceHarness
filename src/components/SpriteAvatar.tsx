@@ -19,6 +19,7 @@ type SpriteAvatarProps = Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'>
   fallbackClassName?: string;
   imageClassName?: string;
   spriteImageClassName?: string;
+  spriteBackgroundImage?: React.CSSProperties['backgroundImage'];
   size?: number | string;
 };
 
@@ -31,10 +32,12 @@ function SpriteLayer({
   source,
   className,
   spriteImageClassName,
+  spriteBackgroundImage,
 }: {
   source: Extract<ResolvedAvatarSource, { kind: 'sprite' }>;
   className?: string;
   spriteImageClassName?: string;
+  spriteBackgroundImage?: React.CSSProperties['backgroundImage'];
 }) {
   const scaleX = source.sheet.width / source.frame.width;
   const scaleY = source.sheet.height / source.frame.height;
@@ -48,7 +51,7 @@ function SpriteLayer({
           height: `${scaleY * 100}%`,
           left: `${(-source.frame.x / source.frame.width) * 100}%`,
           top: `${(-source.frame.y / source.frame.height) * 100}%`,
-          backgroundImage: `url("${source.sheet.src}")`,
+          backgroundImage: spriteBackgroundImage ?? `url("${source.sheet.src}")`,
           backgroundSize: '100% 100%',
         }}
       />
@@ -66,6 +69,7 @@ const SpriteAvatar = React.memo(function SpriteAvatar({
   fallbackClassName,
   imageClassName,
   spriteImageClassName,
+  spriteBackgroundImage,
   className,
   size,
   style,
@@ -85,7 +89,7 @@ const SpriteAvatar = React.memo(function SpriteAvatar({
       {...props}
     >
       {resolved.kind === 'sprite' ? (
-        <SpriteLayer source={resolved} className={imageClassName} spriteImageClassName={spriteImageClassName} />
+        <SpriteLayer source={resolved} className={imageClassName} spriteImageClassName={spriteImageClassName} spriteBackgroundImage={spriteBackgroundImage} />
       ) : resolved.kind === 'image' ? (
         <AvatarImage src={resolved.src} alt={alt} className={cn('object-cover', imageClassName)} />
       ) : null}

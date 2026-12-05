@@ -1,4 +1,16 @@
 {
+  "modelEfforts": {
+    "faster": "Faster",
+    "smarter": "Smarter",
+    "help": "About thinking effort",
+    "note": "Higher thinking effort usually takes more time and tokens. Available levels are provided by the selected model.",
+    "label": "Thinking effort",
+    "default": "Default",
+    "empty": "Undetected",
+    "placeholder": "Select or enter thinking effort",
+    "search": "Search or enter…",
+    "description": "Choose multiple values or enter a custom value to add."
+  },
   "dashboard": {
     "title": "ACEHarness",
     "subtitle": "Full-Lifecycle Multi-Agent Orchestration System",

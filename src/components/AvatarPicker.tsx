@@ -18,9 +18,11 @@ interface AvatarPickerProps {
   onChange: (avatar: string) => void;
   className?: string;
   seed?: string;
+  spriteBackgroundImage?: string;
+  tooltipClassName?: string;
 }
 
-export default function AvatarPicker({ value, onChange, className, seed }: AvatarPickerProps) {
+export default function AvatarPicker({ value, onChange, className, seed, spriteBackgroundImage, tooltipClassName }: AvatarPickerProps) {
   const initialCategory = useMemo(() => {
     const entry = resolveSpriteAvatarEntry(value);
     return getAvatarCategoryForEntry(entry)?.id || AVATAR_PICKER_CATEGORIES[0]?.id || 'animals';
@@ -37,6 +39,7 @@ export default function AvatarPicker({ value, onChange, className, seed }: Avata
           <button
             key={category.id}
             type="button"
+            aria-pressed={activeCategory === category.id}
             onClick={() => setActiveCategory(category.id)}
             className={cn(
               'rounded-full border px-3 py-1 text-xs transition-colors',
@@ -64,6 +67,7 @@ export default function AvatarPicker({ value, onChange, className, seed }: Avata
                     type="button"
                     onClick={() => onChange(avatar)}
                     aria-label={`${currentCategory.label} · ${name}`}
+                    aria-pressed={selected}
                     className={cn(
                       'h-12 w-12 overflow-hidden rounded-full border-2 transition-[border-color,box-shadow] duration-150 focus-visible:outline-none',
                       selected
@@ -74,12 +78,14 @@ export default function AvatarPicker({ value, onChange, className, seed }: Avata
                     <SpriteAvatar
                       avatar={avatar}
                       seed={seed}
+                      spriteBackgroundImage={spriteBackgroundImage}
+                      imageClassName="!bg-transparent"
                       alt={name}
                       className="h-full w-full"
                     />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent side="top" className="text-xs">
+                <TooltipContent side="top" className={cn('text-xs', tooltipClassName)}>
                   {currentCategory.label} · {name}
                 </TooltipContent>
               </Tooltip>
