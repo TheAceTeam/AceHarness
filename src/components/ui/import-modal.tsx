@@ -159,13 +159,13 @@ function ImportModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className={cn("grid max-h-[min(760px,calc(100vh-2rem))] w-[calc(100vw-2rem)] max-w-2xl grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0", contentClassName)}>
-        <DialogHeader className="border-b border-border bg-card px-5 py-4">
+      <DialogContent className={cn("grid max-h-[min(760px,calc(100dvh-2rem))] w-[calc(100%-2rem)] max-w-2xl grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0", contentClassName)}>
+        <DialogHeader className="break-words border-b border-border bg-card px-5 py-4">
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
 
-        <div className="min-h-0 overflow-y-auto px-5 py-4">
+        <div className="min-h-0 min-w-0 overflow-auto px-5 py-4">
           <div className="mb-5 grid gap-2 sm:grid-cols-5">
             {stages.map((stage, index) => {
               const complete = index < currentIndex
@@ -196,9 +196,9 @@ function ImportModal({
           {currentStage === "result" ? <ResultStep result={result} /> : null}
         </div>
 
-        <DialogFooter className="items-center justify-between gap-3 border-t border-border bg-card px-5 py-4">
-          <div className="min-w-0 text-xs text-muted-foreground">{footerMeta}</div>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row">
+        <DialogFooter className="items-center justify-between gap-3 border-t border-border bg-card px-5 py-4 sm:flex-wrap sm:space-x-0">
+          <div className="min-w-0 break-words text-xs text-muted-foreground">{footerMeta}</div>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
             <Button type="button" variant="outline" onClick={onCancel} disabled={loading}>
               {isResult ? "Close" : cancelLabel}
             </Button>

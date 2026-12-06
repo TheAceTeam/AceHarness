@@ -24,6 +24,7 @@ type ConfirmModalProps = {
   consequence: React.ReactNode
   confirmLabel?: React.ReactNode
   cancelLabel?: React.ReactNode
+  loadingLabel?: React.ReactNode
   requiresText?: string | boolean
   loading?: boolean
   affectedItems?: AffectedItem[]
@@ -66,6 +67,7 @@ function ConfirmModal({
   consequence,
   confirmLabel,
   cancelLabel = "Cancel",
+  loadingLabel = "Working...",
   requiresText,
   loading = false,
   affectedItems,
@@ -171,7 +173,7 @@ function ConfirmModal({
                   void onConfirm()
                 }}
               >
-                {loading ? "Working..." : confirmLabel ?? copy.confirmLabel}
+                {loading ? loadingLabel : confirmLabel ?? copy.confirmLabel}
               </Button>
             </AlertDialogPrimitive.Action>
           </div>

@@ -79,6 +79,35 @@ describe('StateMachineDiagram run semantics', () => {
     expect(pill('交付')).toHaveClass('bg-gray-100');
   });
 
+  test('keeps explicit approval states when the synthetic approval node is disabled', async () => {
+    const states: StateMachineState[] = [
+      {
+        name: '确认方案',
+        type: 'human-checkpoint',
+        isInitial: true,
+        isFinal: false,
+        steps: [],
+        transitions: [{ to: '完成', condition: {}, priority: 100, label: '批准' }],
+      },
+      {
+        name: '完成',
+        isInitial: false,
+        isFinal: true,
+        steps: [],
+        transitions: [],
+      },
+    ];
+    const { container } = render(
+      <div style={{ width: 1200, height: 800 }}>
+        <StateMachineDiagram states={states} includeSyntheticApproval={false} />
+      </div>,
+    );
+
+    expect(await screen.findByText('确认方案')).toBeInTheDocument();
+    expect(container.querySelector('[data-id="__human_approval__"]')).toBeNull();
+    expect(screen.getByText('完成')).toBeInTheDocument();
+  });
+
   test('renders the real run mode, adversarial roles, and isolated sessions instead of inferring from names', async () => {
     const states: StateMachineState[] = [
       {

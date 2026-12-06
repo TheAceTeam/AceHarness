@@ -84,7 +84,17 @@ describe('models API route', () => {
             configOptions: [{
               id: 'model',
               type: 'select',
-              options: [{ value: catalogModel.id, name: catalogModel.name }],
+              currentValue: catalogModel.id,
+              options: [{
+                value: catalogModel.id,
+                name: catalogModel.name,
+                _meta: { jetbrains: { air: { reasoningEfforts: { values: ['medium', 'max'] } } } },
+              }, { value: 'claude-sonnet', name: 'Sonnet', supportedEffortLevels: ['low', 'high'] }],
+            }, {
+              id: 'effort',
+              category: 'thought_level',
+              type: 'select',
+              options: [{ value: 'default' }, { value: 'high' }],
             }],
           },
         });
@@ -109,7 +119,10 @@ describe('models API route', () => {
       expect(first.status).toBe(200);
       expect(first.headers.get('Cache-Control')).toBe('no-store');
       expect(await responseJson(first)).toMatchObject({
-        models: [{ modelId: 'claude-opus-5-5', name: 'Opus 5.5 (Custom)' }],
+        models: [
+          { modelId: 'claude-opus-5-5', name: 'Opus 5.5 (Custom)', efforts: ['medium', 'max'] },
+          { modelId: 'claude-sonnet', efforts: ['low', 'high'] },
+        ],
       });
       expect(close).not.toHaveBeenCalled();
       expect(process.env.ACPX_CLAUDE_INCLUDE_USER_SETTINGS).toBe('1');
@@ -120,7 +133,7 @@ describe('models API route', () => {
       catalogModel = { id: 'changed-model', name: 'Changed custom model' };
       const second = await GET(request());
       expect(await responseJson(second)).toMatchObject({
-        models: [{ modelId: 'changed-model', name: 'Changed custom model' }],
+        models: [{ modelId: 'changed-model', name: 'Changed custom model' }, { modelId: 'claude-sonnet' }],
       });
       expect(createAcpRuntime).toHaveBeenCalledTimes(2);
     } finally {

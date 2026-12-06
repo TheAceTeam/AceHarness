@@ -1,7 +1,7 @@
 'use client';
 
 import { WorkflowGraphLegend } from '@/components/workflow/WorkflowGraphLegend';
-import { useCallback, useMemo, useEffect, useId, useState, useRef } from 'react';
+import { createContext, useContext, useCallback, useMemo, useEffect, useId, useState, useRef } from 'react';
 import ReactFlow, {
   Node,
   Edge,
@@ -62,6 +62,70 @@ function getExecutionColor(progress: number, shade: keyof typeof EXECUTION_COLOR
   return `#${channels.join('')}`;
 }
 
+const diagramCopy = {
+  "runAdversarial": "本次对抗",
+  "configuredAdversarial": "配置对抗",
+  "runStandard": "本次标准",
+  "configuredStandard": "配置标准",
+  "runAdversarialDetail": "本次运行按执行方、挑战方、裁决方的隔离角色编排执行。",
+  "configuredAdversarialDetail": "原始工作流配置为对抗审查；实际运行仍以本次 run 快照为准。",
+  "runStandardDetail": "本次运行按标准步骤执行；步骤名称中即使保留“质疑”或“裁决”，也不代表对抗角色。",
+  "configuredStandardDetail": "原始工作流配置为标准审查；实际运行仍以本次 run 快照为准。",
+  "scriptDetail": "脚本步骤 · 在工作区执行命令",
+  "defender": "执行方",
+  "defenderDetail": "对抗编排中的执行与举证角色",
+  "attacker": "挑战方",
+  "attackerDetail": "对抗编排中的独立质疑角色",
+  "judge": "裁决方",
+  "judgeDetail": "对抗编排中的独立裁决角色",
+  "closer": "标准收口",
+  "closerDetail": "标准模式下汇总结论并输出状态裁决",
+  "ordinary": "标准步骤",
+  "ordinaryDetail": "不承担对抗角色的普通执行或验证步骤",
+  "waiting": "等待处理",
+  "running": "执行中",
+  "hideUnused": "隐藏未执行路径",
+  "showAll": "显示所有路径",
+  "runHint": "提示：步骤角色和独立会话来自本次运行快照，不按步骤名称推断",
+  "configurationHint": "提示：当前仅展示原始配置；启动后将切换为本次运行快照",
+  "initial": "初始",
+  "final": "终止",
+  "approval": "人工审查",
+  "support": "人工客服",
+  "confirmParallel": "并发确认",
+  "isolated": "独立",
+  "currentState": "当前状态",
+  "initialState": "初始状态",
+  "finalState": "终止状态",
+  "checkpoint": "人工检查点",
+  "isolatedRoles": "隔离角色编排",
+  "ordinarySteps": "普通步骤编排",
+  "isolatedSession": "独立运行会话",
+  "executed": "已执行路径",
+  "rollback": "回退",
+  "available": "当前可用",
+  "unused": "未使用路径",
+  "pass": "通过",
+  "conditional": "有条件",
+  "fail": "失败",
+  "default": "默认",
+  "parallel": "并发",
+  "all": "等待全部",
+  "any": "任一完成",
+  "quorum": "达到数量",
+  "manual": "人工确认",
+  "waitingHelp": "等待人工客服回复",
+  "waitingParallel": "等待并发人工确认",
+  "legend": "图例",
+  "approvalPending": "人工审查待处理，请明确选择下一步：",
+  "noTransition": "配置的转移规则为空"
+};
+
+export type StateDiagramCopyKey = keyof typeof diagramCopy;
+type StateDiagramTranslate = (key: StateDiagramCopyKey) => string;
+const defaultDiagramCopy: StateDiagramTranslate = (key) => diagramCopy[key];
+const StateDiagramCopy = createContext(defaultDiagramCopy);
+
 export type StateDiagramReviewModePresentation = {
   mode: 'standard' | 'adversarial' | null;
   label: string;
@@ -86,6 +150,7 @@ export type StateDiagramStepSemantics = {
 export function getStateDiagramReviewMode(
   state: Pick<StateMachineState, 'reviewPolicy' | 'isFinal'>,
   scope: StateDiagramSemanticsScope = 'run',
+  t: StateDiagramTranslate = defaultDiagramCopy,
 ): StateDiagramReviewModePresentation {
   if (state.isFinal || !state.reviewPolicy) {
     return { mode: null, label: '', description: '' };
@@ -93,18 +158,18 @@ export function getStateDiagramReviewMode(
   if (state.reviewPolicy.mode === 'adversarial') {
     return {
       mode: 'adversarial',
-      label: scope === 'run' ? '本次对抗' : '配置对抗',
+      label: scope === 'run' ? t('runAdversarial') : t('configuredAdversarial'),
       description: scope === 'run'
-        ? '本次运行按执行方、挑战方、裁决方的隔离角色编排执行。'
-        : '原始工作流配置为对抗审查；实际运行仍以本次 run 快照为准。',
+        ? t('runAdversarialDetail')
+        : t('configuredAdversarialDetail'),
     };
   }
   return {
     mode: 'standard',
-    label: scope === 'run' ? '本次标准' : '配置标准',
+    label: scope === 'run' ? t('runStandard') : t('configuredStandard'),
     description: scope === 'run'
-      ? '本次运行按标准步骤执行；步骤名称中即使保留“质疑”或“裁决”，也不代表对抗角色。'
-      : '原始工作流配置为标准审查；实际运行仍以本次 run 快照为准。',
+      ? t('runStandardDetail')
+      : t('configuredStandardDetail'),
   };
 }
 
@@ -114,22 +179,23 @@ export function getStateDiagramReviewMode(
  */
 export function getStateDiagramStepSemantics(
   step: Pick<WorkflowStep, 'type' | 'script' | 'role' | 'agentInstanceId' | 'provenance'>,
+  t: StateDiagramTranslate = defaultDiagramCopy,
 ): StateDiagramStepSemantics {
-  if (step.type === 'script') return { kind: 'script', label: SCRIPT_INTERPRETER_LABELS[step.script?.interpreter || 'shell'], description: '脚本步骤 · 在工作区执行命令', isolated: false, instanceId: '' };
+  if (step.type === 'script') return { kind: 'script', label: SCRIPT_INTERPRETER_LABELS[step.script?.interpreter || 'shell'], description: t('scriptDetail'), isolated: false, instanceId: '' };
   const instanceId = String(step.agentInstanceId || '').trim();
   if (step.role === 'defender') {
-    return { kind: 'defender', label: '执行方', description: '对抗编排中的执行与举证角色', isolated: Boolean(instanceId), instanceId };
+    return { kind: 'defender', label: t('defender'), description: t('defenderDetail'), isolated: Boolean(instanceId), instanceId };
   }
   if (step.role === 'attacker') {
-    return { kind: 'attacker', label: '挑战方', description: '对抗编排中的独立质疑角色', isolated: Boolean(instanceId), instanceId };
+    return { kind: 'attacker', label: t('attacker'), description: t('attackerDetail'), isolated: Boolean(instanceId), instanceId };
   }
   if (step.role === 'judge') {
-    return { kind: 'judge', label: '裁决方', description: '对抗编排中的独立裁决角色', isolated: Boolean(instanceId), instanceId };
+    return { kind: 'judge', label: t('judge'), description: t('judgeDetail'), isolated: Boolean(instanceId), instanceId };
   }
   if (step.provenance?.managedRole === 'standard-closer') {
-    return { kind: 'standard-closer', label: '标准收口', description: '标准模式下汇总结论并输出状态裁决', isolated: false, instanceId: '' };
+    return { kind: 'standard-closer', label: t('closer'), description: t('closerDetail'), isolated: false, instanceId: '' };
   }
-  return { kind: 'ordinary', label: '标准步骤', description: '不承担对抗角色的普通执行或验证步骤', isolated: false, instanceId: '' };
+  return { kind: 'ordinary', label: t('ordinary'), description: t('ordinaryDetail'), isolated: false, instanceId: '' };
 }
 
 function compactEdgeLabel(label: string, maxLength = 38): string {
@@ -138,10 +204,10 @@ function compactEdgeLabel(label: string, maxLength = 38): string {
   return `${normalized.slice(0, maxLength - 1)}…`;
 }
 
-function getVerdictEdgeLabel(verdict: string | undefined): string {
-  if (verdict === 'pass') return '通过';
-  if (verdict === 'conditional_pass') return '有条件';
-  if (verdict === 'fail') return '失败';
+function getVerdictEdgeLabel(verdict: string | undefined, t: StateDiagramTranslate): string {
+  if (verdict === 'pass') return t('pass');
+  if (verdict === 'conditional_pass') return t('conditional');
+  if (verdict === 'fail') return t('fail');
   return '';
 }
 
@@ -151,23 +217,23 @@ type TransitionEdgeLabelPart = {
   text: string;
 };
 
-function getTransitionRuleLabelPart(transition: StateTransition): TransitionEdgeLabelPart {
+function getTransitionRuleLabelPart(transition: StateTransition, t: StateDiagramTranslate): TransitionEdgeLabelPart {
   const verdict = transition.condition?.verdict;
-  const verdictLabel = getVerdictEdgeLabel(verdict);
+  const verdictLabel = getVerdictEdgeLabel(verdict, t);
   const condition = getConditionLabel(transition);
   const detail = String(transition.label || (condition !== '默认' ? condition : '') || transition.to || '').trim();
   return {
     verdict,
     verdictLabel,
-    text: compactEdgeLabel(detail || condition || '默认', 30),
+    text: compactEdgeLabel(detail || (condition !== '默认' ? condition : t('default')), 30),
   };
 }
 
-function getTransitionPathLabelParts(transitions: StateTransition[]): TransitionEdgeLabelPart[] {
+function getTransitionPathLabelParts(transitions: StateTransition[], t: StateDiagramTranslate): TransitionEdgeLabelPart[] {
   const seen = new Set<string>();
   const labels: TransitionEdgeLabelPart[] = [];
   for (const transition of transitions) {
-    const label = getTransitionRuleLabelPart(transition);
+    const label = getTransitionRuleLabelPart(transition, t);
     const signature = `${label.verdict || ''}:${label.text}`;
     if (!label.text || seen.has(signature)) continue;
     seen.add(signature);
@@ -581,6 +647,9 @@ interface StateMachineDiagramProps {
     currentState?: string | null;
   } | null;
   semanticsScope?: StateDiagramSemanticsScope;
+  includeSyntheticApproval?: boolean;
+  showLegend?: boolean;
+  translate?: StateDiagramTranslate;
 }
 
 // 自动布局算法：基于层次结构排列节点，优化空间利用
@@ -715,11 +784,11 @@ function isRollbackTransition(from: string, to: string, visitOrder: Map<string, 
 }
 
 // 自定义状态节点组件
-const stateDiagramJoinPolicyLabels: Record<string, string> = {
-  all: '等待全部',
-  any: '任一完成',
-  quorum: '达到数量',
-  manual: '人工确认',
+const stateDiagramJoinPolicyLabels: Record<string, StateDiagramCopyKey | undefined> = {
+  all: 'all',
+  any: 'any',
+  quorum: 'quorum',
+  manual: 'manual',
 };
 
 function getStateDiagramParallelGroup(step: any) {
@@ -783,8 +852,9 @@ export function getStateDiagramRerunStepKey(stateName: string, stepName: string)
 }
 
 function StateNode({ data }: any) {
+  const t = useContext(StateDiagramCopy);
   const { state, isInitial, isFinal, isCurrent, currentStep, activeSteps = EMPTY_ACTIVE_STEPS, completedSteps = EMPTY_COMPLETED_STEPS, failedSteps = EMPTY_FAILED_STEPS, scriptExecutions = EMPTY_SCRIPT_EXECUTIONS, agents, onStepClick, onScriptClick, onRerunFromStep, onForceTransition, isRunning, allowForceTransition, pendingHumanQuestion, semanticsScope = 'run', resolveRuntimeStep, currentState } = data;
-  const reviewMode = getStateDiagramReviewMode(state, semanticsScope);
+  const reviewMode = getStateDiagramReviewMode(state, semanticsScope, t);
   const isHumanCheckpoint = state.type === 'human-checkpoint';
   const isHumanApprovalState = state.name === '人工审查' || state.name === '__human_approval__';
   const isHumanHelpPending = pendingHumanQuestion?.source?.type === 'human-help'
@@ -813,7 +883,7 @@ function StateNode({ data }: any) {
   const renderStepPill = (step: any, idx: number, compact = false) => {
     const { isDone, isFailed, isRunningStep, isWaitingHumanHelp, isWaitingParallelApproval, scriptRecord } = getStepStatus(step);
     const agentTeam = getStateDiagramAgentTeam(agents, step?.agent);
-    const semantics = getStateDiagramStepSemantics(step);
+    const semantics = getStateDiagramStepSemantics(step, t);
     const isWaitingApproval = isWaitingHumanHelp || isWaitingParallelApproval;
     return (
       <div
@@ -906,9 +976,9 @@ function StateNode({ data }: any) {
           <div className="font-semibold text-xs">{state.name}</div>
         </div>
         <div className="flex gap-1">
-          {isInitial && <Badge variant="outline" className="text-[10px] px-1 py-0 bg-green-100 dark:bg-green-900">初始</Badge>}
-          {isFinal && <Badge variant="outline" className="text-[10px] px-1 py-0 bg-red-100 dark:bg-red-900">终止</Badge>}
-          {isHumanCheckpoint && <Badge variant="outline" className="text-[10px] px-1 py-0 border-amber-300 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100">人工审查</Badge>}
+          {isInitial && <Badge variant="outline" className="text-[10px] px-1 py-0 bg-green-100 dark:bg-green-900">{t('initial')}</Badge>}
+          {isFinal && <Badge variant="outline" className="text-[10px] px-1 py-0 bg-red-100 dark:bg-red-900">{t('final')}</Badge>}
+          {isHumanCheckpoint && <Badge variant="outline" className="text-[10px] px-1 py-0 border-amber-300 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100">{t('approval')}</Badge>}
           {reviewMode.mode ? (
             <Badge
               variant="outline"
@@ -921,11 +991,11 @@ function StateNode({ data }: any) {
               {reviewMode.label}
             </Badge>
           ) : null}
-          {isHumanHelpPending && <Badge variant="outline" className="text-[10px] px-1 py-0 border-amber-300 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100">人工客服</Badge>}
-          {isParallelManualJoinPending && <Badge variant="outline" className="text-[10px] px-1 py-0 border-amber-300 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100">并发确认</Badge>}
+          {isHumanHelpPending && <Badge variant="outline" className="text-[10px] px-1 py-0 border-amber-300 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100">{t('support')}</Badge>}
+          {isParallelManualJoinPending && <Badge variant="outline" className="text-[10px] px-1 py-0 border-amber-300 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100">{t('confirmParallel')}</Badge>}
           {isCurrent && (
             <Badge className={`text-[10px] px-1 py-0 ${isHumanApprovalState ? 'bg-amber-500 text-black' : 'bg-blue-500 text-white'}`}>
-              {isHumanApprovalState ? '等待处理' : '执行中'}
+              {isHumanApprovalState ? t('waiting') : t('running')}
             </Badge>
           )}
         </div>
@@ -939,12 +1009,12 @@ function StateNode({ data }: any) {
 
       {isHumanHelpPending ? (
         <div className="mb-1.5 rounded border border-amber-300 bg-amber-100 px-1.5 py-1 text-[10px] font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
-          等待人工客服回复
+          {t('waitingHelp')}
         </div>
       ) : null}
       {isParallelManualJoinPending ? (
         <div className="mb-1.5 rounded border border-amber-300 bg-amber-100 px-1.5 py-1 text-[10px] font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
-          等待并发人工确认
+          {t('waitingParallel')}
         </div>
       ) : null}
 
@@ -956,6 +1026,7 @@ function StateNode({ data }: any) {
             return renderStepPill(group.steps[0], groupIndex);
           }
           const mode = group.steps[0]?.concurrency?.joinPolicy?.mode || 'all';
+          const joinLabel = stateDiagramJoinPolicyLabels[mode];
           const groupStatus = group.steps.map((step) => getStepStatus(step));
           const hasRunningStep = groupStatus.some((item) => item.isRunningStep);
           const hasPendingApproval = groupStatus.some((item) => item.isWaitingHumanHelp || item.isWaitingParallelApproval);
@@ -970,9 +1041,9 @@ function StateNode({ data }: any) {
               <div className="mb-1 flex items-center justify-between gap-1 text-[9px] font-medium text-cyan-700 dark:text-cyan-300">
                 <span className="flex items-center gap-0.5">
                   <span className="material-symbols-outlined" style={{ fontSize: 10 }}>lan</span>
-                  并发
+                  {t('parallel')}
                 </span>
-                <span className="truncate text-muted-foreground">{stateDiagramJoinPolicyLabels[mode] || mode}</span>
+                <span className="truncate text-muted-foreground">{joinLabel ? t(joinLabel) : mode}</span>
               </div>
               <div className="grid grid-cols-2 gap-0.5">
                 {group.steps.map((step, idx) => renderStepPill(step, idx, true))}
@@ -985,7 +1056,7 @@ function StateNode({ data }: any) {
       {/* 人工审查节点：当前状态时显示可选跳转目标 */}
       {isHumanCheckpoint && isCurrent && allowForceTransition && onForceTransition && (
         <div className="mt-1.5 space-y-0.5">
-          <div className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold mb-0.5">人工审查待处理，请明确选择下一步：</div>
+          <div className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold mb-0.5">{t('approvalPending')}</div>
           {state.transitions && state.transitions.length > 0 ? (
             state.transitions.map((transition: any, idx: number) => (
               <button
@@ -998,7 +1069,7 @@ function StateNode({ data }: any) {
               </button>
             ))
           ) : (
-            <div className="text-[10px] text-gray-500">配置的转移规则为空</div>
+            <div className="text-[10px] text-gray-500">{t('noTransition')}</div>
           )}
         </div>
       )}
@@ -1350,6 +1421,9 @@ function StateMachineDiagramInner({
   supervisorFlow = EMPTY_SUPERVISOR_FLOW,
   pendingHumanQuestion,
   semanticsScope = 'run',
+  includeSyntheticApproval = true,
+  showLegend = true,
+  translate: t = defaultDiagramCopy,
 }: StateMachineDiagramProps) {
   const [selectedScript, setSelectedScript] = useState<{ stateName: string; step: WorkflowStep } | null>(null);
   const handleScriptClick = useCallback((stateName: string, step: WorkflowStep) => setSelectedScript({ stateName, step }), []);
@@ -1432,6 +1506,8 @@ function StateMachineDiagramInner({
       };
     });
 
+    if (!includeSyntheticApproval) return nodes;
+
     const avgX = nodes.length > 0 ? nodes.reduce((sum, n) => sum + n.position.x, 0) / nodes.length : 500;
     const maxY = nodes.length > 0 ? Math.max(...nodes.map(n => n.position.y)) : 200;
 
@@ -1472,7 +1548,7 @@ function StateMachineDiagramInner({
     });
 
     return nodes;
-  }, [states, agents, currentState, currentStep, activeSteps, completedSteps, failedSteps, scriptExecutions, handleScriptClick, handleStepClick, handleRerunFromStepClick, handleForceTransitionClick, isRunning, allowForceTransition, pendingHumanQuestion, semanticsScope, layoutPositions, resolveRuntimeStep]);
+  }, [states, agents, currentState, currentStep, activeSteps, completedSteps, failedSteps, scriptExecutions, handleScriptClick, handleStepClick, handleRerunFromStepClick, handleForceTransitionClick, isRunning, allowForceTransition, pendingHumanQuestion, semanticsScope, layoutPositions, resolveRuntimeStep, includeSyntheticApproval]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
 
@@ -1500,7 +1576,7 @@ function StateMachineDiagramInner({
     const nodesById = new Map(nodes.map((node) => [node.id, node]));
     const fallbackPositions = new Map(layoutPositions);
     const humanApprovalNode = nodesById.get('__human_approval__');
-    if (!humanApprovalNode) {
+    if (includeSyntheticApproval && !humanApprovalNode) {
       const avgX = states.length > 0
         ? Array.from(fallbackPositions.values()).reduce((sum, pos) => sum + pos.x, 0) / fallbackPositions.size
         : 500;
@@ -1661,7 +1737,7 @@ function StateMachineDiagramInner({
           zIndex: 0,
           data: {
             labelColor: CONFIG_EDGE_COLOR,
-            labelParts: getTransitionPathLabelParts(siblingTransitions),
+            labelParts: getTransitionPathLabelParts(siblingTransitions, t),
             labelOffset: 18,
             labelZIndex: 20,
             curveOffset: 0,
@@ -1681,7 +1757,7 @@ function StateMachineDiagramInner({
     }
 
     // 添加从需要人工审查的状态到人工审查节点的连线
-    for (const state of states) {
+    for (const state of includeSyntheticApproval ? states : []) {
       // 检查状态是否需要人工审查（通过 requireHumanApproval 或 humanApproval 字段）
       if ((state as any).requireHumanApproval || (state as any).humanApproval) {
         const edgeId = `${state.name}-__human_approval__`;
@@ -1737,7 +1813,7 @@ function StateMachineDiagramInner({
     return spaceTransitionEndpoints(spaceParallelTransitions(edges), (id) =>
       getNodeBounds(nodesById.get(id), fallbackPositions.get(id)),
     );
-  }, [states, currentState, showAllEdges, nodes, layoutPositions, executedTransitions, visitOrder]);
+  }, [states, currentState, showAllEdges, nodes, layoutPositions, executedTransitions, visitOrder, includeSyntheticApproval, t]);
 
   useEffect(() => {
     if (!initialFitDone.current) {
@@ -1872,41 +1948,41 @@ function StateMachineDiagramInner({
             onClick={() => setShowAllEdges(!showAllEdges)}
             className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 px-3 py-2 shadow-lg text-xs hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center gap-2"
           >
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+            <span aria-hidden="true" className="material-symbols-outlined" style={{ fontSize: 16 }}>
               {showAllEdges ? 'visibility' : 'visibility_off'}
             </span>
-            <span>{showAllEdges ? '隐藏未执行路径' : '显示所有路径'}</span>
+            <span>{showAllEdges ? t('hideUnused') : t('showAll')}</span>
           </button>
         </Panel>
 
         {/* 图例 */}
-        <Panel position="bottom-right">
-          <WorkflowGraphLegend className="border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+        {showLegend && <Panel position="bottom-right">
+          <WorkflowGraphLegend title={t('legend')} className="border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
             <div className="space-y-1">
-              <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-blue-500" /><span>当前状态</span></div>
-              <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full border-2 border-green-400" /><span>初始状态</span></div>
-              <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full border-2 border-red-400" /><span>终止状态</span></div>
-              <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full border-2 border-orange-400" /><span>人工检查点</span></div>
-              <div className="flex items-center gap-2"><span className="rounded border border-rose-300 bg-rose-100 px-1 text-[9px] font-semibold text-rose-800">{semanticsScope === 'run' ? '本次对抗' : '配置对抗'}</span><span>隔离角色编排</span></div>
-              <div className="flex items-center gap-2"><span className="rounded border border-slate-300 bg-slate-100 px-1 text-[9px] font-semibold text-slate-700">{semanticsScope === 'run' ? '本次标准' : '配置标准'}</span><span>普通步骤编排</span></div>
-              <div className="flex items-center gap-2"><span className="rounded border border-violet-300 bg-violet-100 px-1 text-[9px] font-semibold text-violet-800">独立</span><span>独立运行会话</span></div>
+              <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-blue-500" /><span>{t('currentState')}</span></div>
+              <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full border-2 border-green-400" /><span>{t('initialState')}</span></div>
+              <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full border-2 border-red-400" /><span>{t('finalState')}</span></div>
+              <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full border-2 border-orange-400" /><span>{t('checkpoint')}</span></div>
+              <div className="flex items-center gap-2"><span className="rounded border border-rose-300 bg-rose-100 px-1 text-[9px] font-semibold text-rose-800">{semanticsScope === 'run' ? t('runAdversarial') : t('configuredAdversarial')}</span><span>{t('isolatedRoles')}</span></div>
+              <div className="flex items-center gap-2"><span className="rounded border border-slate-300 bg-slate-100 px-1 text-[9px] font-semibold text-slate-700">{semanticsScope === 'run' ? t('runStandard') : t('configuredStandard')}</span><span>{t('ordinarySteps')}</span></div>
+              <div className="flex items-center gap-2"><span className="rounded border border-violet-300 bg-violet-100 px-1 text-[9px] font-semibold text-violet-800">{t('isolated')}</span><span>{t('isolatedSession')}</span></div>
               <div className="flex items-center gap-2">
                 <div className="h-[3px] w-8 rounded" style={{ background: `linear-gradient(90deg, ${getExecutionColor(0)}, ${getExecutionColor(0.5, 'light')}, ${getExecutionColor(1, 'light')})` }} />
-                <span>已执行路径</span>
+                <span>{t('executed')}</span>
               </div>
               {displayEdges.some((edge) => edge.data?.isRollback) && (
-                <div className="flex items-center gap-2"><div className="w-8 border-t-2 border-dashed" style={{ borderColor: getExecutionColor(0.5) }} /><span>回退</span></div>
+                <div className="flex items-center gap-2"><div className="w-8 border-t-2 border-dashed" style={{ borderColor: getExecutionColor(0.5) }} /><span>{t('rollback')}</span></div>
               )}
-              <div className="flex items-center gap-2"><div className="w-8 h-0.5 bg-gray-500" /><span>当前可用</span></div>
-              <div className="flex items-center gap-2"><div className="h-0 w-8 border-t-[2px] border-dashed border-gray-400 opacity-40" /><span>未使用路径</span></div>
+              <div className="flex items-center gap-2"><div className="w-8 h-0.5 bg-gray-500" /><span>{t('available')}</span></div>
+              <div className="flex items-center gap-2"><div className="h-0 w-8 border-t-[2px] border-dashed border-gray-400 opacity-40" /><span>{t('unused')}</span></div>
             </div>
             <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700 text-[10px] text-gray-500">
               {semanticsScope === 'run'
-                ? '提示：步骤角色和独立会话来自本次运行快照，不按步骤名称推断'
-                : '提示：当前仅展示原始配置；启动后将切换为本次运行快照'}
+                ? t('runHint')
+                : t('configurationHint')}
             </div>
           </WorkflowGraphLegend>
-        </Panel>
+        </Panel>}
       </ReactFlow>
       <WorkflowScriptExecutionDialog selection={selectedScript} records={scriptExecutions} onClose={() => setSelectedScript(null)} />
     </div>
@@ -1940,8 +2016,10 @@ function getConditionLabel(transition: StateTransition): string {
 // 主组件，用 ReactFlowProvider 包装
 export default function StateMachineDiagram(props: StateMachineDiagramProps) {
   return (
-    <ReactFlowProvider>
-      <StateMachineDiagramInner {...props} />
-    </ReactFlowProvider>
+    <StateDiagramCopy.Provider value={props.translate ?? defaultDiagramCopy}>
+      <ReactFlowProvider>
+        <StateMachineDiagramInner {...props} />
+      </ReactFlowProvider>
+    </StateDiagramCopy.Provider>
   );
 }

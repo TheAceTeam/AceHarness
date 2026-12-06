@@ -84,4 +84,15 @@ describe('model import merge', () => {
 
     expect(merged).toEqual([]);
   });
+
+  test('refreshes the advertised effort levels for an already imported Claude model', () => {
+    const models = mergeDetectedModelsForImport({
+      models: [{ value: 'claude-sonnet', label: 'Sonnet', costMultiplier: 1, endpoints: [], efforts: ['low'] }],
+      detectedModels: [{ modelId: 'claude-sonnet', efforts: ['low', 'high', 'high'] }],
+      engine: 'claude-code',
+    });
+
+    expect(models).toHaveLength(1);
+    expect(models[0]).toMatchObject({ efforts: ['low', 'high'], endpoints: ['anthropic'] });
+  });
 });

@@ -11,5 +11,5 @@
     "noEmit": true,
     "paths": { "@/*": ["../src/*"] }
   },
-  "include": ["*.ts", "*.tsx"]
+  "include": ["src"]
 }

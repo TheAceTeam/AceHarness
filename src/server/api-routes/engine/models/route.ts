@@ -32,7 +32,7 @@ function uniqueModels(models: DiscoveredModel[]): DiscoveredModel[] {
       name: current?.name || model.name || modelId,
       source: current?.source || model.source,
       recommended: Boolean(current?.recommended || model.recommended),
-      ...((model.efforts || current?.efforts) ? { efforts: model.efforts || current?.efforts } : {}),
+      ...((model.efforts || current?.efforts) ? { efforts: [...new Set([...(current?.efforts ?? []), ...(model.efforts ?? [])])] } : {}),
     });
   }
   return Array.from(byId.values());
@@ -48,11 +48,29 @@ function valuesFromUnknown(value: unknown): unknown[] {
   return [];
 }
 
-function addModel(target: DiscoveredModel[], seen: Set<string>, modelId: unknown, name?: unknown): void {
+function addModel(target: DiscoveredModel[], seen: Set<string>, modelId: unknown, name?: unknown, efforts?: string[]): void {
   const id = stringValue(modelId);
-  if (!id || seen.has(id)) return;
+  if (!id) return;
+  if (seen.has(id)) {
+    if (efforts?.length) {
+      const model = target.find((item) => item.modelId === id);
+      if (model) model.efforts = [...new Set([...(model.efforts ?? []), ...efforts])];
+    }
+    return;
+  }
   seen.add(id);
-  target.push({ modelId: id, name: stringValue(name) || id, source: 'acpx' });
+  target.push({ modelId: id, name: stringValue(name) || id, source: 'acpx', ...(efforts?.length ? { efforts } : {}) });
+}
+
+function choiceEfforts(choices: unknown): string[] {
+  return valuesFromUnknown(choices).map((value) => typeof value === 'string'
+    ? stringValue(value) : stringValue((value as Record<string, unknown> | null)?.value))
+    .filter((value) => value && value !== 'default');
+}
+
+function advertisedEfforts(model: Record<string, unknown>): string[] {
+  const meta = model._meta as { jetbrains?: { air?: { reasoningEfforts?: { values?: unknown } } } } | undefined;
+  return choiceEfforts(model.supportedEffortLevels ?? model.efforts ?? meta?.jetbrains?.air?.reasoningEfforts?.values);
 }
 
 function looksLikeModelConfigOption(option: Record<string, unknown>): boolean {
@@ -78,7 +96,7 @@ function extractModelsFromStatus(status: unknown): DiscoveredModel[] {
     }
     if (!item || typeof item !== 'object') continue;
     const model = item as Record<string, unknown>;
-    addModel(target, seen, model.modelId ?? model.value ?? model.id, model.name ?? model.label ?? model.title);
+    addModel(target, seen, model.modelId ?? model.value ?? model.id, model.name ?? model.label ?? model.title, advertisedEfforts(model));
   }
   for (const modelId of valuesFromUnknown(models?.availableModelIds)) {
     addModel(target, seen, modelId);
@@ -104,21 +122,24 @@ function extractModelsFromStatus(status: unknown): DiscoveredModel[] {
       }
       if (!choice || typeof choice !== 'object') continue;
       const item = choice as Record<string, unknown>;
-      addModel(target, seen, item.value ?? item.modelId ?? item.id ?? item.key, item.name ?? item.label ?? item.title ?? item.description);
+      addModel(target, seen, item.value ?? item.modelId ?? item.id ?? item.key,
+        item.name ?? item.label ?? item.title ?? item.description, advertisedEfforts(item));
     }
   }
-  const effortOption = configOptions.find((option) => option && typeof option === 'object'
-    && (option as Record<string, unknown>).id === 'reasoning_effort') as Record<string, unknown> | undefined;
-  const reasoningEfforts = valuesFromUnknown(effortOption?.options)
-    .map((choice) => typeof choice === 'string' ? choice : stringValue((choice as Record<string, unknown>)?.value))
-    .filter(Boolean);
+  const effortKeys = new Set(['reasoning_effort', 'effort', 'thought_level']);
+  const effortOption = configOptions.find((option) => {
+    if (!option || typeof option !== 'object') return false;
+    const { id, category, type } = option as Record<string, unknown>;
+    return type === 'select' && (effortKeys.has(stringValue(id)) || effortKeys.has(stringValue(category)));
+  }) as Record<string, unknown> | undefined;
+  const reasoningEfforts = choiceEfforts(effortOption?.options);
   const modelOption = configOptions.find((option) => option && typeof option === 'object'
     && (option as Record<string, unknown>).id === 'model') as Record<string, unknown> | undefined;
   const currentModelId = stringValue(modelOption?.currentValue ?? models?.currentModelId);
   const currentModel = target.find(model => model.modelId === currentModelId);
   // ACP options describe the selected model. Do not apply its effort choices
   // to every advertised model: older models can support a smaller set.
-  if (currentModel && reasoningEfforts.length) currentModel.efforts = reasoningEfforts;
+  if (currentModel && reasoningEfforts.length) currentModel.efforts ??= reasoningEfforts;
   return target;
 }
 

@@ -48,21 +48,33 @@ export interface EffortSliderProps {
   value: string;
   efforts: readonly string[];
   onValueChange: (value: string) => void;
+  onValueCommit?: (value: string) => void;
   className?: string;
+  disabled?: boolean;
 }
 
-export function EffortSlider({ value, efforts, onValueChange, className }: EffortSliderProps) {
+export function EffortSlider(props: EffortSliderProps) {
   const { t, locale } = useTranslations();
-  const levelsKey = JSON.stringify([...new Set(efforts)]);
-  const Slider = React.useMemo(() => createEffortSlider(JSON.parse(levelsKey), {
+  return <LocalizedEffortSlider {...props} locale={locale} strings={{
     effort: t('modelEfforts.label'), faster: t('modelEfforts.faster'), smarter: t('modelEfforts.smarter'),
     recommended: '', help: t('modelEfforts.help'), note: t('modelEfforts.note'),
-  }), [levelsKey, t]);
-  if (!efforts.length) return null;
-  return <Slider value={value || efforts[0]} onValueChange={onValueChange} lang={locale} className={className} />;
+  }} />;
 }
 
-function createEffortSlider(efforts: string[], strings: SliderStrings) {
+export function LocalizedEffortSlider({ value, efforts, onValueChange, onValueCommit, className, disabled,
+  locale, strings, labels }: EffortSliderProps & {
+  locale: string;
+  strings: SliderStrings;
+  labels?: Readonly<Record<string, string>>;
+}) {
+  const levelsKey = JSON.stringify([...new Set(efforts)]);
+  const Slider = React.useMemo(() => createEffortSlider(JSON.parse(levelsKey)), [levelsKey]);
+  if (!efforts.length) return null;
+  return <Slider value={value || efforts[0]} onValueChange={onValueChange} onValueCommit={onValueCommit}
+    lang={locale} strings={strings} labels={labels} className={className} disabled={disabled} />;
+}
+
+function createEffortSlider(efforts: string[]) {
 const EFFORT_LEVELS: readonly EffortLevelInfo[] = efforts.map(id => ({ id }));
 interface InternalEffortSliderProps extends Omit<
   React.ComponentProps<"div">,
@@ -74,12 +86,17 @@ interface InternalEffortSliderProps extends Omit<
   defaultValue?: EffortLevel;
 
   onValueChange?: (value: EffortLevel) => void;
+  onValueCommit?: (value: EffortLevel) => void;
 
   onValueInput?: (value: EffortLevel) => void;
 
   recommended?: EffortLevel;
 
   lang?: string;
+
+  strings: SliderStrings;
+
+  labels?: Readonly<Record<string, string>>;
 
   disabled?: boolean;
 }
@@ -89,9 +106,12 @@ function AnimatedEffortSlider({
   value,
   defaultValue = EFFORT_LEVELS[0].id,
   onValueChange,
+  onValueCommit,
   onValueInput,
   recommended = EFFORT_LEVELS[Math.floor((EFFORT_LEVELS.length - 1) / 2)].id,
   lang,
+  strings,
+  labels,
   disabled = false,
   className,
   ...props
@@ -379,7 +399,9 @@ function AnimatedEffortSlider({
     state.index = index;
     state.target = index;
     setLiveIndex(null);
-    setCommitted(EFFORT_LEVELS[index].id);
+    const effort = EFFORT_LEVELS[index].id;
+    setCommitted(effort);
+    onValueCommit?.(effort);
     loop.kick();
   }
 
@@ -416,7 +438,7 @@ function AnimatedEffortSlider({
           <LevelName
             ref={levelRef}
             index={shownIndex}
-            text={levelLabel(shownIndex, language)}
+            text={labels?.[EFFORT_LEVELS[shownIndex].id] ?? levelLabel(shownIndex, language)}
             reducedMotion={reducedMotion}
           />
           <button
@@ -470,7 +492,7 @@ function AnimatedEffortSlider({
           aria-valuemin={0}
           aria-valuemax={LAST}
           aria-valuenow={shownIndex}
-          aria-valuetext={levelLabel(shownIndex, language)}
+          aria-valuetext={labels?.[EFFORT_LEVELS[shownIndex].id] ?? levelLabel(shownIndex, language)}
           aria-disabled={disabled || undefined}
           data-dragging={dragging ? "" : undefined}
           data-ultra={lit ? "" : undefined}
@@ -529,7 +551,7 @@ function AnimatedEffortSlider({
             />
           </div>
         </div>
-        <div aria-hidden="true" className="relative h-[15px]">
+        <div aria-hidden="true" data-slot="effort-slider-caption" hidden={!strings.recommended} className="relative h-[15px]">
           <span
             ref={captionRef}
             className="absolute top-0 -translate-x-1/2 text-[11.5px] whitespace-nowrap text-muted-foreground"

@@ -1,3 +1,7 @@
+- id: agent-preset-registry
+  config:
+    default: aceflow-opc
+
 - insert:
     - id: aceflow
       name: dsh-plugin-aceflow

@@ -128,6 +128,7 @@ declare module 'acpx/runtime' {
     shutdown?(): Promise<void>;
     close(input: { handle: AcpRuntimeHandle; reason: string; discardPersistentState?: boolean }): Promise<void>;
     getStatus?(input: { handle: AcpRuntimeHandle; signal?: AbortSignal }): Promise<AcpRuntimeStatus>;
+    setModel?(input: { handle: AcpRuntimeHandle; model: string }): Promise<void>;
     setConfigOption?(input: { handle: AcpRuntimeHandle; key: string; value: string }): Promise<void>;
     [key: string]: unknown;
   }

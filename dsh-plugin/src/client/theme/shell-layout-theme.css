@@ -1,0 +1,117 @@
+/* ACEHarness chrome layered over DSH's native sidebar and panel components. */
+body[data-aceflow-palette='aceharness'] {
+  --af-shell-sidebar: var(--dsw-specific-sidebar-fill);
+  --af-shell-panel: var(--dsw-alias-bg-layer-1);
+  --af-shell-line: light-dark(#e3e0ee, #292f3d);
+  --af-shell-active: light-dark(#e9e4fc, #242a37);
+  --af-shell-focus: light-dark(#6547c5, #8f9fff);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.root'] {
+  color: var(--dsw-alias-label-primary);
+  background-color: var(--af-shell-sidebar);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'] :is(button, [role='button']),
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'] :is(button, [role='button']) {
+  border-radius: 9px;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'] :is(button, [role='button']):hover,
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'] :is(button, [role='button']):hover {
+  background-color: var(--dsw-alias-interactive-bg-hover);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'] :is(button, [role='button'])[aria-current='page'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'] :is(button, [role='button'])[data-active='true'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'] :is(button, [role='button'])[aria-current='page'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'] :is(button, [role='button'])[data-active='true'] {
+  color: var(--dsw-alias-label-primary);
+  background: linear-gradient(100deg, light-dark(#e8e2fa, #303849), light-dark(#efedf9, #252b39) 74%);
+  box-shadow: inset 2px 0 0 var(--af-shell-focus);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.content'] {
+  color: var(--dsw-alias-label-primary);
+  background:
+    radial-gradient(ellipse at 100% 0, rgb(113 136 211 / 8%), transparent 36%),
+    var(--af-shell-panel);
+  border-color: var(--af-shell-line);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.tab'] {
+  color: var(--dsw-alias-label-secondary);
+  border-color: transparent;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.tab']:hover {
+  color: var(--dsw-alias-label-primary);
+  background-color: var(--dsw-alias-interactive-bg-hover);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.tab'][aria-selected='true'],
+body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.tab'][data-state='active'] {
+  color: var(--dsw-alias-label-primary);
+  border-color: var(--af-shell-focus);
+  background-color: var(--af-shell-active);
+}
+
+body[data-aceflow-palette='aceharness'] [data-slot='conversation.session.header.actions'] {
+  border-color: var(--af-shell-line);
+}
+
+body[data-aceflow-palette='aceharness'] :is(button, [role='button'], a):focus-visible {
+  outline: 2px solid var(--af-shell-focus);
+  outline-offset: 2px;
+}
+
+body[data-aceflow-palette='aceharness'] :is([role='dialog'], [data-radix-popper-content-wrapper] > *) {
+  border-color: var(--af-shell-line);
+  background-color: var(--dsw-alias-bg-overlay);
+  box-shadow: 0 20px 64px light-dark(rgb(37 29 61 / 15%), rgb(0 0 0 / 38%)), 0 0 0 1px rgb(255 255 255 / 2%);
+}
+
+/* DSH 0.2 names the model-import dialog with the fetchDialog CSS module class. */
+[role='dialog'][class*='_fetchDialog'] {
+  width: min(520px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+[role='dialog'][class*='_fetchDialog'] [class*='_candidateToolbar'] {
+  flex-wrap: wrap;
+}
+
+[role='dialog'][class*='_fetchDialog'] > [class*='_footer_'] {
+  flex-wrap: wrap;
+}
+
+body[data-aceflow-palette='aceharness'] ::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+body[data-aceflow-palette='aceharness'] ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: light-dark(#c5bed6, #566176);
+  background-clip: padding-box;
+}
+
+body[data-aceflow-palette='aceharness'] ::-webkit-scrollbar-thumb:hover {
+  background: light-dark(#a69bbd, #71809c);
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-aceflow-palette='aceharness'] [data-slot='sidebar.panellist'] :is(button, [role='button']),
+  body[data-aceflow-palette='aceharness'] [data-slot='sidebar.left'] :is(button, [role='button']),
+  body[data-aceflow-palette='aceharness'] [data-slot='sidebar.right.pane.tab'] {
+    transition: none;
+  }
+}

@@ -8,7 +8,7 @@ export function useReducedMotion() {
 export function useLazyRef<T>(factory: () => T) {
   const ref = React.useRef<T | null>(null);
   if (ref.current === null) ref.current = factory();
-  return ref as React.RefObject<T>;
+  return ref as { current: T };
 }
 export function springStep(state: { position: number; velocity: number }, target: number, delta: number) {
   const steps = Math.max(1, Math.ceil(delta / (1 / 120)));

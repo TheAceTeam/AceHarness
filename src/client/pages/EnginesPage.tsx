@@ -34,6 +34,7 @@ import { useDashboardShellHeader } from '@/components/dashboard/DashboardShellHe
 import { modelEnginesSupportEngine, normalizeRuntimeEngineId } from '@/lib/models/engine-compatibility';
 import { mergeDetectedModelsForImport } from '@/lib/models/import-merge';
 import { getEngineMeta } from '@/lib/core/engine-metadata';
+import type { ModelOption } from '@/lib/core/models';
 import { getBuiltinAgentDefinition } from '@/lib/runtime-agent/agent-registry';
 import { ModelSelect } from '@/components/ModelSelect';
 import { cn } from '@/lib/core/utils';
@@ -48,14 +49,6 @@ import {
   useSaveModelsMutation,
   selectEngineDefaultModel,
 } from '@/client/query/engines';
-
-interface ModelOption {
-  value: string;
-  label: string;
-  costMultiplier: number;
-  engines?: string[];
-  endpoints: string[];
-}
 
 interface DetectedModel {
   efforts?: string[];
@@ -508,16 +501,17 @@ export default function EnginesPage({ routeSearch, onRouteSearchChange }: Engine
         toast('error', `检测失败: ${data.error}`);
         return;
       }
-      const existing = new Set(models.map(m => m.value));
-      const detected: DetectedModel[] = (data.models || []).map((m: any) => ({
+      const existing = new Map(models.map((model) => [model.value, model]));
+      const detected: DetectedModel[] = (data.models || []).map((m) => ({
         modelId: m.modelId,
         name: m.name,
         source: m.source,
         efforts: m.efforts,
         recommended: Boolean(m.recommended),
-        selected: !existing.has(m.modelId),
+        selected: !existing.has(m.modelId) || Boolean(m.efforts?.some((effort) =>
+          !existing.get(m.modelId)?.efforts?.includes(effort))),
         label: m.name || m.modelId,
-        costMultiplier: models.find(existingModel => existingModel.value === m.modelId)?.costMultiplier ?? 1,
+        costMultiplier: existing.get(m.modelId)?.costMultiplier ?? 1,
       }));
       setDetectedModels(detected);
       setShowImportDialog(true);

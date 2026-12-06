@@ -10,6 +10,7 @@ import {
   getSpriteAvatarName,
   resolveSpriteAvatarEntry,
   type AvatarCategoryId,
+  type AvatarSpriteEntry,
 } from '@/lib/avatar/sprite';
 import { cn } from '@/lib/core/utils';
 
@@ -20,9 +21,12 @@ interface AvatarPickerProps {
   seed?: string;
   spriteBackgroundImage?: string;
   tooltipClassName?: string;
+  categoryLabel?: (id: AvatarCategoryId, label: string) => string;
+  avatarName?: (entry: AvatarSpriteEntry) => string;
 }
 
-export default function AvatarPicker({ value, onChange, className, seed, spriteBackgroundImage, tooltipClassName }: AvatarPickerProps) {
+export default function AvatarPicker({ value, onChange, className, seed, spriteBackgroundImage, tooltipClassName,
+  categoryLabel = (_id, label) => label, avatarName = getSpriteAvatarName }: AvatarPickerProps) {
   const initialCategory = useMemo(() => {
     const entry = resolveSpriteAvatarEntry(value);
     return getAvatarCategoryForEntry(entry)?.id || AVATAR_PICKER_CATEGORIES[0]?.id || 'animals';
@@ -31,6 +35,7 @@ export default function AvatarPicker({ value, onChange, className, seed, spriteB
   const currentCategory = AVATAR_PICKER_CATEGORIES.find((category) => category.id === activeCategory)
     || AVATAR_PICKER_CATEGORIES[0];
   const selectedEntry = resolveSpriteAvatarEntry(value);
+  const currentLabel = categoryLabel(currentCategory.id, currentCategory.label);
 
   return (
     <div className={cn('flex min-h-0 flex-col gap-3', className)}>
@@ -48,7 +53,7 @@ export default function AvatarPicker({ value, onChange, className, seed, spriteB
                 : 'border-border bg-background text-muted-foreground hover:bg-muted'
             )}
           >
-            {category.label}
+            {categoryLabel(category.id, category.label)}
           </button>
         ))}
       </div>
@@ -57,7 +62,7 @@ export default function AvatarPicker({ value, onChange, className, seed, spriteB
         <div className="grid min-h-0 grid-cols-6 gap-2 overflow-x-hidden overflow-y-auto pr-1">
           {currentCategory.entries.map((entry) => {
             const avatar = buildSpriteAvatarValue(entry.sheetId, entry.index);
-            const name = getSpriteAvatarName(entry);
+            const name = avatarName(entry);
             const selected = selectedEntry?.sheetId === entry.sheetId && selectedEntry.index === entry.index;
 
             return (
@@ -66,7 +71,7 @@ export default function AvatarPicker({ value, onChange, className, seed, spriteB
                   <button
                     type="button"
                     onClick={() => onChange(avatar)}
-                    aria-label={`${currentCategory.label} · ${name}`}
+                    aria-label={`${currentLabel} · ${name}`}
                     aria-pressed={selected}
                     className={cn(
                       'h-12 w-12 overflow-hidden rounded-full border-2 transition-[border-color,box-shadow] duration-150 focus-visible:outline-none',
@@ -86,7 +91,7 @@ export default function AvatarPicker({ value, onChange, className, seed, spriteB
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className={cn('text-xs', tooltipClassName)}>
-                  {currentCategory.label} · {name}
+                  {currentLabel} · {name}
                 </TooltipContent>
               </Tooltip>
             );

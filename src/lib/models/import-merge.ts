@@ -26,7 +26,8 @@ export function mergeDetectedModelsForImport(input: {
     const modelId = String(detected.modelId || '').trim();
     if (!modelId) continue;
 
-    const endpoints = detected.endpoints ?? (engine === 'codex' ? ['openai'] : engine === 'claude' ? ['anthropic'] : []);
+    const endpoints = detected.endpoints ?? (engine === 'codex' ? ['openai']
+      : engine === 'claude' || engine === 'claude-code' ? ['anthropic'] : []);
     const existing = mergedMap.get(modelId);
     if (existing) {
       mergedMap.set(modelId, {

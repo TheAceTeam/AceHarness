@@ -1,0 +1,46 @@
+.af-deer-game-dialog[role='dialog'] {
+  width: min(664px, 100%);
+  max-height: 100%;
+}
+.af-deer-game-content { min-height: 0; overflow: auto; }
+.af-deer-game { display: grid; gap: 10px; min-width: 0; outline: none; }
+.af-deer-game-scores {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.af-deer-game-track {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid light-dark(#c2b9d0, #4c4169);
+  border-radius: 12px;
+  background: linear-gradient(180deg, light-dark(#d4e7ed, #181426), light-dark(#fcf9f0, #443168));
+  touch-action: manipulation;
+}
+.af-deer-game-track canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.af-deer-game-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  background: light-dark(#ffffff4d, #14102266);
+  color: var(--dsw-alias-label-primary);
+}
+.af-deer-game-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 28px;
+}
+.af-deer-game-controls p { margin: 0; font-size: 12px; color: var(--dsw-alias-label-secondary); }

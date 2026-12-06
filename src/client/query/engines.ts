@@ -68,6 +68,7 @@ export type ModelsSaveOption = {
 };
 
 export type DetectedEngineModel = {
+  efforts?: string[];
   modelId: string;
   name: string;
   source?: string;

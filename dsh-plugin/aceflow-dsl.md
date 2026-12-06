@@ -47,7 +47,7 @@ states:
 
 模板中的 `agent: dsh` 表示待分配角色。主 Agent 可以用 `aceflow_workflow_choices` 获取角色 ID 和 DSH 提供商，带 `provider` 调用时读取该提供商的模型与推理强度。缺少合适角色时先用 `aceflow_create_role` 保存角色。每个节点可用 `route: { provider, model, reasoningEffort }` 指定实际路由，`reasoningEffort` 可省略。旧定义省略 `route` 时会在审阅中显示当前 DSH 主会话的模型。
 
-分配完成后，主 Agent 用 `aceflow_workflow_draft` 在当前 DSH 主对话发起原生审阅。用户可以逐节点编辑并保存角色、模型和推理强度。继续后会看到锁定的最终配置，确认同意执行时 Host 才保存运行、派发任务并打开对应的工作流看板。
+分配完成后，主 Agent 用 `aceflow_workflow_draft` 提交定义。在工作流模式下，校验通过后 Host 保存运行、派发任务并打开对应的工作流看板。在标准模式手动发起工作流时，用户可在原生审阅中逐节点调整角色、模型和推理强度，确认最终配置后启动。运行中的人工审批由 DSL 的审批态控制。
 
 同一状态统一采用列表与并行组，或显式依赖。采用显式依赖时，省略 `dependsOn` 表示可从第一 Wave 开始。编译器按依赖层分配 Wave。每一 Wave 全部完成后进入下一 Wave，裁决步骤必须直接或间接依赖该状态的所有普通步骤。
 
