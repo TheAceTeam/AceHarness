@@ -1,0 +1,25 @@
+dsh-plugin/src/host/management.ts
+  s_ee9c573377f3da::t_655431375ab218 9,128-130,133-140,240
+dsh-plugin/src/host/native-agent.ts
+  s_ee9c573377f3da::t_55a5404172345f 148-158,192-202,206-207,209-212,215-222,229,237-245,274,286,297,301-309,311
+dsh-plugin/src/host/opc/opc-service.ts
+  s_ee9c573377f3da::t_d4b942f04d0543 7,22,159-160,163,170
+dsh-plugin/src/index.ts
+  s_ee9c573377f3da::t_6a06b2500b9541 119,122-123,142,144,202,221,232,236,238,243,251,257-258,261-262
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b786407e485cee0595ca67fa92534bf6df3b857c",
+  "prompts": {},
+  "sessions": {
+    "s_ee9c573377f3da": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23fe5-78cc-7473-ae9b-40595c5f1a83",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
