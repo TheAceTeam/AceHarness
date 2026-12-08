@@ -1,0 +1,352 @@
+dsh-plugin/src/client/workflow/workflow-live.ts
+  s_ee9c573377f3da::t_5cb2e526cb7ff6 9,31,154-155,170-173
+  s_ee9c573377f3da::t_560a812830d600 3,7-8,10-22,32,36-37,39,47,49,51-53,55-56,117-126,148-153,175-176
+dsh-plugin/aceflow-dsl.md
+  s_ee9c573377f3da::t_96de5a200a54fa 14-15,31-49,65,68-69,76
+  s_ee9c573377f3da::t_2eeccc446a7a57 16-22,66,78
+  s_ee9c573377f3da::t_45f613124845d5 74
+dsh-plugin/src/client/workflow/workflow-page.tsx
+  s_ee9c573377f3da::t_eb95f01a1d95a3 233-236,355,363
+  s_ee9c573377f3da::t_b45e2176bfc8fe 22,80-90,122,124-125,127-128,130-131,133-134,182,184-186,205,352-353,549,551-553,555,569
+  s_ee9c573377f3da::t_e2af7f18d00223 132,143-148,154-158,171,174
+  s_ee9c573377f3da::t_d2adba2896e2a9 248
+  s_ee9c573377f3da::t_4c42cffc902fe4 149-153,159-170,172-173,175-181,228-231
+  s_ee9c573377f3da::t_80927a82adbe48 310,342,350,358-362,364-366,554,561
+  s_ee9c573377f3da::t_ecd6372ee0fdf4 283-284
+  s_ee9c573377f3da::t_cb0058aa3b3a31 129,135-142
+  s_ee9c573377f3da::t_40be677255633e 251
+  s_ee9c573377f3da::t_60b94b9e19b381 21,91-121,123,550
+  s_ee9c573377f3da::t_4fbcd0bd84f569 2,16,542-544
+  s_ee9c573377f3da::t_738b17d3905765 343-347
+  s_ee9c573377f3da::t_8c200e2565365c 17,29
+  s_ee9c573377f3da::t_b0531b4e616e16 72,299,306-307,322,327-328,330-333,387-391,393-399,401-405,411-412,417,496,510,545-547
+  s_ee9c573377f3da::t_80d728c4448d2d 351,407
+  s_ee9c573377f3da::t_cdd18f01c61820 323-326,329,334-335
+  s_ee9c573377f3da::t_fa79fcd7dc684b 210-218,220-227,291,309,354,356-357,367-374,557-558
+  s_ee9c573377f3da::t_6ee27c11ea8e33 126,183,187,190-191,237,243-245,247,249-250,252-280,282
+dsh-plugin/src/host/workflow/langx-markdown.ts
+  s_ee9c573377f3da::t_c847463968853a 46,56,60,63
+  s_ee9c573377f3da::t_08a5dea2001ecd 1-45,47-55,57-59,61-62,64-135
+dsh-plugin/src/host/workflow/langx-workflow.ts
+  s_ee9c573377f3da::t_a5536f00d2c518 1-96,99-164,170-236
+  s_ee9c573377f3da::t_c6f998bf0a4dc9 97-98,165-169
+dsh-plugin/src/client/workflow/agent-progress.css
+  s_ee9c573377f3da::t_a1eb89560d58b4 31
+  s_ee9c573377f3da::t_c51bc60cfcf09a 36-51,57
+dsh-plugin/scripts/build.mjs
+  s_ee9c573377f3da::t_645865bdb2604a 21,161,164
+dsh-plugin/src/client/workflow/langx-editor.tsx
+  s_ee9c573377f3da::t_e7665f16101e9e 4
+  s_ee9c573377f3da::t_cb1d6cb6346ba1 3,5,79-94
+  s_ee9c573377f3da::t_51ad02016a8e22 1-2,6-31,33-78,95-97,100-115
+  s_ee9c573377f3da::t_1449f4971124f1 32
+  s_ee9c573377f3da::t_0a79437ece821c 98-99
+dsh-plugin/src/index.ts
+  s_ee9c573377f3da::t_a7ba61ee2003de 139,142-143,162,164,227,246,257,261,263,268,276,282-283,286-287
+  s_ee9c573377f3da::t_5f2adcfcc4805a 87,90,93-96,325,340-345,354-359
+  s_ee9c573377f3da::t_2a2202882fcfd7 14,28,254-255,293-295,299-309,313,316-323,326-328
+  s_ee9c573377f3da::t_a5ec766243aeaa 324
+  s_ee9c573377f3da::t_a57042e8752afd 29-32,110-112,127-130,292,297,371-372,379-403
+  s_ee9c573377f3da::t_1c69222ca9271d 15,174,179-183,296
+  s_ee9c573377f3da::t_fe3271b7a16fc1 113-116
+  s_ee9c573377f3da::t_9e3c6f37d3638b 222-225
+dsh-plugin/src/client/workflow/tasklist.css
+  s_ee9c573377f3da::t_2fc9837404d71e 1-116
+dsh-plugin/src/client/workflow/agent-progress.tsx
+  s_ee9c573377f3da::t_c51bc60cfcf09a 1,7,48-61
+  s_ee9c573377f3da::t_a1eb89560d58b4 45-46,62
+dsh-plugin/src/host/workflow/langx-workflow-guide.ts
+  s_ee9c573377f3da::t_1c69222ca9271d 1-2,14,87
+  s_ee9c573377f3da::t_cac63904daadca 3-13,15-86,88-91
+dsh-plugin/src/client/workflow/workflow-library.css
+  s_ee9c573377f3da::t_0fd9a6c47ef48e 87-88,94,98
+  s_ee9c573377f3da::t_2693e989b5b829 89-93,95-97,99-107,109-116
+  s_ee9c573377f3da::t_4261dc674c7012 108
+  s_ee9c573377f3da::t_41c7c3674c2ba2 66,74-76
+dsh-plugin/src/client/opc/opc-board.css
+  s_ee9c573377f3da::t_657c4a533a0bbf 31-32,34-41,59,101,154,178-196,207-210,213,215-218,220,223,237,284-285,309-313,315-318
+  s_ee9c573377f3da::t_6fbdf17d8835f3 124
+  s_ee9c573377f3da::t_f8ab285ff54880 128
+  s_ee9c573377f3da::t_4c76dd207a1e3e 30,129-153,155-177,197-206,211-212,214,219,283,314,319
+  s_ee9c573377f3da::t_d07b22bbf705e4 7-8,33,42-58,60-100,102-123,125-126,221-222,224-236,286-308,322-324,332,334
+dsh-plugin/src/client/roles/role-page.tsx
+  s_ee9c573377f3da::t_338ccfdf643dc2 4,70,101,118,135-136,150-158
+  s_27337c269e640c::t_8e88e2e9804e80 8-9,115
+  s_ee9c573377f3da::t_a2ea874be0b27b 55-68,143
+  s_ee9c573377f3da::t_d8dd3e322a9b59 19,96-99,142,144-145
+  s_ee9c573377f3da::t_f2e1d1284ac04b 124,138,146-149
+dsh-plugin/src/host/opc/opc-tool.ts
+  s_ee9c573377f3da::t_fe3271b7a16fc1 10,14-15
+  s_ee9c573377f3da::t_0df15b86f8e374 13
+  s_ee9c573377f3da::t_2490c3c2aa8e95 12,17-20,22,26-27
+dsh-plugin/package.json
+  s_ee9c573377f3da::t_6e8646f7a81004 67-73
+  s_ee9c573377f3da::t_548877608ccf3e 25
+  s_27337c269e640c::t_1be49a570d7444 57-59
+dsh-plugin/src/client/workflow/workflow.css
+  s_ee9c573377f3da::t_06aaf95428272c 217,220,237,239-240,269-274,276-283,285-286,288,291,293-294,306,309-311,357-363,367-376,378,381,383-387
+  s_ee9c573377f3da::t_e26771ad88263c 103-142
+  s_ee9c573377f3da::t_baa4fd98a7f326 210-216,218-219,221-236,238,241-268,275,284,287,289-290,292,295-305,307-308,312-330
+  s_ee9c573377f3da::t_29da8105b88f01 331-356,364-366,377,379-380,382
+dsh-plugin/src/client/sidebar/sidebar.css
+  s_ee9c573377f3da::t_a1eb89560d58b4 240
+dsh-plugin/src/host/workflow/workflow-turn.ts
+  s_ee9c573377f3da::t_d46c8cd9b1f0cd 24,33-40,48-50
+dsh-plugin/src/client/locales/zh.json
+  s_ee9c573377f3da::t_06c40764360540 174-175,234,236
+  s_ee9c573377f3da::t_d8dd3e322a9b59 69
+  s_ee9c573377f3da::t_24e3573a12110a 232-233
+  s_ee9c573377f3da::t_3a2588b9aa7f18 280
+  s_ee9c573377f3da::t_5f2adcfcc4805a 305,307-309
+  s_ee9c573377f3da::t_369360226a6f2a 215
+  s_ee9c573377f3da::t_08558a1d274c43 315-324
+  s_ee9c573377f3da::t_dceaee8460f380 325
+  s_ee9c573377f3da::t_d4b21df0385959 235
+  s_ee9c573377f3da::t_e96ce7855138cf 208-210
+  s_ee9c573377f3da::t_3b36a81894a73d 13
+  s_ee9c573377f3da::t_6a289f17a172be 184
+  s_ee9c573377f3da::t_e26771ad88263c 282-284
+  s_ee9c573377f3da::t_447f03513da34f 211-214,217-229
+  s_ee9c573377f3da::t_d012db5ef041f0 306
+  s_ee9c573377f3da::t_8af34eb80670a3 216
+dsh-plugin/src/host/management.ts
+  s_ee9c573377f3da::t_be0d5f781b6339 9,128-130,133-140,245
+  s_ee9c573377f3da::t_a2ea874be0b27b 217-221
+dsh-plugin/src/shared/types.ts
+  s_ee9c573377f3da::t_a2ea874be0b27b 36
+dsh-plugin/src/client/opc/opc-task-graph.tsx
+  s_ee9c573377f3da::t_c3e576c86208c7 13,21,26,32,111,122
+  s_ee9c573377f3da::t_a5e14c4458a083 6-12,16-19,23-25,27-29,35-46,71-75,115-118,125-127,130-134,137-141,143-146,148-157
+  s_ee9c573377f3da::t_87ae4a2f72dff9 14-15,22,30,33-34,47,78-80,85-87,90,93-94,96,98,101-104,108,110,113,123,136,142
+  s_ee9c573377f3da::t_7cf727b0675b88 52
+  s_ee9c573377f3da::t_d3c51a73183493 1,49-51,53-60,65
+  s_ee9c573377f3da::t_dceaee8460f380 2-5,20,31,48,61-64,66-70,76-77,81-84,88-89,91-92,95,97,99-100,105-107,109,112,114,119-121,124,128-129,135,147
+dsh-plugin/src/client/workflow/workflow-preview.tsx
+  s_ee9c573377f3da::t_ad2322ca0f820a 74,80,87
+  s_ee9c573377f3da::t_1a4dfda3aee45e 1-2,4-5,8-9,11-13,16-21,23-25,34-35,37-38,41-44,46-49,68-70,76,83,97
+  s_ee9c573377f3da::t_0af00d2a5965ff 3,7,50-67
+  s_ee9c573377f3da::t_8c200e2565365c 6,14-15,22,26,39-40,45,84-85,89-90
+  s_ee9c573377f3da::t_28c0e5c33ee97d 10,27-33,36,71-73,75,77-79,81-82,88,91-94,96
+  s_ee9c573377f3da::t_e142f28daaf784 86,95
+dsh-plugin/src/client/workflow/workflow-preview.css
+  s_ee9c573377f3da::t_4f1300ae564a8b 12-17
+  s_ee9c573377f3da::t_8c200e2565365c 27-28
+  s_ee9c573377f3da::t_a2d9b78b42ae34 1-11,18-26
+dsh-plugin/src/client/workflow/workflow-review.tsx
+  s_ee9c573377f3da::t_232a77a19526b2 3-4,53-56,65,67-71,217-218,242-245,257-265,270,273,278-281,283,302-321,324-325,328
+  s_ee9c573377f3da::t_4fbcd0bd84f569 13,49-50
+  s_ee9c573377f3da::t_8c200e2565365c 14,16,48
+  s_ee9c573377f3da::t_d012db5ef041f0 238,251,293-296,298-301
+dsh-plugin/src/client/opc/opc-board.tsx
+  s_ee9c573377f3da::t_f51aba40ca1eb1 58-61,64,66-67,69,71,75-77,82-87,89-96,98-101,103,134-137,139-140,147-151
+  s_ee9c573377f3da::t_fed2fdde03985a 1,129,142-143,146,152,214-215,229,247
+  s_ee9c573377f3da::t_aab1b65d5f3271 4,11,127-128,141,196,203,216-228,230-238,260
+  s_ee9c573377f3da::t_b1eea2db529b57 130-133,144
+  s_ee9c573377f3da::t_d288cbddfb417e 72,80
+  s_ee9c573377f3da::t_ab97c940aad2a3 8,266-267,276,278
+  s_ee9c573377f3da::t_f8ab285ff54880 9,13,17,194,204-213,248-251
+  s_ee9c573377f3da::t_799adc486abbf2 53-57,62-63,65,68,70,73-74,78-79,81,88,97,104,115,138,145
+dsh-plugin/src/host/workflow/workflow-dsl.ts
+  s_ee9c573377f3da::t_c84e34e6ac7e30 8-9,38-41,58,64,73-76,135,234,242-249
+  s_ee9c573377f3da::t_2c119e0111b3df 4,108,111-118,158,176,208,219,231,235-241
+dsh-plugin/src/host/native-agent.ts
+  s_ee9c573377f3da::t_7f060f495df24f 123,344-345
+  s_ee9c573377f3da::t_ae6c6e37d6febd 151-161,195-205,209-210,212-215,218-225,232,240-248,281,293,304,308-314,316,318
+  s_ee9c573377f3da::t_96de5a200a54fa 119-120,122,262
+  s_27337c269e640c::t_8a831e179577dd 121,343,346-347
+  s_ee9c573377f3da::t_a422411df972e0 259,269-272,315
+dsh-plugin/src/client/workflow/workflow-review.css
+  s_ee9c573377f3da::t_5f2adcfcc4805a 46-52,81-84
+  s_ee9c573377f3da::t_41c7c3674c2ba2 67
+dsh-plugin/src/host/workflow/workflow-service.ts
+  s_ee9c573377f3da::t_c84e34e6ac7e30 24-26,31-33,38-40
+  s_ee9c573377f3da::t_2c119e0111b3df 14-16,22,29,105,122
+  s_ee9c573377f3da::t_1c69222ca9271d 3,21,28,35
+  s_ee9c573377f3da::t_423fd1492187ba 209-210,212
+  s_ee9c573377f3da::t_8409427fb22a1d 2,5,80,83,101-102,109,121,159-165,211
+dsh-plugin/src/host/workflow/workflow-engine.ts
+  s_ee9c573377f3da::t_aa5be0c95007d5 6,33-34,42-56,338,360-361,366
+  s_ee9c573377f3da::t_a422411df972e0 7,40-41,90,487-518,667
+  s_ee9c573377f3da::t_2c119e0111b3df 39,336-337
+dsh-plugin/src/client/roles/management.css
+  s_ee9c573377f3da::t_3b36a81894a73d 87,91,112,117-121,126,222-223
+  s_ee9c573377f3da::t_889a9167de5a21 24-26,206-207
+  s_ee9c573377f3da::t_438fcff77017dc 124
+  s_ee9c573377f3da::t_a0face9d7003ca 58,208
+  s_ee9c573377f3da::t_f9652f3131708b 128-153,156-199,201,203
+dsh-plugin/src/client/sidebar/sidebar.tsx
+  s_ee9c573377f3da::t_c51bc60cfcf09a 14,158
+  s_ee9c573377f3da::t_e642343a92392d 122-124
+  s_ee9c573377f3da::t_a1eb89560d58b4 120-121,125,129-131,210-213
+dsh-plugin/src/client/workflow/tasklist-records.tsx
+  s_ee9c573377f3da::t_2fc9837404d71e 1-63
+dsh-plugin/src/shared/workflow-mode.ts
+  s_ee9c573377f3da::t_a422411df972e0 14
+dsh-plugin/src/host/agent-activity.ts
+  s_ee9c573377f3da::t_b6b0673e6967e4 1,13-24,28,34,36,72-77,79
+dsh-plugin/src/client/composer/composer-model-picker.tsx
+  s_ee9c573377f3da::t_0465476c46837d 45-52,56,72,82,92-111,129,140-141,168-171,186,203,214-221,246-258,276,394,406
+  s_ee9c573377f3da::t_dd439968b0279e 21,25-27,81,83-91,112-113,152-153,155,157,188,222,344-346
+dsh-plugin/src/client/sidebar/board-guides.tsx
+  s_ee9c573377f3da::t_00229e9604e6be 1-178
+dsh-plugin/src/host/workflow/workflow-mode.ts
+  s_ee9c573377f3da::t_0a5c1154fa24df 3,85-87
+  s_ee9c573377f3da::t_1c69222ca9271d 84
+  s_ee9c573377f3da::t_73b60d327b1862 26-28,32-33,72-73,83,88
+  s_ee9c573377f3da::t_6c9ddaeb3c92fc 29-31,75
+dsh-plugin/src/client/workflow/workflow-library-view.tsx
+  s_ee9c573377f3da::t_232fcb255a2960 244,309,320,375,396
+  s_ee9c573377f3da::t_ac84c8992bb063 9,31,237,334-335
+  s_ee9c573377f3da::t_df42bb094653e3 386-391
+  s_ee9c573377f3da::t_8c200e2565365c 41-44,47,286,385
+  s_ee9c573377f3da::t_8aeb16cd1e970c 98-106,111,121,126,129-131,151,153
+  s_ee9c573377f3da::t_228b82d7e327b0 127-128,132
+  s_ee9c573377f3da::t_4363c2fda81b76 3,10-15,22-27,30
+  s_ee9c573377f3da::t_cb3d18279281b4 66,71,93-97
+  s_ee9c573377f3da::t_7b9e287b96ffd8 110,137,140,208,221
+  s_ee9c573377f3da::t_ce19ddd347ffb0 112,115,122-123
+  s_ee9c573377f3da::t_8e3dca6f8c928e 227-228,296,299,318,343,352,374,378-379,392
+  s_ee9c573377f3da::t_a237e558c42904 4
+  s_ee9c573377f3da::t_2496d0aa92c0ba 236,239-243,259-266,304-308,310-317,319,321-333,344,353,376-377,395,397-401
+  s_ee9c573377f3da::t_579725f23ab6f4 247
+  s_ee9c573377f3da::t_029ae9a113420f 78,216-217
+  s_ee9c573377f3da::t_dac6e2e8a54fac 147,152,154-158
+  s_ee9c573377f3da::t_1d96854fcece17 200
+  s_ee9c573377f3da::t_905ab4839f0b40 16,182-186
+  s_ee9c573377f3da::t_acdf146797ce5a 67-70,72-77,79-92,107-109,113-114,116-120,124-125,133-136,138-139,141-146,148-150,159-181,187-199,201,209-215,218-220,222-226
+  s_ee9c573377f3da::t_6a5917a1f5412c 202-207
+dsh-plugin/src/shared/agent-activity.ts
+  s_ee9c573377f3da::t_b6b0673e6967e4 1-3,5-6
+dsh-plugin/src/client/roles/role-selector.tsx
+  s_ee9c573377f3da::t_98df9140988f6a 15,20-21
+dsh-plugin/src/client/locales/en.json
+  s_ee9c573377f3da::t_646288d97323fc 216
+  s_ee9c573377f3da::t_d8dd3e322a9b59 69
+  s_ee9c573377f3da::t_34f474c4ce2673 215
+  s_ee9c573377f3da::t_3a2588b9aa7f18 280
+  s_ee9c573377f3da::t_6a289f17a172be 184
+  s_ee9c573377f3da::t_08558a1d274c43 315-324
+  s_ee9c573377f3da::t_8f9ed950199117 235
+  s_ee9c573377f3da::t_d012db5ef041f0 306
+  s_ee9c573377f3da::t_3b36a81894a73d 13
+  s_ee9c573377f3da::t_5f2adcfcc4805a 305,307-309
+  s_ee9c573377f3da::t_e26771ad88263c 282-284
+  s_ee9c573377f3da::t_e7278f04500371 211-214,217-229
+  s_ee9c573377f3da::t_dceaee8460f380 325
+  s_ee9c573377f3da::t_24e3573a12110a 232-233
+  s_ee9c573377f3da::t_29b47fabaef657 174-175,234,236
+  s_ee9c573377f3da::t_350d8112c3fae1 208-210
+dsh-plugin/src/host/opc/opc-service.ts
+  s_ee9c573377f3da::t_dd60806d6b58d7 4,8,13,40,42-44,46,48,52,54-56,61,64-66,81-99,102,104,109-110,118,121,123,150,167,171,190,202,208,213,244-247,256-259
+  s_ee9c573377f3da::t_fe3271b7a16fc1 9,105-108
+  s_ee9c573377f3da::t_8bf245186f956b 7,24,195,199,207
+  s_ee9c573377f3da::t_b6b0673e6967e4 23,192-193,196,216-217
+  s_ee9c573377f3da::t_0df15b86f8e374 101,103,142
+dsh-plugin/cordis.patch.yml
+  s_ee9c573377f3da::t_4b9546a379ae54 3-5
+dsh-plugin/src/client/roles/role-avatar.tsx
+  s_ee9c573377f3da::t_645865bdb2604a 39,44
+  s_ee9c573377f3da::t_8c77f7781c0b62 2-3,6-9,16-19,23,27-28,34,38,40-43,45-78
+dsh-plugin/src/client/composer/composer-model-picker.css
+  s_ee9c573377f3da::t_b1857aaba14e91 177-184,189
+  s_ee9c573377f3da::t_002f7029862416 97
+dsh-plugin/src/shared/tasklist-types.ts
+  s_ee9c573377f3da::t_563a6ccbe46473 6-16
+  s_ee9c573377f3da::t_826928154ac3ff 1-5
+dsh-plugin/src/host/workflow/workflow-source.ts
+  s_ee9c573377f3da::t_b737d48aa85fc7 30-34,65,71,89-92
+  s_ee9c573377f3da::t_f512c92c3710a0 1-2,6,96-156,169
+  s_ee9c573377f3da::t_e1283aaa89d375 4-5,7-29,35-64,66-70,72-77,80,84-88,93-95,161-165,167
+  s_ee9c573377f3da::t_aa5be0c95007d5 3,157-160,166,168
+  s_ee9c573377f3da::t_9bdcc18d3310db 78-79,81-83
+dsh-plugin/scripts/dev.mjs
+  s_ee9c573377f3da::t_645865bdb2604a 65
+dsh-plugin/src/host/web.ts
+  s_ee9c573377f3da::t_2490c3c2aa8e95 7-8,76,120,142,144,147
+  s_ee9c573377f3da::t_fee18f2fe79a20 143,145-146,161-162
+dsh-plugin/src/shared/workflow-types.ts
+  s_ee9c573377f3da::t_826928154ac3ff 2,40
+  s_ee9c573377f3da::t_563a6ccbe46473 17-19,39,129-130,140,168
+  s_ee9c573377f3da::t_f23aa51cf6c065 211,216-227
+  s_ee9c573377f3da::t_aa5be0c95007d5 154,207,209-210,212-215
+dsh-plugin/src/host/tasklist.ts
+  s_ee9c573377f3da::t_563a6ccbe46473 31-35,37-52
+  s_ee9c573377f3da::t_c35f15b352b717 36
+  s_ee9c573377f3da::t_826928154ac3ff 1-30
+dsh-plugin/src/shared/opc-types.ts
+  s_ee9c573377f3da::t_563a6ccbe46473 3,33-38
+dsh-plugin/src/client/modules.d.ts
+  s_ee9c573377f3da::t_232a77a19526b2 37-39
+  s_ee9c573377f3da::t_051e7dc316b620 40-46
+  s_ee9c573377f3da::t_be68c42af82f60 34,47-49
+dsh-plugin/src/host/workflow/workflow-library.ts
+  s_ee9c573377f3da::t_417457b74a8020 5,51,124
+  s_ee9c573377f3da::t_9be27da5034bd9 193
+  s_ee9c573377f3da::t_1453f01c0e8adf 6,213
+  s_ee9c573377f3da::t_df9542976bd26d 4,7,10-11,40-50,52-118,123,125-126,183,212,214-215,217-249,252-280
+  s_ee9c573377f3da::t_8409427fb22a1d 8,15,142-143,194,204
+  s_ee9c573377f3da::t_70928e0b6744fa 216,250-251
+dsh-plugin/src/client/roles/role-editor-modal.tsx
+  s_ee9c573377f3da::t_af308cc461334f 1-14,16-42,44-89,91-94,96-110
+  s_ee9c573377f3da::t_51ed0739fd7745 15
+  s_ee9c573377f3da::t_98df9140988f6a 43,95
+  s_ee9c573377f3da::t_889a9167de5a21 90
+dsh-plugin/src/client/index.tsx
+  s_ee9c573377f3da::t_6a289f17a172be 30,32-33,275
+  s_ee9c573377f3da::t_d7a1296b43446f 31,110,246,261
+  s_ee9c573377f3da::t_0849d0e9e98858 23,219-220,224-237,239-245,247-249,255
+  s_ee9c573377f3da::t_b20367490c9d22 221-223,238
+  s_ee9c573377f3da::t_cf75a257099167 21,60,118,121,276,297-301,339,345-348
+dsh-plugin/src/client/langx/compiler.ts
+  s_ee9c573377f3da::t_50503d54a39f41 1-37
+dsh-plugin/src/client/langx/core/types.ts
+  s_ee9c573377f3da::t_da67ed5b2f8cce 1-222
+dsh-plugin/src/client/langx/fsm/emitter.ts
+  s_ee9c573377f3da::t_fc88c818782024 1-763
+dsh-plugin/src/client/langx/fsm/integrity.ts
+  s_ee9c573377f3da::t_62eccdeaa2c6d8 1-314
+dsh-plugin/src/client/langx/highlight/monaco.ts
+  s_ee9c573377f3da::t_317f3759872da1 1-145
+dsh-plugin/src/client/langx/lsp/service.ts
+  s_ee9c573377f3da::t_0635b6a462fe2d 1-475
+dsh-plugin/src/client/langx/markdown/bind.ts
+  s_ee9c573377f3da::t_c5ba1f55404046 1-285
+dsh-plugin/src/client/langx/type/ast.ts
+  s_ee9c573377f3da::t_3180b633be7257 1-19
+dsh-plugin/src/client/langx/type/format.ts
+  s_ee9c573377f3da::t_7432c867c11c27 1-17
+dsh-plugin/src/client/langx/type/parser.ts
+  s_ee9c573377f3da::t_b7f49426c8633b 1-148
+dsh-plugin/src/client/langx/type/prelude.ts
+  s_ee9c573377f3da::t_bb33b1d4802007 1-180
+dsh-plugin/src/client/langx/type/relations.ts
+  s_ee9c573377f3da::t_5e10c54961d2c4 1-72
+dsh-plugin/src/client/langx/type/solver.ts
+  s_ee9c573377f3da::t_38ee3c5ad298a9 1-312
+dsh-plugin/src/client/langx/type/tokens.ts
+  s_ee9c573377f3da::t_a151fcf6a0337a 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "508666b1905063767df4d080793118068d371e56",
+  "prompts": {},
+  "sessions": {
+    "s_27337c269e640c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a23fe5-78cc-7473-ae9b-40595c5f1a83",
+        "model": "unknown"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    },
+    "s_ee9c573377f3da": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23fe5-78cc-7473-ae9b-40595c5f1a83",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
