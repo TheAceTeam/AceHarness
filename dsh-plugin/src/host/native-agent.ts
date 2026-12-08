@@ -116,8 +116,11 @@ export interface NativeRolePromptContext {
 
 const verdictSchema = {
   type: 'object',
-  properties: { verdict: { type: 'string', enum: ['pass', 'conditional_pass', 'fail'] } },
-  required: ['verdict'],
+  properties: {
+    verdict: { type: 'string', enum: ['pass', 'conditional_pass', 'fail'] },
+    evidence: { type: 'string', description: 'Nonempty summary of observed checks, outcomes, and any remaining validation gaps.' },
+  },
+  required: ['verdict', 'evidence'],
   additionalProperties: false,
 } as const;
 
@@ -143,6 +146,17 @@ export async function listNativeSkills(
   if (!catalog) return [];
   const { skills } = await catalog.list({ sessionId }, signal);
   return skills.map(({ name, description, modelInvocable }) => ({ name, description, modelInvocable }));
+}
+
+export async function listInvocableNativeSkills(
+  ctx: NativeCatalogContext,
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<NativeSkill[]> {
+  signal?.throwIfAborted();
+  const skills = await listNativeSkills(ctx, sessionId, signal).catch(() => []);
+  signal?.throwIfAborted();
+  return skills.filter(({ modelInvocable }) => modelInvocable);
 }
 
 async function resolveNativeAgent(ctx: NativeExecutionContext, parentSessionId: string): Promise<NativeAgent> {
@@ -178,26 +192,44 @@ export async function disableNativeTeamForWorkflow(
   if (team.isEnabled(agent)) await team.setEnabled(agent, false, signal);
 }
 
-export function skillInstructions(skills: readonly string[] | undefined): string | undefined {
-  if (!skills?.length) return;
-  return `开始任务前，用 DSH 的 skill 工具按名称加载这些技能：${skills.map((name) => JSON.stringify(name)).join('、')}。`;
+async function skillInstructions(
+  catalog: NativeCatalogContext,
+  sessionId: string,
+  configured: readonly string[] | undefined,
+  signal?: AbortSignal,
+): Promise<string | undefined> {
+  if (!configured?.length) return;
+  const available = new Set((await listInvocableNativeSkills(catalog, sessionId, signal)).map(({ name }) => name));
+  const skills = configured.filter((name) => available.has(name));
+  if (!skills.length) return;
+  return `开始任务前，用 DSH 的 skill 工具加载当前会话目录中列出的角色技能：${skills.map((name) => JSON.stringify(name)).join('、')}。`;
 }
 
 export function registerNativeRolePrompt(
-  ctx: NativeRolePromptContext,
+  ctx: NativeRolePromptContext & NativeExecutionContext,
+  catalog: NativeCatalogContext,
   resolveSelectedRole: (sessionId: string) => Promise<NativeRole | undefined>,
-  isCoordinator: (agent: NativeAgent) => boolean = () => false,
-): unknown {
-  return ctx.on('system-prompt/assemble', async (_presentation, { agent, signal }, next) => {
+  isCoordinator: (agent: NativeAgent) => boolean,
+): NativeChildRunner {
+  const delegatedSkills = new Map<string, readonly string[]>();
+  ctx.on('system-prompt/assemble', async (_presentation, { agent, signal }, next) => {
     const presentation = await next();
     if (!agent) return presentation;
+    const delegated = delegatedSkills.get(agent.id);
+    if (delegated) {
+      const instructions = await skillInstructions(catalog, agent.id, delegated, signal);
+      return instructions ? {
+        ...presentation,
+        sections: [...presentation.sections, { name: 'aceflow:role-skills', text: instructions, interpolate: false }],
+      } : presentation;
+    }
     const role = await resolveSelectedRole(agent.id);
     signal?.throwIfAborted();
     if (!role) return presentation;
     const instructions = [
       `当前会话的 AceFlow 主角色：${role.name}。`,
       role.systemPrompt,
-      isCoordinator(agent) ? undefined : skillInstructions(role.skills),
+      isCoordinator(agent) ? undefined : await skillInstructions(catalog, agent.id, role.skills, signal),
     ]
       .filter(Boolean).join('\n\n');
     return {
@@ -205,6 +237,15 @@ export function registerNativeRolePrompt(
       sections: [...presentation.sections, { name: 'aceflow:role', text: instructions, interpolate: false }],
     };
   });
+  return async (spec, bindSession, skills) => {
+    if (!skills?.length) return runNativeChild(ctx, spec, bindSession);
+    delegatedSkills.set(spec.childId, skills);
+    try {
+      return await runNativeChild(ctx, spec, bindSession);
+    } finally {
+      delegatedSkills.delete(spec.childId);
+    }
+  };
 }
 
 export async function resolveInheritedWorkflowModel(ctx: NativeExecutionContext, sessionId: string): Promise<NativeSelection> {
@@ -215,17 +256,20 @@ export async function resolveInheritedWorkflowModel(ctx: NativeExecutionContext,
 
 function buildPrompt(input: WorkflowStepContext, role: NativeRole): string {
   const instructions = [
-    '执行工作流当前节点，并在完成后汇报结果及后续节点所需信息。',
+    '在当前节点的范围内工作并遵守已确认的设计锁。汇报交付物、实际验收证据及后续节点所需信息。标明未验证的内容和实际遇到的阻塞。',
     `角色：${role.name}`,
     role.systemPrompt,
-    skillInstructions(role.skills),
-    input.step.output === 'verdict' && '检查工作结果后调用 structured_output，返回 verdict。取值 pass、conditional_pass 或 fail。',
+    input.step.output === 'verdict' && '逐条核对验收条件后调用 structured_output。verdict 取值 pass、conditional_pass 或 fail。evidence 应列出实际检查、结果以及剩余验证缺口。',
   ].filter(Boolean).join('\n\n');
   const work = {
     objective: input.objective,
     state: input.stateId,
     step: input.step.id,
     task: input.step.task,
+    scope: input.step.scope,
+    deliverable: input.step.deliverable,
+    acceptance: input.step.acceptance,
+    designLocks: input.designLocks,
     previousDecision: input.decision,
     previousResults: input.previous.map(({ stateId, stepId, output }) => ({ stateId, stepId, output })),
   };
@@ -234,6 +278,7 @@ function buildPrompt(input: WorkflowStepContext, role: NativeRole): string {
 
 export function createNativeExecutor(
   ctx: NativeExecutionContext,
+  runChild: NativeChildRunner,
   presetOf: (agent: NativeAgent) => string | undefined = () => undefined,
   trackActivity?: (id: string) => () => void,
 ): (input: WorkflowStepContext) => Promise<WorkflowStepResult> {
@@ -245,7 +290,7 @@ export function createNativeExecutor(
     const preset = presetOf(parent);
     const childId = randomUUID();
     const untrack = trackActivity?.(childId);
-    return runNativeChild(ctx, {
+    return runChild({
       provider: 'spawn', childId,
       parent,
       cwd: input.cwd,
@@ -256,13 +301,21 @@ export function createNativeExecutor(
       agentPreset: preset === workflowPresetId || preset === opcPresetId ? 'standard' : undefined,
       agentOptions: { ...input.step.route, reasoningEffort: input.step.route.reasoningEffort },
       outputSchema: input.step.output === 'verdict' ? verdictSchema : undefined,
-    }, input.bindSession).finally(untrack);
+    }, input.bindSession, role.skills).finally(untrack);
   };
 }
 
-export async function runNativeChild(
+type NativeChildSpec = Parameters<NativeExecutionContext['subagents']['startActivation']>[0];
+
+export type NativeChildRunner = (
+  spec: NativeChildSpec & { childId: string },
+  bindSession: (id: string) => Promise<void>,
+  skills: readonly string[] | undefined,
+) => Promise<WorkflowStepResult>;
+
+async function runNativeChild(
   ctx: NativeExecutionContext,
-  spec: Parameters<NativeExecutionContext['subagents']['startActivation']>[0],
+  spec: NativeChildSpec,
   bindSession: (id: string) => Promise<void>,
 ): Promise<WorkflowStepResult> {
     const { signal } = spec;
@@ -287,6 +340,11 @@ export async function runNativeChild(
       }
       if (spec.outputSchema) {
         if (result.structured === undefined) throw new Error('DSH 子会话未提交结构化裁决');
+        const structured = result.structured;
+        if (!structured || typeof structured !== 'object' || !('evidence' in structured) ||
+            typeof structured.evidence !== 'string' || !structured.evidence.trim()) {
+          throw new Error('结构化裁决的 evidence 须包含实际验收证据');
+        }
         return { output: JSON.stringify(result.structured), sessionId: activation.childId };
       }
       const output = result.output.map((item) => item.type === 'text' ? item.text ?? '' : '').filter(Boolean).join('\n');

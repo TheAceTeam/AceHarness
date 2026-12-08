@@ -6,7 +6,7 @@ import { parse } from 'yaml';
 import { defaultRoleAvatar, isRoleAvatarId, MAX_BODY } from '../shared/types.js';
 import type { Model, Role, RoleDraft, Snapshot } from '../shared/types.js';
 import { normalizeRoleCategory } from '../shared/role-categories.js';
-import { listNativeModels, listNativeSkills } from './native-agent.js';
+import { listInvocableNativeSkills, listNativeModels, listNativeSkills } from './native-agent.js';
 import type { NativeCatalogContext } from './native-agent.js';
 
 interface Registry {
@@ -125,10 +125,19 @@ export function createManagement(
     return saved;
   }
 
-  async function createWorkflowRole(input: RoleDraft): Promise<Role> {
+  const listRoleSkills = (sessionId: string, signal?: AbortSignal) => listInvocableNativeSkills(native, sessionId, signal);
+
+  async function createWorkflowRole(input: RoleDraft, sessionId: string, signal: AbortSignal): Promise<Role> {
     const role = normalizeRole(input);
     if (!role.avatar) throw new Error('Choose an avatar from sprite:group1:0 through sprite:group1:99.');
-    return change((state) => storeRole(state, role));
+    if (role.skills?.length) {
+      const available = new Set((await listRoleSkills(sessionId, signal)).map(({ name }) => name));
+      role.skills = role.skills.filter((name) => available.has(name));
+    }
+    return change((state) => {
+      signal.throwIfAborted();
+      return storeRole(state, role);
+    });
   }
 
   async function snapshot(): Promise<Snapshot> {
@@ -205,6 +214,11 @@ export function createManagement(
     if (action === 'deleteRole') {
       return deleteRole(field(input.id, '角色 ID', 160));
     }
+    if (action === 'createRole') {
+      const role = record(input.role) as unknown as RoleDraft;
+      const sessionId = typeof input.sessionId === 'string' ? input.sessionId : '';
+      return createWorkflowRole(role, sessionId, signal ?? new AbortController().signal);
+    }
     await change((state) => {
       switch (action) {
         case 'saveRole': {
@@ -228,6 +242,6 @@ export function createManagement(
 
   return {
     dispatch, getRole, getSelectedRole, listWorkflowRoles, resolveWorkflowRoles, createWorkflowRole, deleteRole,
-    listWorkflowProviders, listWorkflowModels, validateWorkflowModel,
+    listRoleSkills, listWorkflowProviders, listWorkflowModels, validateWorkflowModel,
   };
 }

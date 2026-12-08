@@ -1,4 +1,4 @@
-import { activityExcerpt, type AgentActivity, type AgentActivityUpdate } from '../shared/agent-activity.js';
+import { activityExcerpt, type AgentActivity, type AgentActivityUpdate, type AgentChecklist } from '../shared/agent-activity.js';
 import type { NativeAgent } from './native-agent.js';
 
 type StreamFrame = { type: 'start' | 'end' } | {
@@ -10,18 +10,30 @@ type StreamFrame = { type: 'start' | 'end' } | {
 
 export interface AgentActivityContext {
   on(event: 'agent/assistant-stream', handler: (input: { agent: NativeAgent; frame: StreamFrame }) => void): unknown;
-  on(event: 'tools/result', handler: (exec: { agent?: NativeAgent; name: string }, result: { isError: boolean }) => void): unknown;
+  on(event: 'tools/result', handler: (exec: { agent?: NativeAgent; name: string }, result: { isError: boolean; value?: unknown }) => void): unknown;
+}
+
+function readChecklist(value: unknown): AgentChecklist | undefined {
+  if (typeof value !== 'object' || value === null || !('counts' in value)) return;
+  const counts = value.counts;
+  if (typeof counts !== 'object' || counts === null) return;
+  const { completed, pending, inProgress } = counts as Record<string, unknown>;
+  const isCount = (count: unknown): count is number => typeof count === 'number' && Number.isSafeInteger(count) && count >= 0;
+  if (!isCount(completed) || !isCount(pending) || !isCount(inProgress)) return;
+  const total = completed + pending + inProgress;
+  if (Number.isSafeInteger(total)) return { completed, total };
 }
 
 export function createAgentActivity(ctx: AgentActivityContext) {
-  const active = new Map<string, { text: string; index?: number }>();
+  const active = new Map<string, { text: string; index?: number; checklist?: AgentChecklist }>();
   const latest = new Map<string, AgentActivity>();
   const dirty = new Set<string>();
   const listeners = new Set<(updates: AgentActivityUpdate[]) => void>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   function record(id: string, update: AgentActivity) {
+    const checklist = active.get(id)?.checklist;
     latest.delete(id);
-    latest.set(id, update);
+    latest.set(id, checklist?.total ? { ...update, checklist } : update);
     while (latest.size > 500) {
       const oldest = latest.keys().next().value!;
       latest.delete(oldest);
@@ -57,10 +69,14 @@ export function createAgentActivity(ctx: AgentActivityContext) {
       record(agent.id, { kind: 'tool', at: time, name: chunk.block.name, status: 'running' });
     }
   });
-  ctx.on('tools/result', ({ agent, name }, { isError }) => {
-    if (agent && active.has(agent.id)) {
-      record(agent.id, { kind: 'tool', at: Date.now(), name, status: isError ? 'failed' : 'succeeded' });
+  ctx.on('tools/result', ({ agent, name }, { isError, value }) => {
+    const state = agent && active.get(agent.id);
+    if (!agent || !state) return;
+    if (name === 'todo_write' && !isError) {
+      const checklist = readChecklist(value);
+      if (checklist) state.checklist = checklist;
     }
+    record(agent.id, { kind: 'tool', at: Date.now(), name, status: isError ? 'failed' : 'succeeded' });
   });
   return {
     track(id: string) {

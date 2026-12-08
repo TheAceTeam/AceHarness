@@ -12,13 +12,13 @@ type SelectorProps = Omit<ComponentProps<typeof AiModelSelectorField>, 'renderTr
   showSelectedIcon?: boolean;
 };
 
-export function RoleSelector({ id, label, toolbar, showSelectedIcon = true, ...props }: SelectorProps) {
+export function RoleSelector({ id, label, toolbar, showSelectedIcon = true, formatSelected, ...props }: SelectorProps) {
   const { locale, t: translate } = useCopy();
   return <AiModelSelectorField
     {...props}
     optionsLabel={label}
-    formatSelected={(labels) => labels.length > 2 ? translate('common.selectedCount', { count: labels.length })
-      : new Intl.ListFormat(locale).format(labels)}
+    formatSelected={formatSelected ?? ((labels) => labels.length > 2 ? translate('common.selectedCount', { count: labels.length })
+      : new Intl.ListFormat(locale).format(labels))}
     searchPlaceholder={translate('common.searchFor', { p0: label })}
     renderTrigger={({ label: selected, icon, disabled }) => <Button
       id={id} type="button" variant="outline" className="af-combobox" disabled={disabled}

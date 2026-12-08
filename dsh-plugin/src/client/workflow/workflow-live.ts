@@ -1,11 +1,25 @@
 import type { AgentActivity, AgentActivityUpdate } from '../../shared/agent-activity.js';
 import type { WorkflowRunSummary, WorkflowSummarySnapshot, WorkflowSummaryUpdate } from '../../shared/workflow-types.js';
-import type { OpcTask } from '../../shared/opc-types.js';
+import type { OpcBoardSnapshot } from '../../shared/opc-types.js';
 
 type ErrorKey = 'dashboard.invalidSnapshot' | 'dashboard.invalidUpdate' | 'dashboard.reconnecting';
 const empty: WorkflowRunSummary[] = [];
-const emptyTasks: OpcTask[] = [];
-type OpcBoard = { sessionId: string; tasks: OpcTask[] };
+const emptyBoard: OpcBoardSnapshot = { tasks: [], designLocks: [], blockers: [] };
+type OpcBoard = OpcBoardSnapshot & { sessionId: string };
+
+function readBoard(value: unknown): OpcBoardSnapshot | undefined {
+  if (Array.isArray(value)) return { ...emptyBoard, tasks: value };
+  if (!value || typeof value !== 'object' || !('tasks' in value) || !Array.isArray(value.tasks)) return;
+  const { tasks } = value;
+  const designLocks = 'designLocks' in value ? value.designLocks : emptyBoard.designLocks;
+  const blockers = 'blockers' in value ? value.blockers : emptyBoard.blockers;
+  if (!Array.isArray(designLocks) || !Array.isArray(blockers)) return;
+  if (designLocks.some(lock => typeof lock !== 'string') || blockers.some(blocker => (
+    typeof blocker?.id !== 'string' || typeof blocker.summary !== 'string' || typeof blocker.createdAt !== 'string'
+    || (blocker.status !== 'open' && blocker.status !== 'resolved')
+  ))) return;
+  return { tasks, designLocks, blockers };
+}
 
 export function createWorkflowLiveStore() {
   let current: { runs: WorkflowRunSummary[]; errorKey?: ErrorKey } = { runs: empty };
@@ -14,14 +28,15 @@ export function createWorkflowLiveStore() {
   let sequence = -1;
   let source: EventSource | undefined;
   const listeners = new Set<() => void>();
-  const boards = new Map<string, OpcTask[]>();
+  const firstBatchListeners = new Set<(sessionId: string) => void>();
+  const boards = new Map<string, OpcBoardSnapshot>();
   const activity = new Map<string, AgentActivity>();
   const activityListeners = new Set<() => void>();
   const pending = new Map<string, Promise<void>>();
-  function publishBoard(id: string, tasks: OpcTask[]) {
-    boards.set(id, tasks);
+  function publishBoard(id: string, board: OpcBoardSnapshot) {
+    boards.set(id, board);
     recentBoards = recentBoards.filter(board => board.sessionId !== id);
-    if (tasks.length) recentBoards = [{ sessionId: id, tasks }, ...recentBoards].slice(0, 50);
+    if (board.tasks.length) recentBoards = [{ sessionId: id, ...board }, ...recentBoards].slice(0, 50);
     for (const listener of listeners) listener();
   }
 
@@ -29,13 +44,16 @@ export function createWorkflowLiveStore() {
     if (pending.has(id)) return;
     const previous = boards.get(id);
     const request = (async () => {
-      const response = await fetch('/aceflow/opc', {
+      const fetchBoard = (action: 'board' | 'tasks') => fetch('/aceflow/opc', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'tasks', input: { sessionId: id } }),
+        body: JSON.stringify({ action, input: { sessionId: id } }),
       });
+      let response = await fetchBoard('board');
+      // Earlier hosts serve the same tasks without the board-level metadata.
+      if (response.status === 400) response = await fetchBoard('tasks');
       if (!response.ok) return;
-      const tasks: OpcTask[] = await response.json();
-      if (Array.isArray(tasks) && boards.get(id) === previous) publishBoard(id, tasks);
+      const board = readBoard(await response.json());
+      if (board && boards.get(id) === previous) publishBoard(id, board);
     })();
     pending.set(id, request);
     try { await request; } catch { /* Retry on the next stream snapshot. */ }
@@ -96,10 +114,16 @@ export function createWorkflowLiveStore() {
     stream.addEventListener('opc-snapshot', (event: MessageEvent<string>) => {
       if (stream !== source) return;
       try {
-        const frame: OpcBoard[] = JSON.parse(event.data);
-        if (!Array.isArray(frame) || frame.some(board => typeof board?.sessionId !== 'string' || !Array.isArray(board.tasks))) return;
-        recentBoards = frame;
-        for (const { sessionId, tasks } of frame) boards.set(sessionId, tasks);
+        const frame: unknown = JSON.parse(event.data);
+        if (!Array.isArray(frame)) return;
+        const next: OpcBoard[] = [];
+        for (const item of frame) {
+          const board = readBoard(item);
+          if (!board || typeof item?.sessionId !== 'string') return;
+          next.push({ sessionId: item.sessionId, ...board });
+        }
+        recentBoards = next;
+        for (const { sessionId, ...board } of next) boards.set(sessionId, board);
         for (const listener of listeners) listener();
       } catch { /* Keep the last valid snapshot. */ }
     });
@@ -121,8 +145,14 @@ export function createWorkflowLiveStore() {
     stream.addEventListener('opc', (event: MessageEvent<string>) => {
       if (stream !== source) return;
       try {
-        const { sessionId, tasks } = JSON.parse(event.data);
-        if (typeof sessionId === 'string' && Array.isArray(tasks)) publishBoard(sessionId, tasks);
+        const frame = JSON.parse(event.data);
+        const board = readBoard(frame);
+        if (!board || typeof frame.sessionId !== 'string') return;
+        const { sessionId, firstBatch } = frame;
+        publishBoard(sessionId, board);
+        if (board.tasks.length && firstBatch === true) {
+          for (const listener of firstBatchListeners) listener(sessionId);
+        }
       } catch { /* Keep the last valid board. */ }
     });
   }
@@ -137,8 +167,13 @@ export function createWorkflowLiveStore() {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
+    subscribeOpcFirstBatch(listener: (sessionId: string) => void) {
+      firstBatchListeners.add(listener);
+      return () => { firstBatchListeners.delete(listener); };
+    },
     runsFor: (sessionId: string) => byParent.get(sessionId) ?? empty,
-    opcTasks: (sessionId: string) => boards.get(sessionId) ?? emptyTasks,
+    opcTasks: (sessionId: string) => boards.get(sessionId)?.tasks ?? emptyBoard.tasks,
+    opcBoard: (sessionId: string) => boards.get(sessionId) ?? emptyBoard,
     opcBoards: () => recentBoards,
     loadBoard,
     snapshot: () => current,

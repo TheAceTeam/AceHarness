@@ -31,9 +31,22 @@ declare module '@deepseek-ai/dsh-client-ui-primitives' {
   type PickerIconProps = { className?: string; size?: number };
   export function Modal(props: {
     open: boolean; title: string; closeLabel?: string; onClose(): void; children: ReactNode;
+    description?: string; footer?: ReactNode;
     className?: string; contentClassName?: string;
   }): ReactNode;
-  export function Tooltip(props: { label: string; children: ReactNode }): ReactNode;
+  export function InlineEditor(props: {
+    value: string; label: string; onChange(value: string): void; onSave(): void; onCancel(): void;
+  }): ReactNode;
+  export function SegmentedTabs<Value extends string>(props: {
+    items: readonly [{ value: Value; label: ReactNode; id: string; panelId: string }, ...{ value: Value; label: ReactNode; id: string; panelId: string }[]];
+    value: Value; onChange(value: Value): void; label: string; size?: 'sm' | 'md';
+  }): ReactNode;
+  export function CodeBlock(props: {
+    code: string; lang?: string; lineNumbers?: boolean; showHeader?: boolean; copyLabel: string; copiedLabel: string;
+  }): ReactNode;
+  export function Tooltip(props: {
+    label: string; children: ReactNode; side?: 'top' | 'right' | 'bottom' | 'left'; portal?: boolean; delayMs?: number;
+  }): ReactNode;
   export function IconChevronDownOutlineRegular(props: PickerIconProps): ReactNode;
   export function IconDataOutlineRegular(props: PickerIconProps): ReactNode;
   export function IconUsersOutlineRegular(props: PickerIconProps): ReactNode;

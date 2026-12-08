@@ -18,14 +18,19 @@ import { registerOnboarding } from './onboarding/onboarding.js';
 import { createWorkflowLiveStore } from './workflow/workflow-live.js';
 import { registerWorkflowModeCopy } from './workflow/workflow-mode-copy.js';
 import { OpcBoard, installOpcBoardStyles } from './opc/opc-board.js';
+import { registerBoardGuides } from './sidebar/board-guides.js';
 import { installAgentProgressStyles } from './workflow/agent-progress.js';
+import { workflowPresetId } from '../shared/workflow-mode.js';
 
 const panelId = 'aceflow-agents';
 const boardTabId = 'dsh-plugin-aceflow/workflow-board';
 const boardProtocol = 'aceflow-board';
 const boardAddressPrefix = `dsh-resource://${boardProtocol}/session/`;
 
-type SessionRow = { id: string; title?: string; displayTitle?: string; origin?: 'subagent'; parentId?: string; retainedBy: { mainView?: number } };
+type SessionRow = {
+  id: string; title?: string; displayTitle?: string; origin?: 'subagent'; parentId?: string; blank?: boolean;
+  retainedBy: { mainView?: number }; projectionValues?: { agentPreset?: unknown };
+};
 type SessionsSnapshot = { byId: Record<string, SessionRow> };
 type SessionAddress = { parentSessionId: string; childSessionId: string; mode: 'continuable' | 'one-shot' | 'unknown' };
 type SessionHeaderProps = {
@@ -52,6 +57,7 @@ function workflowBoardAddress({ parentSessionId, runId }: BoardResource): string
 }
 
 const opcBoardId = 'opc-tasks';
+const workflowSessionBoardId = 'workflow-runs';
 
 function readBoardResource(address: string): BoardResource | undefined {
   if (!address.startsWith(boardAddressPrefix)) return;
@@ -101,7 +107,7 @@ export function apply(ctx: Pick<Parameters<typeof registerComposerModelPicker>[0
   };
   uiWorkspace: {
     openSession(target: string | SessionAddress): void;
-    startSession(target?: string, options?: { clearPreviousDraft?: boolean; agentPreset?: string }): void;
+    startSession(target?: string, options?: { clearPreviousDraft?: boolean; whenDraftExists?: 'replace' | 'append' | 'keep'; prompt?: string; agentPreset?: string }): void;
   };
   resources: {
     register(provider: {
@@ -109,16 +115,10 @@ export function apply(ctx: Pick<Parameters<typeof registerComposerModelPicker>[0
       open(address: string, context: { signal: AbortSignal }): AsyncIterable<{ ok: true; value: BoardResource }>;
     }): () => void;
   };
-  sidebarRight: {
-    mounted: { getSnapshot(): string | undefined; subscribe(listener: () => void): () => void };
+  sidebarRight: Pick<Parameters<typeof registerBoardGuides>[0]['sidebarRight'], 'mounted' | 'openTabs'> & {
     openResource(address: string, options?: SidebarOpenOptions): void;
   };
-  sidebarRightTabs: {
-    register(definition: {
-      id: string; kind: string; patterns: string[]; canOpen(address: string): boolean;
-      title(address: string): string; keepMounted?: boolean;
-    }): () => void;
-  };
+  sidebarRightTabs: Parameters<typeof registerBoardGuides>[0]['sidebarRightTabs'];
   slots: {
     inject(name: string, register: () => unknown): () => void;
     register<Props>(slot: Record<string, unknown>, component: ComponentType<Props>): unknown;
@@ -216,26 +216,49 @@ export function apply(ctx: Pick<Parameters<typeof registerComposerModelPicker>[0
     return session.id;
   }
 
-  async function bringWorkflowIntoConversation(sessionId: string, id: string) {
-    const prompt = await stageWorkflowVersion(sessionId, id);
-    if (readLibrarySession() !== sessionId) throw new Error(translate('library.sessionChanged'));
-    const binding = ctx.sessions.binding(sessionId);
-    const conversation = ctx.get('conversation');
-    if (!binding || !conversation) throw new Error(translate('library.sessionUnavailable'));
-    const result = conversation.input.requestDraftInitialization(binding, { prompt, whenDraftExists: 'append' });
-    if (result !== 'applied') throw new Error(translate('library.draftError'));
+  async function createWorkflowConversation(id: string) {
+    const previousMain = readMainSession();
+    const initialSessions = ctx.sessions.list.getSnapshot().byId;
+    const previousWasBlank = previousMain ? initialSessions[previousMain]?.blank === true : false;
+    const knownSessions = new Set(Object.keys(initialSessions));
+    const prompt = translate('library.draftPrompt', { p0: id });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let unsubscribe: (() => void) | undefined;
+    const created = new Promise<string>((resolve, reject) => {
+      const finish = (value?: string, error?: Error) => {
+        if (timer) clearTimeout(timer);
+        unsubscribe?.();
+        if (value) resolve(value);
+        else reject(error ?? new Error(translate('library.sessionUnavailable')));
+      };
+      const check = () => {
+        const { byId } = ctx.sessions.list.getSnapshot();
+        const current = Object.values(byId).find(session =>
+          session.origin !== 'subagent' && (session.retainedBy.mainView ?? 0) > 0 &&
+          (!knownSessions.has(session.id) || (session.blank === true && (session.id !== previousMain || previousWasBlank))));
+        if (current) finish(current.id);
+      };
+      unsubscribe = ctx.sessions.list.subscribe(check);
+      timer = setTimeout(() => finish(undefined, new Error(translate('library.sessionUnavailable'))), 15_000);
+      check();
+    });
+    ctx.uiWorkspace.startSession(undefined, {
+      clearPreviousDraft: true, prompt, agentPreset: workflowPresetId,
+    });
+    const sessionId = await created;
+    await stageWorkflowVersion(sessionId, id);
     ctx.uiWorkspace.openSession(sessionId);
   }
 
   registerWorkflowLibrary(ctx, () => ({
     sessionId: useSyncExternalStore(subscribeSessions, readLibrarySession),
-    bringIntoConversation: bringWorkflowIntoConversation,
+    createWorkflowConversation,
   }));
 
   function RolePanel() {
     const sessionId = useSyncExternalStore(subscribeSessions, readMainSession);
     return <RolePage live={live} sessionId={sessionId} startCreator={() => ctx.uiWorkspace.startSession(undefined, {
-      clearPreviousDraft: false, agentPreset: 'cordis',
+      clearPreviousDraft: true, agentPreset: 'cordis',
     })} />;
   }
 
@@ -249,7 +272,8 @@ export function apply(ctx: Pick<Parameters<typeof registerComposerModelPicker>[0
     };
     return value.runId === opcBoardId
       ? <OpcBoard key={sessionId} live={live} sessionId={sessionId} openChild={openChild} />
-      : <WorkflowPage liveStore={live} parentSessionId={value.parentSessionId} initialRunId={value.runId} onOpenSession={openChild} />;
+      : <WorkflowPage liveStore={live} parentSessionId={value.parentSessionId}
+        initialRunId={value.runId === workflowSessionBoardId ? undefined : value.runId} onOpenSession={openChild} />;
   }
 
 
@@ -270,7 +294,11 @@ export function apply(ctx: Pick<Parameters<typeof registerComposerModelPicker>[0
           const activation = await requestWorkflowActivation(sessionId, controller.signal);
           if (controller.signal.aborted || readVisibleConversation() !== sessionId) return;
           if (activation && activation.id !== handled && (activation.active || Date.parse(activation.createdAt) >= since)) {
-            ctx.sidebarRight.openResource(workflowBoardAddress({ parentSessionId: sessionId, runId: activation.id }));
+            const sessionBoard = workflowBoardAddress({ parentSessionId: sessionId, runId: workflowSessionBoardId });
+            const runBoard = workflowBoardAddress({ parentSessionId: sessionId, runId: activation.id });
+            const alreadyOpen = ctx.sidebarRight.openTabs.getSnapshot().some(({ sessionId: owner, contentId }) =>
+              owner === sessionId && (contentId === sessionBoard || contentId === runBoard));
+            if (!alreadyOpen) ctx.sidebarRight.openResource(runBoard);
             handled = activation.id;
             handledActivations.set(sessionId, handled);
             try { sessionStorage.setItem(storageKey, handled); } catch { /* In-memory fallback. */ }
@@ -308,12 +336,16 @@ export function apply(ctx: Pick<Parameters<typeof registerComposerModelPicker>[0
     kind: boardProtocol,
     patterns: [`${boardAddressPrefix}**`],
     canOpen: (address) => readBoardResource(address) !== undefined,
-    title: (address) => translate(readBoardResource(address)?.runId === opcBoardId ? 'tasks.title' : 'workflow.diagram'),
+    title: (address) => translate(readBoardResource(address)?.runId === opcBoardId ? 'tasks.title' : 'dashboard.title'),
     keepMounted: true,
   }));
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
     name: 'sidebar.right.pane.tab', key: boardTabId,
   }, localized(WorkflowBoardTab))));
+  registerBoardGuides(ctx, live, {
+    opc: (parentSessionId) => workflowBoardAddress({ parentSessionId, runId: opcBoardId }),
+    workflow: (parentSessionId) => workflowBoardAddress({ parentSessionId, runId: workflowSessionBoardId }),
+  });
   ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
     name: 'conversation.session.header.actions', id: 'aceflow-session-actions', order: 0,
   }, localized(HeaderActions)));

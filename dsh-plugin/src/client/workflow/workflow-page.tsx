@@ -1,5 +1,5 @@
 import { translate, type CopyKey } from '../locale.js';
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives';
 import {
   ArrowUpRight, ChevronRight, CircleAlert, Clock3, GitBranch,
@@ -13,16 +13,20 @@ import { RoleAvatar } from '../roles/role-avatar.js';
 import { errorMessage } from '../../shared/types.js';
 import type { Role, Snapshot } from '../../shared/types.js';
 import { eventLabel, getStepRole, WorkflowGraph } from './workflow-graph.js';
-import type { WorkflowAttempt, WorkflowRun, WorkflowState } from '../../shared/workflow-types.js';
+import { WorkflowPreview } from './workflow-preview.js';
+import type { WorkflowAttempt, WorkflowRun, WorkflowSource, WorkflowState } from '../../shared/workflow-types.js';
 import type { WorkflowLiveStore } from './workflow-live.js';
 import { AgentLatestActivity } from './agent-activity.js';
 import { TaskSignal } from './agent-progress.js';
+import { TasklistRecords, type ExecutionIssue } from './tasklist-records.js';
+import tasklistCss from './tasklist.css';
 
 type Decision = 'approved' | 'rejected';
 type RunReference = { id: string; parentSessionId: string };
 type WorkflowActions = {
   list: { input: { parentSessionId: string }; result: WorkflowRun[] };
   get: { input: RunReference; result: WorkflowRun };
+  source: { input: RunReference; result: WorkflowSource | string };
   approve: { input: RunReference & { approvalId: string; decision: Decision }; result: WorkflowRun };
   cancel: { input: RunReference; result: WorkflowRun };
   retry: { input: RunReference; result: WorkflowRun };
@@ -65,7 +69,7 @@ async function saveWorkflowDefinition(runId: string, parentSessionId: string): P
   return { duplicate: value.duplicate === true };
 }
 
-function isLive(run?: WorkflowRun) {
+function isLive(run?: Pick<WorkflowRun, 'status'>) {
   return run?.status === 'running' || run?.status === 'waiting_approval' || run?.status === 'cancelling';
 }
 
@@ -73,10 +77,118 @@ function Status({ status, label }: { status: string; label: string }) {
   return <span className="afw-status" data-status={status}><span aria-hidden />{label}</span>;
 }
 
-function StateTasks({ anchor, state, run, roles, selected, selectedStep, onOpenSession, select, liveStore }: {
+function stateWaves(state: WorkflowState) {
+  const waves = new Map<number, WorkflowState['steps']>();
+  for (const step of state.steps) {
+    const group = waves.get(step.wave) ?? [];
+    group.push(step);
+    waves.set(step.wave, group);
+  }
+  return [...waves].sort(([a], [b]) => a - b);
+}
+
+function orderedStates({ initial, states }: WorkflowRun['definition']) {
+  const ordered = [initial];
+  const seen = new Set(ordered);
+  for (const id of ordered) {
+    for (const target of Object.values(states[id].on)) {
+      if (seen.has(target)) continue;
+      seen.add(target);
+      ordered.push(target);
+    }
+  }
+  return ordered.map(id => states[id]);
+}
+
+function workflowExecutionIssues(run: WorkflowRun): ExecutionIssue[] {
+  const issues: ExecutionIssue[] = [];
+  for (const visit of run.visits) {
+    for (const attempt of visit.attempts) {
+      if (!attempt.error) continue;
+      issues.push({ id: `attempt:${attempt.id}`, summary: attempt.error, createdAt: attempt.finishedAt,
+        stateId: visit.stateId, stepId: attempt.stepId });
+    }
+  }
+  const repeated = (stateId: string | undefined, summary: string) => issues.some(issue => (
+    issue.stateId === stateId
+    && (issue.summary === summary || `${issue.stateId} / ${issue.stepId}：${issue.summary}` === summary)
+  ));
+  for (const event of run.events) {
+    if (event.type !== 'run.interrupted' || !event.error || repeated(event.stateId, event.error)) continue;
+    issues.push({ id: `event:${event.sequence}`, summary: event.error, createdAt: event.at, stateId: event.stateId });
+  }
+  if (run.error && !repeated(run.currentState, run.error)) {
+    issues.push({ id: `run:${run.id}`, summary: run.error, createdAt: run.updatedAt, stateId: run.currentState });
+  }
+  return issues;
+}
+
+function WorkflowExecutionOrder({ run, roles, select }: { run: WorkflowRun; roles: Role[]; select(stateId: string, stepId?: string): void }) {
+  const traversed = new Set(run.events.flatMap(event => event.type === 'state.transitioned'
+    ? [JSON.stringify([event.stateId, event.result, event.nextState])] : []));
+  const ordered = orderedStates(run.definition);
+  return <section className="af-tasklist-order af-tasklist-panel" aria-label={translate('tasks.execution')}>
+    <header><Layers3 size={15} aria-hidden /><h2>{translate('tasks.execution')}</h2></header>
+    <ol className="afw-execution-flow">{ordered.map((state, index) => {
+      const current = run.currentState === state.id;
+      const transitions = Object.entries(state.on);
+      const visits = run.visits.filter(visit => visit.stateId === state.id);
+      const latestVisit = visits.at(-1);
+      const attempts = new Map<string, WorkflowAttempt>();
+      for (const attempt of latestVisit?.attempts ?? []) attempts.set(attempt.stepId, attempt);
+      const stateStatus = current ? run.status : visits.length ? 'succeeded' : 'pending';
+      const stateStatusLabel = current ? translate(runLabels[run.status])
+        : visits.length ? translate('status.executed') : translate('status.notStarted');
+      const waves = stateWaves(state);
+      return <li key={state.id} className="afw-execution-flow-item" data-current={current || undefined} data-visited={visits.length > 0 || undefined}>
+        <article className="afw-execution-card">
+          <header className="afw-execution-card-header">
+            <button type="button" className="afw-execution-anchor" onClick={() => select(state.id)} aria-current={current ? 'step' : undefined}>
+              <span className="afw-execution-index">{index + 1}</span>
+              <span className="afw-execution-copy"><strong>{state.id}</strong>
+                <small>{translate(state.id === run.definition.initial ? 'tasklist.initialState' : stateLabels[state.kind])}</small>
+              </span>
+            </button>
+            <Status status={stateStatus} label={stateStatusLabel} />
+          </header>
+          <div className="afw-execution-card-meta">{translate('workflow.taskCount', { count: state.steps.length })}</div>
+          {waves.length > 0 && <div className="afw-execution-tasks">
+            {waves.map(([wave, steps]) => <div className="afw-execution-wave" data-parallel={steps.length > 1 || undefined} key={wave}>
+              {steps.length > 1 && <span className="afw-execution-wave-number">{translate('tasks.wave', { p0: wave })} · {translate('tasks.parallel', { p0: steps.length })}</span>}
+              <div className="afw-execution-wave-tasks">{steps.map(step => {
+                const attempt = attempts.get(step.id);
+                const status = attempt?.status ?? 'pending';
+                const role = getStepRole(step.agent, roles, run);
+                return <Button variant="toolbar" size="sm" key={step.id} className="af-execution-task"
+                  title={step.dependsOn.length ? `${translate('workflow.dependencies')} · ${step.dependsOn.join(' · ')}` : undefined}
+                  onClick={() => select(state.id, step.id)}>
+                  <TaskSignal status={status} label={false} /><span>{step.id}</span>
+                  {role?.name && <small>{role.name}</small>}
+                </Button>;
+              })}</div>
+            </div>)}
+          </div>}
+          {transitions.length > 0 && <div className="afw-execution-branches" aria-label={translate('workflow.transitionConditions')}>
+            {transitions.map(([event, target]) => {
+              const taken = traversed.has(JSON.stringify([state.id, event, target]));
+              return <Button key={event} variant="ghost" size="sm" className="afw-execution-branch"
+                data-traversed={taken || undefined} title={taken ? translate('tasklist.traversed') : undefined}
+                onClick={() => select(target)}>
+                <span>{eventLabel(event)}</span><ChevronRight size={12} aria-hidden /><strong title={target}>{target}</strong>
+              </Button>;
+            })}
+          </div>}
+        </article>
+      </li>;
+    })}</ol>
+  </section>;
+}
+
+function StateTasks({ anchor, state, run, roles, selected, selectedStep, expanded, expandedTasks, toggle, toggleTask, onOpenSession, select, liveStore }: {
   anchor: string;
   state: WorkflowState; run: WorkflowRun; roles: Role[];
-  selected: boolean; selectedStep?: string;
+  selected: boolean; selectedStep?: string; expanded: boolean; expandedTasks: ReadonlySet<string>;
+  toggle(): void; toggleTask(stateId: string, stepId: string): void;
   onOpenSession?: (id: string) => void;
   select(stateId: string): void;
   liveStore: WorkflowLiveStore;
@@ -90,65 +202,93 @@ function StateTasks({ anchor, state, run, roles, selected, selectedStep, onOpenS
     attempts.push(attempt);
     attemptsByStep.set(attempt.stepId, attempts);
   }
-  const waves = new Map<number, WorkflowState['steps']>();
-  for (const step of state.steps) {
-    const group = waves.get(step.wave) ?? [];
-    group.push(step);
-    waves.set(step.wave, group);
-  }
+  const waves = stateWaves(state);
   const currentStatus = run.currentState === state.id ? run.status : undefined;
   const status = currentStatus ?? (visits.length ? 'succeeded' : 'pending');
   const statusLabel = currentStatus ? translate(runLabels[currentStatus]) : visits.length ? translate('status.executed') : translate('status.notStarted');
 
-  return <section id={anchor} tabIndex={-1} className="afw-panel afw-state" data-selected={selected} aria-label={translate('workflow.state', { p0: state.id })}>
-    <header className="afw-panel-header">
-      <div className="afw-panel-name"><h3>{state.id}</h3><span>{translate(stateLabels[state.kind])}</span></div>
-      {visits.length > 1 && <Combobox id={`${anchor}-visit`} label={translate('workflow.visits')} value={visitIndex === null ? 'latest' : String(visitIndex)}
-        placeholder={translate('workflow.latest')} select={(id) => setVisitIndex(id === 'latest' ? null : Number(id))}
-        options={[{ id: 'latest', name: translate('workflow.latest') }, ...visits.slice(0, -1).map((_, index) => ({ id: String(index), name: translate('common.attempt', { p0: index + 1 }) }))]} />}
+  return <section id={anchor} tabIndex={-1} className="afw-panel afw-state" data-selected={selected} data-expanded={expanded}
+    aria-label={translate('workflow.state', { p0: state.id })}>
+    <button type="button" className="afw-state-summary" aria-expanded={expanded} aria-controls={`${anchor}-details`} onClick={toggle}>
+      <ChevronRight size={15} aria-hidden />
+      <span className="afw-state-summary-copy">
+        <strong>{state.id}</strong>
+        <span>{translate(stateLabels[state.kind])} · {translate('workflow.taskCount', { count: state.steps.length })}</span>
+      </span>
+      {run.currentState === state.id && <span className="afw-state-current">{translate('workflow.currentMarker')}</span>}
       <Status status={status} label={statusLabel} />
-    </header>
-    <div className="afw-board-content">
-      {state.kind !== 'steps' && <p className="afw-muted">{state.kind === 'approval' ? state.approval : state.final === 'success' ? translate('workflow.successState') : translate('workflow.failureState')}</p>}
+    </button>
+    <div id={`${anchor}-details`} className="afw-state-details" hidden={!expanded}>
+      {visits.length > 1 && <div className="afw-state-controls">
+        <Combobox id={`${anchor}-visit`} label={translate('workflow.visits')} value={visitIndex === null ? 'latest' : String(visitIndex)}
+          placeholder={translate('workflow.latest')} select={(id) => setVisitIndex(id === 'latest' ? null : Number(id))}
+          options={[{ id: 'latest', name: translate('workflow.latest') }, ...visits.slice(0, -1).map((_, index) => ({ id: String(index), name: translate('common.attempt', { p0: index + 1 }) }))]} />
+      </div>}
+      <div className="afw-board-content">
+      {state.kind === 'approval' && state.approval && <details className="afw-state-note">
+        <summary>{translate('workflow.approval')}</summary><p>{state.approval}</p>
+      </details>}
+      {state.kind === 'final' && <p className="afw-muted">{state.final === 'success' ? translate('workflow.successState') : translate('workflow.failureState')}</p>}
       {visit?.approval?.decision && <p className="afw-muted">{translate('workflow.approvalResult')} {eventLabel(visit.approval.decision)}</p>}
-      {[...waves].sort(([a], [b]) => a - b).map(([wave, steps]) => <div key={wave} className="afw-wave">
-        {steps.length > 1 && <div className="afw-wave-label">{translate('workflow.parallelTasks', { count: steps.length })}</div>}
-        <div className="afw-wave-grid">{steps.map((step) => {
+      <div className="afw-task-rows">{waves.map(([wave, steps]) => <div key={wave} className="afw-task-group" data-parallel={steps.length > 1 || undefined}>
+        {steps.length > 1 && <div className="afw-wave-label">
+          {translate('tasks.wave', { p0: wave })}<span>{translate('workflow.parallelTasks', { count: steps.length })}</span>
+        </div>}
+        {steps.map((step) => {
           const attempts = attemptsByStep.get(step.id) ?? [];
           const result = attempts.at(-1);
           const status = result?.status ?? 'pending';
           const sessionId = result?.sessionId;
           const role = getStepRole(step.agent, roles, run);
+          const taskKey = `${state.id}/${step.id}`;
+          const taskExpanded = expandedTasks.has(taskKey);
+          const roleName = role?.name ?? (step.agent === 'dsh' ? translate('roles.defaultDsh') : step.agent);
           return <article id={`${anchor}#${step.id}`} tabIndex={-1} className="afw-step" key={step.id} data-status={status} data-selected={selectedStep === step.id}>
-            <div className="afw-step-title"><strong>{step.id}</strong><TaskSignal status={status} /></div>
-            <div className="afw-step-agent"><RoleAvatar id={role?.avatar} />{role?.name ?? (step.agent === 'dsh' ? translate('roles.defaultDsh') : step.agent)}</div>
-            {step.route && <div className="afw-step-route">
-              <span>{step.route.provider}</span><span>{step.route.model}</span>
-              {step.route.reasoningEffort && <span>{step.route.reasoningEffort}</span>}
-            </div>}
-            <p>{step.task}</p>
-            {step.dependsOn.length > 0 && <div className="afw-step-deps"><span>{translate('workflow.dependencies')}</span>{step.dependsOn.map((id) => <code key={id}>{id}</code>)}</div>}
-            {result?.error && <p className="afw-inline-error"><CircleAlert size={14} aria-hidden />{result.error}</p>}
-            {result && <AgentLatestActivity live={liveStore} sessionId={sessionId} output={result.output} running={status === 'running'} />}
-            {result?.output && <details className="afw-output"><summary>{translate('workflow.output')}</summary><pre>{result.output}</pre></details>}
-            {sessionId && onOpenSession && <Button variant="toolbar" className="afw-step-open" size="sm" icon={<ArrowUpRight size={14} />}
-              onClick={() => onOpenSession(sessionId)}>{translate('workflow.openSession')}</Button>}
-            {attempts.length > 1 && <details className="afw-output"><summary>{translate('workflow.previousAttempts')}</summary>
-              {attempts.slice(0, -1).map((attempt) => <div key={attempt.id} className="afw-attempt">
-                <span>{translate('common.attempt', { p0: attempt.number })}</span><Status status={attempt.status} label={translate(stepLabels[attempt.status])} />
-                {attempt.sessionId && onOpenSession && <Button variant="toolbar" size="sm" icon={<ArrowUpRight size={14} />}
-                  onClick={() => onOpenSession(attempt.sessionId!)}>{translate('workflow.openSession')}</Button>}
-              </div>)}
-            </details>}
+            <button type="button" className="afw-task-summary" aria-expanded={taskExpanded} aria-controls={`${anchor}-${step.id}-details`}
+              aria-label={`${translate('tasks.wave', { p0: step.wave })} · ${step.id} · ${roleName} · ${translate(stepLabels[status])}`}
+              onClick={() => toggleTask(state.id, step.id)}>
+              <ChevronRight size={13} aria-hidden />
+              <span className="afw-task-summary-wave" aria-hidden="true">{String(step.wave).padStart(2, '0')}</span>
+              <strong>{step.id}</strong>
+              <span className="afw-task-summary-role"><RoleAvatar id={role?.avatar} />{roleName}</span>
+              <TaskSignal status={status} />
+            </button>
+            <div id={`${anchor}-${step.id}-details`} className="afw-task-details" hidden={!taskExpanded}>
+              {step.route && <div className="afw-step-route">
+                <span>{step.route.provider}</span><span>{step.route.model}</span>
+                {step.route.reasoningEffort && <span>{step.route.reasoningEffort}</span>}
+              </div>}
+              <p>{step.task}</p>
+              {(step.scope || step.deliverable || step.acceptance) && <dl className="af-tasklist-contract">
+                {step.scope && <div><dt>{translate('tasks.scope')}</dt><dd>{step.scope}</dd></div>}
+                {step.deliverable && <div><dt>{translate('tasks.deliverable')}</dt><dd>{step.deliverable}</dd></div>}
+                {step.acceptance && <div><dt>{translate('tasks.acceptance')}</dt><dd>{step.acceptance}</dd></div>}
+              </dl>}
+              {step.dependsOn.length > 0 && <div className="afw-step-deps"><span>{translate('workflow.dependencies')}</span>{step.dependsOn.map((id) => <code key={id}>{id}</code>)}</div>}
+              {result?.error && <p className="afw-inline-error"><CircleAlert size={14} aria-hidden />{result.error}</p>}
+              {result && <AgentLatestActivity live={liveStore} sessionId={sessionId} output={result.output} running={status === 'running'} />}
+              {result?.output && <details className="afw-output"><summary>{translate('workflow.output')}</summary><pre>{result.output}</pre></details>}
+              {sessionId && onOpenSession && <Button variant="toolbar" className="afw-step-open" size="sm" icon={<ArrowUpRight size={14} />}
+                onClick={() => onOpenSession(sessionId)}>{translate('workflow.openSession')}</Button>}
+              {attempts.length > 1 && <details className="afw-output"><summary>{translate('workflow.previousAttempts')}</summary>
+                {attempts.slice(0, -1).map((attempt) => <div key={attempt.id} className="afw-attempt">
+                  <span>{translate('common.attempt', { p0: attempt.number })}</span><Status status={attempt.status} label={translate(stepLabels[attempt.status])} />
+                  {attempt.sessionId && onOpenSession && <Button variant="toolbar" size="sm" icon={<ArrowUpRight size={14} />}
+                    onClick={() => onOpenSession(attempt.sessionId!)}>{translate('workflow.openSession')}</Button>}
+                </div>)}
+              </details>}
+            </div>
           </article>;
-        })}</div>
-      </div>)}
+        })}
+        </div>)}
+      </div>
       {Object.entries(state.on).length > 0 && <div className="afw-transitions" aria-label={translate('workflow.transitionConditions')}>
         {Object.entries(state.on).map(([event, target]) => <Button key={event} variant="ghost" size="sm"
           className="afw-transition" onClick={() => select(target)}>
           <span>{eventLabel(event)}</span><ChevronRight size={14} aria-hidden /><strong title={target}>{target}</strong>
         </Button>)}
       </div>}
+      </div>
     </div>
   </section>;
 }
@@ -156,15 +296,18 @@ function StateTasks({ anchor, state, run, roles, selected, selectedStep, onOpenS
 export interface WorkflowPageProps {
   liveStore: WorkflowLiveStore;
   parentSessionId: string;
-  initialRunId: string;
+  initialRunId?: string;
   onOpenSession?: (id: string) => void;
 }
 
 function Workbench({ parentSessionId, initialRunId, onOpenSession, liveStore }: WorkflowPageProps) {
   const [roles, setRoles] = useState<Role[]>(emptyRoles);
   const [runs, setRuns] = useState<WorkflowRun[]>([]);
-  const [runId, setRunId] = useState(initialRunId);
+  const [selectedRunId, setRunId] = useState(initialRunId);
+  const [listLoaded, setListLoaded] = useState(false);
   const [selection, setSelection] = useState<{ stateId: string; stepId?: string }>();
+  const [expandedStates, setExpandedStates] = useState<Set<string>>(() => new Set());
+  const [expandedTasks, setExpandedTasks] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState('');
   const [pollError, setPollError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -176,20 +319,59 @@ function Workbench({ parentSessionId, initialRunId, onOpenSession, liveStore }: 
   const pending = useRef(false);
   const stateAnchor = useId();
 
-  const run = runs.find(({ id }) => id === runId);
-  const revision = useSyncExternalStore(liveStore.subscribe, () =>
-    liveStore.runsFor(parentSessionId).find(item => item.id === runId)?.revision);
+  const summaries = useSyncExternalStore(liveStore.subscribe, () => liveStore.runsFor(parentSessionId));
+  const summariesById = new Map(summaries.map(item => [item.id, item]));
+  const runsById = new Map(runs.map(item => [item.id, item]));
+  const candidates = [...summaries, ...runs.filter(({ id }) => !summariesById.has(id))]
+    .sort((a, b) => (runsById.get(b.id)?.createdAt ?? b.updatedAt).localeCompare(runsById.get(a.id)?.createdAt ?? a.updatedAt));
+  const preferredRun = candidates.find(isLive) ?? candidates[0];
+  const runId = selectedRunId ?? preferredRun?.id;
+  const run = runId ? runsById.get(runId) : undefined;
+  const loadRunSource = useCallback((signal: AbortSignal) => {
+    if (!runId) return Promise.reject(new Error(translate('workflow.unavailable')));
+    return request('source', { parentSessionId, id: runId }, signal);
+  }, [parentSessionId, runId]);
+  const revision = runId ? summariesById.get(runId)?.revision : undefined;
+  const historyKey = JSON.stringify([...summariesById.keys()].sort());
   const connectionError = useSyncExternalStore(liveStore.subscribe, () => liveStore.snapshot().errorKey);
   const definition = run?.definition;
   const states = definition ? Object.values(definition.states) : [];
   const visited = new Set(run?.visits.map(({ stateId }) => stateId));
   const hasAttemptedStep = run?.visits.some(({ attempts }) => attempts.length > 0) ?? false;
 
-  function selectState(stateId: string, stepId?: string) {
-    setSelection({ stateId, stepId });
-    const target = document.getElementById(stepId ? `${stateAnchor}-${stateId}#${stepId}` : `${stateAnchor}-${stateId}`);
+  useEffect(() => { setSelection(undefined); setExpandedStates(new Set()); setExpandedTasks(new Set()); }, [runId]);
+  useEffect(() => {
+    if (!selection) return;
+    const target = document.getElementById(selection.stepId
+      ? `${stateAnchor}-${selection.stateId}#${selection.stepId}`
+      : `${stateAnchor}-${selection.stateId}`);
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: 'start' });
+  }, [selection, expandedStates, expandedTasks, stateAnchor]);
+
+  function selectState(stateId: string, stepId?: string) {
+    setSelection({ stateId, stepId });
+    setExpandedStates(current => current.has(stateId) ? current : new Set(current).add(stateId));
+    setExpandedTasks(stepId ? new Set([`${stateId}/${stepId}`]) : new Set());
+  }
+
+  function toggleTask(stateId: string, stepId: string) {
+    const key = `${stateId}/${stepId}`;
+    setSelection({ stateId, stepId });
+    setExpandedStates(current => current.has(stateId) ? current : new Set(current).add(stateId));
+    setExpandedTasks(current => {
+      return current.has(key) ? new Set() : new Set([key]);
+    });
+  }
+
+  function toggleState(stateId: string) {
+    setSelection({ stateId });
+    setExpandedStates(current => {
+      const next = new Set(current);
+      if (next.has(stateId)) next.delete(stateId);
+      else next.add(stateId);
+      return next;
+    });
   }
 
   function storeRun(value: WorkflowRun) {
@@ -199,27 +381,40 @@ function Workbench({ parentSessionId, initialRunId, onOpenSession, liveStore }: 
 
   useEffect(() => {
     const controller = new AbortController();
-    const fail = (failure: unknown) => { if (!controller.signal.aborted) setError(errorMessage(failure)); };
     requestRoles(controller.signal).then(({ roles }) => {
       if (!controller.signal.aborted) setRoles(roles);
     }).catch(() => {});
-    request('list', { parentSessionId }, controller.signal).then((items) => {
-      if (!controller.signal.aborted) setRuns((current) => {
-        const existing = new Set(current.map(({ id }) => id));
-        return [...current, ...items.filter(({ id }) => !existing.has(id))];
-      });
-    }).catch(fail);
     return () => controller.abort();
   }, [parentSessionId]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    request('list', { parentSessionId }, controller.signal).then((items) => {
+      if (controller.signal.aborted) return;
+      setRuns((current) => {
+        const byId = new Map(current.map(item => [item.id, item]));
+        for (const item of items) {
+          if ((byId.get(item.id)?.events.length ?? -1) <= item.events.length) byId.set(item.id, item);
+        }
+        return [...byId.values()];
+      });
+      setListLoaded(true);
+      setError('');
+    }).catch((failure: unknown) => {
+      if (!controller.signal.aborted) setError(errorMessage(failure));
+    });
+    return () => controller.abort();
+  }, [parentSessionId, historyKey, reload, connectionError]);
+
   const live = isLive(run);
   useEffect(() => {
-    if (busy) return;
+    if (busy || !runId) return;
+    const id = runId;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
     async function refresh() {
       try {
-        const refreshed = await request('get', { id: runId, parentSessionId }, controller.signal);
+        const refreshed = await request('get', { id, parentSessionId }, controller.signal);
         if (controller.signal.aborted) return;
         storeRun(refreshed);
         setPollError('');
@@ -298,7 +493,7 @@ function Workbench({ parentSessionId, initialRunId, onOpenSession, liveStore }: 
         </div>
       </header>
       {runs.length > 1 && <div className="afw-toolbar">
-        <Combobox id={`${stateAnchor}-runs`} label={translate('workflow.runHistory')} value={runId} placeholder={translate('workflow.selectRun')} disabled={busy}
+        <Combobox id={`${stateAnchor}-runs`} label={translate('workflow.runHistory')} value={runId ?? ''} placeholder={translate('workflow.selectRun')} disabled={busy}
           options={runs.map((item) => ({
             id: item.id, name: item.definition.id,
             detail: `${translate(runLabels[item.status])} · ${item.id.slice(0, 8)}`, icon: <Clock3 size={15} />,
@@ -312,7 +507,7 @@ function Workbench({ parentSessionId, initialRunId, onOpenSession, liveStore }: 
         </Button>
       </section>}
       {(error || pollError || saveError || run?.error) && <div className="afw-alert" role="alert"><CircleAlert size={17} />{error || pollError || saveError || run?.error}
-        {!run && pollError && <Button variant="outline" size="sm" onClick={() => setReload((value) => value + 1)}>{translate('workflow.retryLoad')}</Button>}
+        {!run && (error || pollError) && <Button variant="outline" size="sm" onClick={() => setReload((value) => value + 1)}>{translate('workflow.retryLoad')}</Button>}
       </div>}
       {run?.status === 'waiting_approval' && run.approval && <section className="afw-approval" aria-label={translate('workflow.humanApproval')}>
         <div><h2>{translate('workflow.awaitingHuman')}</h2><p>{run.approval.message}</p></div>
@@ -344,14 +539,26 @@ function Workbench({ parentSessionId, initialRunId, onOpenSession, liveStore }: 
         <header className="afw-panel-header"><div className="afw-panel-name"><GitBranch size={17} /><h2>{translate('workflow.stateDiagram')}</h2>
           {definition && <span>{definition.id}</span>}</div>
         </header>
-        {definition ? <WorkflowGraph key={`${runId}:${definition.id}`} definition={definition} roles={roles} run={run} select={selectState} />
-          : <div className="afw-empty">{error || pollError ? translate('workflow.unavailable') : translate('workflow.loading')}</div>}
+        {definition ? <WorkflowPreview key={`${runId}:${definition.id}`} loadSource={loadRunSource} graph={
+          <WorkflowGraph definition={definition} roles={roles} run={run} select={selectState} />
+        } />
+          : <div className="afw-empty">{error || pollError ? translate('workflow.unavailable') : !runId && listLoaded
+            ? <div>{translate('workflow.noRuns')}<p>{translate('dashboard.emptyHint')}</p></div>
+            : translate('workflow.loading')}</div>}
       </section>
+      {run && <>
+        <TasklistRecords key={run.id} designLocks={run.definition.designLocks} blockers={run.blockers} issues={workflowExecutionIssues(run)} locate={({ stateId, stepId }) => {
+          if (!stateId || !run.definition.states[stateId]) return;
+          return { label: stepId ? `${stateId} / ${stepId}` : stateId, open: () => selectState(stateId, stepId) };
+        }} />
+        <WorkflowExecutionOrder run={run} roles={roles} select={selectState} />
+      </>}
       {run && <section className="afw-states" aria-label={translate('workflow.allStates')}>
-        <div className="afw-panel-name"><Layers3 size={17} /><h2>{translate('workflow.allStates')}</h2></div>
+        <header className="afw-states-heading"><div className="afw-panel-name"><Layers3 size={16} /><h2>{translate('workflow.allStates')}</h2></div>
+          <span>{translate('workflow.stateCount', { count: states.length })}</span></header>
         {states.map((state) => <StateTasks key={`${runId}:${state.id}`} anchor={`${stateAnchor}-${state.id}`} state={state} run={run} roles={roles}
           onOpenSession={onOpenSession} liveStore={liveStore} selected={selection?.stateId === state.id} selectedStep={selection?.stateId === state.id ? selection.stepId : undefined}
-          select={selectState} />)}
+          expanded={expandedStates.has(state.id)} expandedTasks={expandedTasks} toggle={() => toggleState(state.id)} toggleTask={toggleTask} select={selectState} />)}
       </section>}
     </div>
   </section>;
@@ -359,6 +566,6 @@ function Workbench({ parentSessionId, initialRunId, onOpenSession, liveStore }: 
 
 export function WorkflowPage(props: WorkflowPageProps) {
   const runKey = JSON.stringify([props.parentSessionId, props.initialRunId]);
-  return <><style>{`${graphCss}\n${aceDiagramCss}\n${css}`}</style><Workbench key={runKey} {...props} /></>;
+  return <><style>{`${graphCss}\n${aceDiagramCss}\n${css}\n${tasklistCss}`}</style><Workbench key={runKey} {...props} /></>;
 }
 

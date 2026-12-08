@@ -18,7 +18,7 @@ const diagramSources = [
   'StateMachineDiagram.tsx', 'workflow/WorkflowGraphLegend.tsx', 'workflow/WorkflowScriptExecution.tsx',
   'ui/badge.tsx', 'ui/button.tsx', 'ui/dialog.tsx',
 ].map((file) => join(root, 'src', 'components', file).replaceAll('\\', '/'));
-const avatarSources = ['components/AvatarPicker.tsx', 'components/SpriteAvatar.tsx', 'components/ui/avatar.tsx']
+const avatarSources = ['components/SpriteAvatar.tsx', 'components/ui/avatar.tsx']
   .map((file) => join(root, 'src', file).replaceAll('\\', '/'));
 export const modelPickerSources = [
   'AiModelSelectorField.tsx', 'ai-elements/model-selector.tsx', 'ui/command.tsx', 'ui/effort-slider.tsx',
@@ -158,12 +158,10 @@ export async function buildBundle(destination, { minify = false } = {}) {
               })]).process(await readFile(path, 'utf8'), { from: path }),
               postcss([tailwindcss({
                 content: avatarSources, important: '.af-avatar-scope',
+                safelist: ['bg-transparent'],
                 corePlugins: { preflight: false },
                 theme: { extend: { colors: {
-                  primary: 'rgb(from var(--af-avatar-primary) r g b / <alpha-value>)',
-                  'primary-foreground': 'var(--af-avatar-on-primary)',
-                  border: 'var(--af-line)', background: 'Canvas', muted: 'var(--af-hover)',
-                  'muted-foreground': 'rgb(from var(--af-muted) r g b / <alpha-value>)',
+                  muted: 'var(--af-hover)',
                 } } },
               })]).process('@tailwind utilities;', { from: undefined }),
               readFile(join(pluginRoot, 'assets', 'avatars', 'group1.webp'), 'base64'),

@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Check, ChevronRight, CircleAlert, Clock3, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { translate } from '../locale.js';
 import { workflowAgentLabels } from './workflow-status-copy.js';
 import type { OpcTaskStatus } from '../../shared/opc-types.js';
 import type { WorkflowAgentSummary } from '../../shared/workflow-types.js';
+import type { WorkflowLiveStore } from './workflow-live.js';
 import css from './agent-progress.css';
 
 export function installAgentProgressStyles() {
@@ -41,7 +42,22 @@ export function TaskSignal({ status, label = true }: { status: TaskStatus; label
 }
 
 export function TaskProgress({ states, label }: { states: readonly TaskStatus[]; label: string }) {
-  return <div className="af-task-progress" role="img" aria-label={label}>
+  const indeterminate = states.length === 1 && states[0] === 'running';
+  return <span className="af-task-progress" role={indeterminate ? 'progressbar' : 'img'} aria-label={label}>
     {states.map((status, index) => <i key={index} data-status={status} />)}
-  </div>;
+  </span>;
+}
+
+export function AgentChecklistProgress({ live, sessionId, status, label }: {
+  live: WorkflowLiveStore; sessionId?: string; status: TaskStatus; label: string;
+}) {
+  const checklist = useSyncExternalStore(live.subscribeActivity, () =>
+    status === 'running' ? live.agentActivity(sessionId)?.checklist : undefined);
+  if (!checklist?.total) return <TaskProgress states={[status]} label={label} />;
+  const { completed, total } = checklist;
+  const progressLabel = translate('dashboard.taskProgress', { p0: completed, p1: total });
+  return <span className="af-agent-checklist">
+    <progress value={completed} max={total} aria-label={progressLabel} />
+    <span aria-hidden="true">{completed}/{total}</span>
+  </span>;
 }

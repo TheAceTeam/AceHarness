@@ -11,4 +11,5 @@ export const workflowTools = {
   role: 'aceflow_create_role',
   draft: 'aceflow_workflow_draft',
   status: 'aceflow_workflow_status',
+  blockers: 'aceflow_workflow_blockers',
 } as const;

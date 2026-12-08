@@ -1,4 +1,5 @@
 import type { Role } from './types.js';
+import type { TaskBlocker, TasklistDeliverable } from './tasklist-types.js';
 
 export type WorkflowVerdict = 'pass' | 'conditional_pass' | 'fail';
 
@@ -13,6 +14,9 @@ export interface WorkflowStep {
   agent: string;
   route?: WorkflowRoute;
   task: string;
+  scope?: string;
+  deliverable?: string;
+  acceptance?: string;
   dependsOn: string[];
   output?: 'verdict';
   wave: number;
@@ -32,6 +36,8 @@ export interface WorkflowDefinition {
   id: string;
   initial: string;
   maxTransitions: number;
+  designLocks?: string[];
+  deliverables?: TasklistDeliverable[];
   states: Record<string, WorkflowState>;
 }
 
@@ -120,7 +126,8 @@ export interface WorkflowVisit {
 export interface WorkflowEventDetails {
   type: 'run.started' | 'run.retried' | 'run.interrupted' | 'run.cancelling' | 'run.finished'
     | 'state.entered' | 'state.transitioned' | 'wave.started' | 'wave.finished'
-    | 'step.started' | 'step.session' | 'step.finished' | 'approval.requested' | 'approval.decided';
+    | 'step.started' | 'step.session' | 'step.finished' | 'approval.requested' | 'approval.decided'
+    | 'blocker.recorded' | 'blocker.resolved';
   status?: WorkflowRunStatus | WorkflowAttemptStatus;
   visitId?: string;
   stateId?: string;
@@ -130,6 +137,7 @@ export interface WorkflowEventDetails {
   wave?: number;
   sessionId?: string;
   approvalId?: string;
+  blockerId?: string;
   result?: WorkflowVerdict | WorkflowDecision;
   error?: string;
 }
@@ -143,6 +151,7 @@ export interface WorkflowRun {
   version: 1;
   id: string;
   source: string;
+  langxSource?: string;
   definition: WorkflowDefinition;
   definitionHash: string;
   confirmation?: { id: string; at: string; callId?: string };
@@ -156,6 +165,7 @@ export interface WorkflowRun {
   visits: WorkflowVisit[];
   events: WorkflowEvent[];
   approval?: WorkflowApproval;
+  blockers?: TaskBlocker[];
   error?: string;
   createdAt: string;
   updatedAt: string;
@@ -194,7 +204,25 @@ export interface WorkflowLibraryItem {
   savedAt: string;
 }
 
-export interface WorkflowLibraryDetail extends WorkflowLibraryItem {
-  definition: WorkflowDefinition;
+export interface WorkflowSource {
   source: string;
+  sourceLanguage?: 'langx' | 'yaml';
+  compiledSource?: string;
+  canonicalLangxSource?: string;
+}
+
+export interface WorkflowLibraryDetail extends WorkflowLibraryItem, WorkflowSource {
+  definition: WorkflowDefinition;
+  digest: string;
+}
+
+export interface WorkflowRoleReference {
+  roleId: string;
+  sourceReference: string;
+  missing: boolean;
+}
+
+export interface WorkflowEditorPreview extends WorkflowSource {
+  definition: WorkflowDefinition;
+  roleReferences: WorkflowRoleReference[];
 }

@@ -11,7 +11,7 @@ import { workflowAgentLabels, workflowRunLabels } from '../workflow/workflow-sta
 import type { WorkflowAgentSummary } from '../../shared/workflow-types.js';
 import type { OpcAttempt } from '../../shared/opc-types.js';
 import { opcPresetId } from '../../shared/workflow-mode.js';
-import { TaskProgress, TaskSignal } from '../workflow/agent-progress.js';
+import { AgentChecklistProgress, TaskProgress, TaskSignal } from '../workflow/agent-progress.js';
 import { RoleAvatar } from '../roles/role-avatar.js';
 import { defaultRoleAvatar, type RoleAvatarId } from '../../shared/types.js';
 
@@ -117,11 +117,18 @@ export function registerAceFlowSidebar(
     const previousAttempts = new Map<string, OpcAttempt>();
     for (const task of tasks) {
       if (task.sessionId) workflowChildIds.add(task.sessionId);
-      for (const attempt of task.previousAttempts ?? []) previousAttempts.set(attempt.sessionId, attempt);
+      for (const attempt of task.previousAttempts ?? []) {
+        previousAttempts.set(attempt.sessionId, attempt);
+        if (!workers.has(attempt.sessionId)) {
+          workers.set(attempt.sessionId, { id: attempt.sessionId, label: task.title, mode: 'continuable' });
+        }
+      }
     }
     const otherWorkers = [...workers.values()].filter(({ id }) => !workflowChildIds.has(id));
     const currentIsChild = currentId !== undefined && (workers.has(currentId) || workflowChildIds.has(currentId));
-    const running = useSessionStatus((statuses) => otherWorkers.some(({ id }) => statuses.get(id)?.running ?? snapshot.byId[id]?.running))
+    const sessionStatuses = useSessionStatus((statuses) => statuses);
+    const workerRunning = (id: string) => sessionStatuses.get(id)?.running ?? snapshot.byId[id]?.running;
+    const running = otherWorkers.some(({ id }) => !previousAttempts.has(id) && workerRunning(id))
       || workflowAgents.some(({ status }) => status === 'running') || tasks.some(({ status }) => status === 'running');
     const childCount = otherWorkers.length + workflowAgents.length + tasks.length;
     const open = expanded ?? (childCount > 0 || runs.length > 0);
@@ -148,6 +155,7 @@ export function registerAceFlowSidebar(
         <span className="af-lineage-task-copy">
           <span className="af-lineage-name">{title}</span>
           {role && <small>{role}</small>}
+          {status && statusText && <AgentChecklistProgress live={live} sessionId={id} status={status} label={statusText} />}
         </span>
         {status && <TaskSignal status={status} label={false} />}
       </>;
@@ -198,10 +206,11 @@ export function registerAceFlowSidebar(
         </span>)}
         {otherWorkers.map((worker) => {
           const session = snapshot.byId[worker.id];
-          const title = worker.label || session?.title || session?.displayTitle || worker.id;
           const attempt = previousAttempts.get(worker.id);
-          return workerRow(worker.id, title, worker.id, worker.mode, session?.running ? 'running' : undefined,
-            undefined, attempt?.roleName, attempt?.roleAvatar);
+          const title = worker.label || session?.title || session?.displayTitle || attempt?.roleName || worker.id;
+          const status = attempt?.status ?? (workerRunning(worker.id) ? 'running' : undefined);
+          return workerRow(worker.id, title, worker.id, worker.mode, status, attempt?.error || attempt?.evidence,
+            attempt?.roleName, attempt?.roleAvatar);
         })}
       </span>
     </span>;

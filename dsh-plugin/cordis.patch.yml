@@ -1,6 +1,8 @@
 - id: agent-preset-registry
   config:
-    default: aceflow-opc
+    default: standard
+    # DSH updates this field in place, preserving live Agent scope bindings.
+    selectedDefault: aceflow-opc
 
 - insert:
     - id: aceflow

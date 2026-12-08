@@ -1,83 +1,22 @@
 import { roleCategoryName, translate, useCopy } from '../locale.js';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties } from 'react';
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives';
+import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives';
 import { Bot, Check, ChevronDown, Pencil, Search, Sparkles, Trash2 } from 'lucide-react';
-import { ConfirmModal } from '@/components/ui/confirm-modal.js';
 import { findRoleCategory, ROLE_CATEGORIES } from '../../shared/role-categories.js';
 import { errorMessage } from '../../shared/types.js';
-import type { ManagementActions, Role, RoleDraft, Snapshot } from '../../shared/types.js';
+import type { ManagementActions, Role, Snapshot } from '../../shared/types.js';
+import { RoleEditorModal } from './role-editor-modal.js';
 import { requestRole } from './api.js';
 import { AvatarPicker } from './role-avatar.js';
 import { RoleSelector } from './role-selector.js';
 import type { WorkflowLiveStore } from '../workflow/workflow-live.js';
 import { TaskSignal } from '../workflow/agent-progress.js';
 
-function RoleInlineEditor({ initial, categories, submit, cancel, busy, sessionId }: {
-  initial: Role;
-  categories: Array<{ id: string; label: string }>;
-  submit(role: RoleDraft): void; cancel(): void; busy: boolean; sessionId?: string;
-}) {
-  const [draft, setDraft] = useState(initial);
-  const [skills, setSkills] = useState<ManagementActions['discoverSkills']['result']>([]);
-  const [skillError, setSkillError] = useState('');
-  const update = <Key extends keyof RoleDraft,>(name: Key, value: RoleDraft[Key]) =>
-    setDraft((current) => ({ ...current, [name]: value }));
-  const selectedSkills = draft.skills ?? [];
-  const categoryValue = (findRoleCategory(draft.categoryId) ?? findRoleCategory(draft.category))?.id ?? (draft.category ? 'custom' : '');
-  const availableSkills = sessionId ? skills : [];
-  const skillOptions = [
-    ...availableSkills.map(({ name, description }) => ({ value: name, label: name, description })),
-    ...selectedSkills.filter((name) => !availableSkills.some((skill) => skill.name === name)).map((name) => ({ value: name, label: name })),
-  ];
-
-  useEffect(() => {
-    setSkills([]);
-    setSkillError('');
-    if (!sessionId) return;
-    const controller = new AbortController();
-    requestRole('discoverSkills', { sessionId }, controller.signal).then((items) => {
-      if (!controller.signal.aborted) setSkills(items.filter((item) => item.modelInvocable));
-    }).catch((failure: unknown) => {
-      if (!controller.signal.aborted) setSkillError(errorMessage(failure));
-    });
-    return () => controller.abort();
-  }, [sessionId]);
-
-  return <form className="af-role-editor" onSubmit={(event) => { event.preventDefault(); if (!busy) submit(draft); }}>
-    <div className="af-form-grid">
-      <label className="af-field">{translate('roles.name')}<input required maxLength={100} value={draft.name} onChange={(e) => update('name', e.target.value)} /></label>
-      <label className="af-field">{translate('roles.category')}<RoleSelector id="af-agent-category" label={translate('roles.category')} value={categoryValue} placeholder={translate('roles.uncategorized')}
-        options={[{ value: '', label: translate('roles.uncategorized') }, ...categories.map(({ id, label }) => ({ value: id, label: roleCategoryName(id, label) })), { value: 'custom', label: translate('roles.customCategory') }]}
-        onValueChange={(value) => {
-          const category = findRoleCategory(value);
-          const selected = categories.find((candidate) => candidate.id === value);
-          if (category) setDraft((current) => ({ ...current, categoryId: category.id, category: category.label }));
-          else if (selected) setDraft((current) => ({ ...current, categoryId: undefined, category: selected.label }));
-          else if (!value) setDraft((current) => ({ ...current, categoryId: undefined, category: undefined }));
-          else setDraft((current) => ({ ...current, categoryId: undefined }));
-        }} />
-        {categoryValue === 'custom' && <input maxLength={100} aria-label={translate('roles.customCategoryName')} value={draft.category ?? ''}
-          onChange={(e) => update('category', e.target.value)} placeholder={translate('roles.enterCategory')} />}
-      </label>
-    </div>
-    <label className="af-field">{translate('roles.description')}<input maxLength={400} value={draft.description} onChange={(e) => update('description', e.target.value)} placeholder={translate('common.optional')} /></label>
-    <div className="af-field">
-      <label htmlFor="af-agent-skill">{translate('roles.skills')}</label>
-      <RoleSelector id="af-agent-skill" label={translate('roles.skills')} value="" placeholder={translate('roles.addSkills')} disabled={!sessionId && !selectedSkills.length}
-        options={skillOptions} values={selectedSkills} emptyLabel={translate('roles.noSkills')}
-        onValueChange={() => {}} onValuesChange={(names) => update('skills', names)} />
-      {(skillError || !sessionId) && <span className="af-model-meta">{skillError || translate('roles.skillsHint')}</span>}
-    </div>
-    <label className="af-field">{translate('roles.prompt')}<textarea rows={6} maxLength={30000} value={draft.systemPrompt} onChange={(e) => update('systemPrompt', e.target.value)} placeholder={translate('common.optional')} /></label>
-    <div className="af-actions"><Button variant="outline" size="sm" onClick={cancel}>{translate('common.cancel')}</Button>
-      <Button variant="outline" type="submit" size="sm" icon={<Check size={14} />} disabled={busy}>{translate('common.save')}</Button></div>
-  </form>;
-}
-
 export function RolePage({ sessionId, startCreator, live }: { sessionId?: string; startCreator(): void; live: WorkflowLiveStore }) {
   const [data, setData] = useState<Snapshot | null>(null);
   const [editingRoleId, setEditingRoleId] = useState<string>();
+  const [creatingRole, setCreatingRole] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Role>();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -113,7 +52,22 @@ export function RolePage({ sessionId, startCreator, live }: { sessionId?: string
     return false;
   }
 
+  async function createRole(role: ManagementActions['createRole']['input']['role']) {
+    setBusy(true);
+    setError('');
+    try {
+      await requestRole('createRole', { role, sessionId: sessionId ?? '' });
+      setData(await requestRole('snapshot', undefined));
+      setCreatingRole(false);
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const editRole = (role: Role) => { setEditingRoleId(role.id); setError(''); };
+  const closeDelete = () => { if (!busy) { setDeleteTarget(undefined); setError(''); } };
   const { locale } = useCopy();
   const customLabels = new Set(data?.roles.flatMap(({ category, categoryId }) => category && !(findRoleCategory(categoryId) ?? findRoleCategory(category)) ? [category] : []) ?? []);
   const customCategories = [...customLabels].map((label) => ({ id: `custom:${label}`, label }))
@@ -139,9 +93,12 @@ export function RolePage({ sessionId, startCreator, live }: { sessionId?: string
     <div className="af-content">
       <header className="af-header">
         <div className="af-title"><h1>{translate('roles.title')}</h1></div>
-        <Button variant="outline" icon={<Sparkles size={16} />} disabled={!data} onClick={startCreator}>{translate('roles.create')}</Button>
+        <div className="af-actions">
+          <Button variant="outline" disabled={!data} onClick={() => { setError(''); setCreatingRole(true); }}>{translate('roles.createDirect')}</Button>
+          <Button variant="outline" icon={<Sparkles size={16} />} disabled={!data} onClick={startCreator}>{translate('roles.create')}</Button>
+        </div>
       </header>
-      {error && <div className="af-alert" role="alert">{error}{!data && <Button size="sm" onClick={() => { setError(''); setLoad(load + 1); }}>{translate('common.retry')}</Button>}</div>}
+      {error && !deleteTarget && <div className="af-alert" role="alert">{error}{!data && <Button size="sm" onClick={() => { setError(''); setLoad(load + 1); }}>{translate('common.retry')}</Button>}</div>}
       {!data && !error && <div className="af-empty" role="status">{translate('roles.loading')}</div>}
       {data && <>
         <div className="af-list-bar"><label className="af-search"><Search size={16} /><input aria-label={translate('roles.search')} placeholder={translate('roles.searchPlaceholder')} value={search} onChange={(e) => setSearch(e.target.value)} /></label>
@@ -155,18 +112,16 @@ export function RolePage({ sessionId, startCreator, live }: { sessionId?: string
           const active = assignments.get(role.id) ?? 0;
           const category = findRoleCategory(role.categoryId) ?? findRoleCategory(role.category);
           const palette = category ? ROLE_CATEGORIES.indexOf(category) % 5 : 0;
-          return <li key={role.id} className="af-role-card" data-palette={palette} data-active={active > 0} data-editing={editingRoleId === role.id}
+          return <li key={role.id} className="af-role-card" data-palette={palette} data-active={active > 0}
             style={{ '--af-role-delay': `${Math.min(index, 9) * 32}ms` } as CSSProperties}>
             <header className="af-role-card-header">
-              <AvatarPicker compact value={role.avatar} select={(avatar) => void mutate('saveRole', { ...role, avatar })} />
+              <AvatarPicker disabled={busy} value={role.avatar} select={(avatar) => void mutate('saveRole', { ...role, avatar })} />
               <div className="af-role-copy"><strong>{role.name}</strong><span>{roleCategoryName(role.categoryId, role.category)}</span></div>
               {active > 0 && <span className="af-role-active" title={translate('roles.activeTasks', { p0: active })}>
                 <TaskSignal status="running" label={false} /><span>{active}</span>
               </span>}
             </header>
-            {editingRoleId === role.id ? <RoleInlineEditor initial={role} categories={categories}
-              submit={(draft) => { void mutate('saveRole', draft).then((saved) => { if (saved) setEditingRoleId(undefined); }); }}
-              cancel={() => setEditingRoleId(undefined)} busy={busy} sessionId={sessionId} /> : <>
+            <>
               {role.description && <p>{role.description}</p>}
               {!!role.skills?.length && <ul className="af-role-skills" aria-label={translate('roles.skills')}>
                 {role.skills.map(skill => <li key={skill}>{skill}</li>)}
@@ -177,17 +132,30 @@ export function RolePage({ sessionId, startCreator, live }: { sessionId?: string
               </details>}
               <footer className="af-role-card-actions">
                 <Button variant="outline" size="sm" icon={<Pencil size={14} />} onClick={() => editRole(role)}>{translate('common.edit')}</Button>
-                <Button variant="toolbar" size="sm" icon={<Trash2 size={14} />} onClick={() => setDeleteTarget(role)}>{translate('common.delete')}</Button>
+                <Button variant="toolbar" size="sm" icon={<Trash2 size={14} />} disabled={busy}
+                  onClick={() => { setError(''); setDeleteTarget(role); }}>{translate('common.delete')}</Button>
               </footer>
-            </>}
+            </>
           </li>;
         })}</ul> : <div className="af-empty"><Bot size={24} /><span>{query || selectedCategory ? translate('roles.noMatches') : translate('roles.empty')}</span></div>}
       </>}
-      {deleteTarget && <ConfirmModal open variant="delete" title={translate('roles.delete')} objectName={deleteTarget.name}
-        consequence={translate('roles.deleteConsequence')} confirmLabel={translate('roles.delete')} cancelLabel={translate('common.cancel')}
-        loading={busy} loadingLabel={translate('roles.deleting')}
-        onOpenChange={(open) => { if (!open && !busy) setDeleteTarget(undefined); }}
-        onConfirm={async () => { if (await mutate('deleteRole', { id: deleteTarget.id })) setDeleteTarget(undefined); }} />}
+      {creatingRole && <RoleEditorModal categories={categories} sessionId={sessionId} busy={busy} error={error}
+        onSubmit={(draft) => { void createRole(draft); }}
+        onClose={() => { if (!busy) { setCreatingRole(false); setError(''); } }} />}
+      {editingRoleId && data?.roles.find(({ id }) => id === editingRoleId) && <RoleEditorModal
+        initial={data.roles.find(({ id }) => id === editingRoleId)!} categories={categories} sessionId={sessionId} busy={busy} error={error}
+        onSubmit={(draft) => { void mutate('saveRole', draft).then((saved) => { if (saved) setEditingRoleId(undefined); }); }}
+        onClose={() => { if (!busy) { setEditingRoleId(undefined); setError(''); } }} />}
+      {deleteTarget && <Modal open title={translate('roles.delete')} description={translate('roles.deleteConsequence')}
+        closeLabel={translate('common.close')} onClose={closeDelete} footer={<>
+          <Button variant="outline" disabled={busy} data-modal-autofocus onClick={closeDelete}>{translate('common.cancel')}</Button>
+          <Button variant="outline" className="af-role-delete-action" disabled={busy} onClick={() => {
+            void mutate('deleteRole', { id: deleteTarget.id }).then((deleted) => { if (deleted) setDeleteTarget(undefined); });
+          }}>{translate(busy ? 'roles.deleting' : 'roles.delete')}</Button>
+        </>}>
+        <strong>{deleteTarget.name}</strong>
+        {error && <div className="af-alert" role="alert">{error}</div>}
+      </Modal>}
     </div>
   </section>;
 }

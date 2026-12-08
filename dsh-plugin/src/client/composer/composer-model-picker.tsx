@@ -18,10 +18,13 @@ import { providerLoginIssue, type LoginIssue } from '../../shared/provider-auth.
 
 type Selection = { provider: string; model: string; reasoningEffort?: string };
 type Effort = { id: string; name: string; description?: string };
+type ModelReasoning = { efforts: readonly Effort[]; defaultEffort?: string };
 type LocalizedText = string | Readonly<Record<string, string>>;
 type Model = {
   id: string; name: string; description?: string;
-  reasoning?: { efforts: readonly Effort[]; defaultEffort?: string };
+  reasoning?: ModelReasoning;
+  reasoningEfforts?: readonly (Effort | string)[] | Readonly<Record<string, string | null>> | false;
+  defaultEffort?: string;
   badge?: { text: LocalizedText; tone: 'neutral' | 'info' | 'success' | 'warning' };
 };
 type Group = { id: string; name: string; models: readonly Model[] };
@@ -39,9 +42,18 @@ type Directory = {
   load(): Promise<DirectorySnapshot>;
   select(selection: Selection): Promise<{ ok: true } | { ok: false; error: { code: string; message: string } }>;
 };
+type ConfiguredModel = Pick<Model, 'id' | 'reasoningEfforts'>;
+type ConfiguredProviders = { providers?: Record<string, { api?: string; models?: readonly ConfiguredModel[] }> };
+type PiAiSettings = { ns: string; revision: number; value: unknown; user?: unknown };
+type RemoteResult<T> = { ok: true; value: T } | { ok: false; error: { code: string; message: string } };
+type ModelSettings = {
+  describe(): Promise<RemoteResult<{ writable: boolean; namespaces: readonly PiAiSettings[] }>>;
+  mutate(namespace: string, edits: { op: 'set'; path: string[]; value: Record<string, string | null> }[], revision: number): Promise<RemoteResult<unknown>>;
+};
 type PickerServices = {
   modelDirectories: { directoryFor(sessionId: string): Directory };
   locale: { resolveText(text: LocalizedText): string };
+  remote: { settings: ModelSettings };
 };
 
 export type ComposerPickerContext = {
@@ -57,12 +69,46 @@ export type ComposerPickerContext = {
 type SeatProps = {
   locked: boolean;
   directory?: Directory;
+  settings: ModelSettings;
   resolveText(text: LocalizedText): string;
   t(key: string, values?: Record<string, string>): string;
 };
 
 function sortRank(id: string) {
   return id === 'deepseek-account' ? 0 : id === 'deepseek-official' ? 1 : 2;
+}
+
+function modelReasoning(model: Model | undefined): ModelReasoning | undefined {
+  if (model?.reasoning?.efforts?.length) return model.reasoning;
+  const declared = model?.reasoningEfforts;
+  if (!declared) return undefined;
+  const efforts: Effort[] = Array.isArray(declared)
+    ? declared.map((level: Effort | string) => typeof level === 'string' ? { id: level, name: level } : level)
+    : Object.entries(declared).flatMap(([id, wire]) =>
+      (typeof wire === 'string' && wire.length > 0) || (id === 'off' && wire === null) ? [{ id, name: id }] : []);
+  if (!efforts.length) return undefined;
+  const defaultEffort = model?.defaultEffort;
+  return { efforts, defaultEffort: efforts.some(({ id }) => id === defaultEffort) ? defaultEffort : undefined };
+}
+
+// Match the initial reasoning levels and Gemini protocol constraint in DSH Models settings.
+const initialReasoningLevels = ['off', 'low', 'medium', 'high'];
+const geminiReasoningLevels = ['minimal', 'low', 'medium', 'high'];
+
+function readPiAiSettings(settings: ModelSettings) {
+  return settings.describe().then((result) => result.ok && result.value.writable
+    ? result.value.namespaces.find(({ ns }) => ns === 'llm-pi-ai') : undefined);
+}
+
+function defaultReasoning(section: PiAiSettings | undefined, provider: string, model: string) {
+  if (!section) return undefined;
+  const profile = (section.value as ConfiguredProviders | undefined)?.providers?.[provider];
+  const effectiveModel = profile?.models?.find((entry) => entry.id === model);
+  const storedModels = (section.user as ConfiguredProviders | undefined)?.providers?.[provider]?.models;
+  const index = storedModels?.findIndex((entry) => entry.id === model && entry.reasoningEfforts === undefined) ?? -1;
+  if (!profile?.api || !effectiveModel || effectiveModel.reasoningEfforts !== undefined || index < 0) return undefined;
+  const levels = profile.api === 'google-generative-ai' ? geminiReasoningLevels : initialReasoningLevels;
+  return { index, efforts: levels.map((id) => ({ id, name: id })) };
 }
 
 function providerLogo(providerId: string) {
@@ -80,7 +126,7 @@ function ProviderIcon({ providerId, className = '' }: { providerId: string; clas
     : <Bot aria-hidden="true" className={className} size={16} strokeWidth={1.7} />;
 }
 
-function ModelPicker({ directory, locked, resolveText, t }: SeatProps & { directory: Directory }) {
+function ModelPicker({ directory, locked, resolveText, settings, t }: SeatProps & { directory: Directory }) {
   const { locale } = useCopy();
   const subscribe = useCallback((listener: () => void) => directory.store.subscribe(listener), [directory]);
   const read = useCallback(() => directory.store.getSnapshot(), [directory]);
@@ -91,6 +137,8 @@ function ModelPicker({ directory, locked, resolveText, t }: SeatProps & { direct
   const [toast, setToast] = useState<{ id: number; text: string }>();
   const [loadError, setLoadError] = useState('');
   const [loginStatus, setLoginStatus] = useState<{ provider: string; issue: LoginIssue }>();
+  const [piAiSettings, setPiAiSettings] = useState<PiAiSettings>();
+  const [preparingEffort, setPreparingEffort] = useState(false);
   const reduceMotion = useReducedMotion();
   const toastSequence = useRef(0);
   const root = useRef<HTMLDivElement>(null);
@@ -101,11 +149,12 @@ function ModelPicker({ directory, locked, resolveText, t }: SeatProps & { direct
   const providerName = (group: Group) => group.id === 'deepseek-account' ? t('provider.account') : group.name;
   const selectedGroup = groups.find(({ id }) => id === state.current?.provider);
   const selectedModel = selectedGroup?.models.find(({ id }) => id === state.current?.model);
-  const currentEffort = state.current?.reasoningEffort ?? selectedModel?.reasoning?.defaultEffort;
+  const currentReasoning = modelReasoning(selectedModel);
+  const currentEffort = state.current?.reasoningEffort ?? currentReasoning?.defaultEffort;
   const effortLabel = selectedModel === undefined ? undefined
-    : selectedModel.reasoning === undefined ? (state.retainedEffort && effortName(state.retainedEffort))
+    : currentReasoning === undefined ? (state.retainedEffort && effortName(state.retainedEffort))
       : currentEffort === undefined ? translate('common.default')
-        : effortName(currentEffort, selectedModel.reasoning.efforts.find(({ id }) => id === currentEffort)?.name);
+        : effortName(currentEffort, currentReasoning.efforts.find(({ id }) => id === currentEffort)?.name);
   const loading = selectedModel === undefined && state.status === 'loading';
   const name = loading ? t('trigger.loading') : selectedModel?.name ?? t('trigger.fallback');
   const triggerLabel = effortLabel === undefined ? name : `${name} · ${effortLabel}`;
@@ -116,7 +165,10 @@ function ModelPicker({ directory, locked, resolveText, t }: SeatProps & { direct
   } : undefined);
   const group = groups.find(({ id }) => id === selected?.provider);
   const model = group?.models.find(({ id }) => id === selected?.model);
-  const reasoning = model?.reasoning;
+  const advertisedReasoning = modelReasoning(model);
+  const defaultReasoningForModel = !advertisedReasoning && group && model && model.reasoningEfforts !== false
+    ? defaultReasoning(piAiSettings, group.id, model.id) : undefined;
+  const reasoning: ModelReasoning | undefined = advertisedReasoning ?? defaultReasoningForModel;
   const selectedEffort = reasoning?.efforts.find(({ id }) => id === selected?.reasoningEffort)?.id;
   const defaultEffort = reasoning?.defaultEffort;
   const modelGroups: AiModelSelectorGroup[] = groups.map((provider) => ({
@@ -131,9 +183,9 @@ function ModelPicker({ directory, locked, resolveText, t }: SeatProps & { direct
       icon: <ProviderIcon providerId={provider.id} className="h-4 w-4" />,
     })),
   }));
-  const busy = state.pending !== null;
+  const busy = state.pending !== null || preparingEffort;
   const disabled = locked || busy;
-  const canApply = group && model && (state.current?.provider !== group.id || state.current.model !== model.id
+  const canApply = draft && group && model && (state.current?.provider !== group.id || state.current.model !== model.id
     || state.current.reasoningEffort !== selectedEffort);
   const provider = draft?.provider ?? state.current?.provider;
   const loginIssue = loginStatus?.provider === provider ? loginStatus?.issue : undefined;
@@ -148,6 +200,7 @@ function ModelPicker({ directory, locked, resolveText, t }: SeatProps & { direct
     if (next) {
       setDraft(undefined);
       setLoginStatus(undefined);
+      setPiAiSettings(undefined);
       setSelectionFocus(false);
       reload();
     }
@@ -157,6 +210,15 @@ function ModelPicker({ directory, locked, resolveText, t }: SeatProps & { direct
   useEffect(() => {
     if (locked) setOpen(false);
   }, [locked]);
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    void readPiAiSettings(settings).then((section) => {
+      if (active) setPiAiSettings(section);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [open, settings]);
 
   useEffect(() => {
     const expected = provider ? providerLoginIssue(provider) : undefined;
@@ -181,6 +243,19 @@ function ModelPicker({ directory, locked, resolveText, t }: SeatProps & { direct
     pending.current = true;
     setSelectionFocus(true);
     try {
+      if (defaultReasoningForModel && selectedEffort !== undefined) {
+        setPreparingEffort(true);
+        const section = await readPiAiSettings(settings);
+        const defaults = defaultReasoning(section, group.id, model.id);
+        if (section && defaults) {
+          const result = await settings.mutate(section.ns, [{
+            op: 'set',
+            path: ['providers', group.id, 'models', String(defaults.index), 'reasoningEfforts'],
+            value: Object.fromEntries(defaults.efforts.map(({ id }) => [id, id === 'off' ? null : id])),
+          }], section.revision);
+          if (!result.ok) throw new Error(result.error.message);
+        }
+      }
       const result = await directory.select({ provider: group.id, model: model.id,
         ...(selectedEffort === undefined ? {} : { reasoningEffort: selectedEffort }),
       });
@@ -198,6 +273,7 @@ function ModelPicker({ directory, locked, resolveText, t }: SeatProps & { direct
       setToast({ id: ++toastSequence.current, text: t('error.action', { message: errorMessage(failure) }) });
     } finally {
       pending.current = false;
+      setPreparingEffort(false);
     }
   }
 
@@ -265,9 +341,9 @@ function ModelPicker({ directory, locked, resolveText, t }: SeatProps & { direct
         <AnimatePresence initial={false}>
           {reasoning?.efforts.length && group && model ? (
             <motion.div className="af-composer-effort-reveal" key="reasoning"
-              initial={{ height: 0 }}
-              animate={{ height: 'auto' }}
-              exit={{ height: 0 }}
+              initial={{ height: 0, overflow: 'hidden' }}
+              animate={{ height: 'auto', overflow: 'hidden', transitionEnd: { overflow: 'visible' } }}
+              exit={{ height: 0, overflow: 'hidden' }}
               transition={{ height: { duration: reduceMotion ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] } }}>
               <motion.div className="af-composer-effort-panel"
                 initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.97, filter: 'blur(5px)' }}
@@ -315,7 +391,7 @@ function ComposerModelSeat(props: SeatProps) {
 }
 
 export function registerComposerModelPicker(ctx: ComposerPickerContext) {
-  ctx.inject(['modelDirectories', 'locale'], (scope) => {
+  ctx.inject(['modelDirectories', 'locale', 'remote', 'remote.settings'], (scope) => {
     ctx.effect(() => {
       const style = document.createElement('style');
       style.textContent = css;
@@ -327,6 +403,7 @@ export function registerComposerModelPicker(ctx: ComposerPickerContext) {
       inject: (sessionId: string) => ({
         directory: ctx.sessions.subagentAddress(sessionId) === undefined ? scope.modelDirectories.directoryFor(sessionId) : undefined,
         resolveText: (text: LocalizedText) => scope.locale.resolveText(text),
+        settings: scope.remote.settings,
       }),
     }, ComposerModelSeat));
   });

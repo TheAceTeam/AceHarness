@@ -1,7 +1,7 @@
 import { effortName, roleCategoryName, translate } from '../locale.js';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives';
-import { ArrowUpRight, ChevronDown, MessageSquare, Pencil, RefreshCw, Save, Workflow } from 'lucide-react';
+import { Button, InlineEditor, Modal } from '@deepseek-ai/dsh-client-ui-primitives';
+import { ArrowUpRight, ChevronDown, MessageSquare, Pencil, RefreshCw, Save, Send, Workflow } from 'lucide-react';
 import { RoleAvatar } from '../roles/role-avatar.js';
 import { RoleSelector } from '../roles/role-selector.js';
 import { errorMessage } from '../../shared/types.js';
@@ -10,9 +10,10 @@ import css from './workflow-review.css';
 import graphCss from 'reactflow/dist/style.css';
 import aceDiagramCss from './ace-diagram.css';
 import { WorkflowGraph } from './workflow-graph.js';
-import type { WorkflowDefinition, WorkflowRoleSummary, WorkflowRoute } from '../../shared/workflow-types.js';
+import { WorkflowPreview } from './workflow-preview.js';
+import type { WorkflowDefinition, WorkflowRoleSummary, WorkflowRoute, WorkflowSource } from '../../shared/workflow-types.js';
 
-type Review = { id: string; revision: number; definition: WorkflowDefinition; roleBindings: Record<string, WorkflowRoleSummary>; objective?: string };
+type Review = WorkflowSource & { id: string; revision: number; definition: WorkflowDefinition; roleBindings: Record<string, WorkflowRoleSummary>; objective?: string };
 type Catalog = { roles: WorkflowRoleSummary[]; providers: { id: string; name: string }[] };
 type Assignment = WorkflowRoute & { stateId: string; stepId: string; roleId: string };
 type Actions = {
@@ -44,9 +45,15 @@ function WorkflowReviewPreview({ review }: { review: Review }) {
     <details className="af-review-graph-details" open>
       <summary><Workflow size={15} aria-hidden />{translate('review.preview')}<ChevronDown size={14} aria-hidden /></summary>
       <div className="af-review-preview-graph">
-        <WorkflowGraph definition={review.definition} roles={roles} compact select={(stateId, stepId) => select({ stateId, stepId })} />
+        <WorkflowPreview source={review} graph={
+          <WorkflowGraph definition={review.definition} roles={roles} compact select={(stateId, stepId) => select({ stateId, stepId })} />
+        } />
       </div>
     </details>
+    {!!review.definition.designLocks?.length && <section className="af-review-locks">
+      <h2>{translate('review.designLocks')}</h2>
+      <ul>{review.definition.designLocks.map((decision, index) => <li key={index}>{decision}</li>)}</ul>
+    </section>}
       <h2>{translate('review.assignments')}</h2>
       <ul className="af-review-preview-steps">
         {Object.values(review.definition.states).flatMap(state => state.steps.map(step => {
@@ -55,7 +62,13 @@ function WorkflowReviewPreview({ review }: { review: Review }) {
           return <li key={key({ stateId: state.id, stepId: step.id })} data-selected={active}>
             <div className="af-review-step-role"><RoleAvatar id={role?.avatar} /><strong>{role?.name ?? step.agent}</strong>
               <small>{translate('review.wave', { p0: step.wave })}</small></div>
+            <small>{state.id} / {step.id}</small>
             <span>{step.task}</span>
+            {(step.scope || step.deliverable || step.acceptance) && <dl className="af-review-step-details">
+              {step.scope && <div><dt>{translate('tasks.scope')}</dt><dd>{step.scope}</dd></div>}
+              {step.deliverable && <div><dt>{translate('tasks.deliverable')}</dt><dd>{step.deliverable}</dd></div>}
+              {step.acceptance && <div><dt>{translate('tasks.acceptance')}</dt><dd>{step.acceptance}</dd></div>}
+            </dl>}
             {step.route && <small>{step.route.provider} / {step.route.model}
               {step.route.reasoningEffort && ` · ${effortName(step.route.reasoningEffort)}`}</small>}
             {step.dependsOn.length > 0 && <small>{translate('workflow.dependencies')} · {step.dependsOn.join(' → ')}</small>}
@@ -201,6 +214,8 @@ type PendingReview = {
   answer(answer: { answers: { id: string; selected: string[]; custom?: string }[] }): Promise<void>;
 };
 
+const feedbackDrafts = new WeakMap<PendingReview, string>();
+
 export function selectWorkflowReview({ pendingInteraction }: { pendingInteraction?: PendingReview }) {
   const question = pendingInteraction?.questions?.[0];
   if (pendingInteraction?.kind !== 'plan-review' || !question?.id.startsWith('aceflow-edit-')) return null;
@@ -220,35 +235,52 @@ function InlineReview({ sessionId, id, pending, approve, revise }: {
 }) {
   const [review, setReview] = useState<Review>();
   const [open, setOpen] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
   const [busy, setBusy] = useState(false);
+  const sending = useRef(false);
+  const reviseButton = useRef<HTMLButtonElement>(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [feedback, setFeedback] = useState(() => feedbackDrafts.get(pending) ?? '');
   useEffect(() => {
     const controller = new AbortController();
     request(sessionId, 'review', { id }, controller.signal).then(next => {
       if (!controller.signal.aborted) setReview(next);
     }).catch((failure: unknown) => {
-      if (!controller.signal.aborted) setError(errorMessage(failure));
+      if (!controller.signal.aborted) setLoadError(errorMessage(failure));
     });
     return () => controller.abort();
   }, [sessionId, id, reload]);
 
   const close = () => setOpen(false);
-  async function decide(choice: string) {
-    if (busy || (choice === approve && !review)) return;
+  function closeFeedback() {
+    if (sending.current) return;
+    setShowFeedback(false);
+    requestAnimationFrame(() => reviseButton.current?.focus());
+  }
+
+  async function decide(choice: string, custom: string) {
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     setError('');
     try {
-      const custom = choice === approve && review ? `revision:${review.revision}` : undefined;
       await pending.answer({ answers: [{ id, selected: [choice], custom }] });
+      feedbackDrafts.delete(pending);
     } catch (failure) {
       setError(errorMessage(failure));
+      sending.current = false;
       setBusy(false);
     }
   }
 
+  function sendFeedback() {
+    if (feedback.trim()) void decide(revise, feedback);
+  }
+
   return <div className="af-review-seat">
-    <section className="af-review-inline" aria-label={translate('review.draftTitle')}>
+    <section className="af-review-inline" aria-label={translate('review.draftTitle')} aria-busy={busy}>
       <style>{`${graphCss}\n${aceDiagramCss}\n${css}`}</style>
       <header className="af-review-inline-heading">
         <span className="af-review-mark"><Workflow size={19} aria-hidden /></span>
@@ -258,18 +290,42 @@ function InlineReview({ sessionId, id, pending, approve, revise }: {
           disabled={!review || busy} onClick={() => setOpen(true)}>{translate('review.title')}</Button>
       </header>
       <p className="af-review-adjust">{translate('review.adjust')}</p>
-      {error && <div className="af-review-error" role="alert">{error}
-        {!review && <Button variant="toolbar" size="sm" onClick={() => { setError(''); setReload(value => value + 1); }}>{translate('common.reload')}</Button>}
+      {loadError && <div className="af-review-error" role="alert">{loadError}
+        <Button variant="toolbar" size="sm" disabled={busy} onClick={() => {
+          setLoadError(''); setReload(value => value + 1);
+        }}>{translate('common.reload')}</Button>
       </div>}
-      {review ? <WorkflowReviewPreview review={review} /> : !error && <p role="status">{translate('review.loading')}</p>}
-      <footer className="af-review-decision">
-        <Button variant="outline" size="sm" icon={<MessageSquare size={14} />} disabled={busy} onClick={() => void decide(revise)}>
+      {error && !showFeedback && <p className="af-review-error" role="alert">{error}</p>}
+      {review ? <WorkflowReviewPreview review={review} /> : !loadError && <p role="status">{translate('review.loading')}</p>}
+      {showFeedback ? <form className="af-review-feedback" onSubmit={(event) => { event.preventDefault(); sendFeedback(); }}
+        onKeyDown={(event) => { if (event.key === 'Escape') event.stopPropagation(); }}>
+        <fieldset disabled={busy}>
+          <legend>{translate('review.feedbackLabel')}</legend>
+          <p>{translate('review.feedbackHint')}</p>
+          <InlineEditor value={feedback} label={translate('review.feedbackLabel')} onChange={(text) => {
+            setFeedback(text);
+            feedbackDrafts.set(pending, text);
+          }} onSave={sendFeedback} onCancel={closeFeedback} />
+        </fieldset>
+        {error && <p className="af-review-error" role="alert">{error}</p>}
+        <footer className="af-review-decision">
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={closeFeedback}>
+            {translate('common.cancel')}
+          </Button>
+          <Button type="submit" variant="primary" size="sm" icon={<Send size={14} />} disabled={busy || !feedback.trim()}>
+            {translate(busy ? 'review.sendingFeedback' : 'review.sendFeedback')}
+          </Button>
+        </footer>
+      </form> : <footer className="af-review-decision">
+        <Button ref={reviseButton} type="button" variant="outline" size="sm" icon={<MessageSquare size={14} />} disabled={busy}
+          onClick={() => { setError(''); setShowFeedback(true); }}>
           {translate('review.revise')}
         </Button>
-        <Button variant="primary" size="sm" icon={<ArrowUpRight size={15} />} disabled={!review || busy} onClick={() => void decide(approve)}>
+        <Button type="button" variant="primary" size="sm" icon={<ArrowUpRight size={15} />} disabled={!review || busy}
+          onClick={() => { if (review) void decide(approve, `revision:${review.revision}`); }}>
           {translate('review.start')}
         </Button>
-      </footer>
+      </footer>}
     </section>
     {open && <Modal open title={translate('review.title')} closeLabel={translate('review.close')} onClose={close}
       className="af-review-modal" contentClassName="af-review-modal-content">

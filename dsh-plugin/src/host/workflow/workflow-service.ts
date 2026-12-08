@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import { compileLangxWorkflow, langxWorkflowExample } from './langx-workflow.js';
+import { workflowRolePlaceholder } from './langx-workflow-guide.js';
 import { compileWorkflow, readWorkflowRoute } from './workflow-dsl.js';
+import { describeWorkflowSource } from './workflow-source.js';
 import type { PreparedWorkflow, WorkflowEngine } from './workflow-engine.js';
 import type { WorkflowChatSummary, WorkflowRoleSummary, WorkflowRoute, WorkflowRun } from '../../shared/workflow-types.js';
 import type { Model } from '../../shared/types.js';
@@ -8,19 +11,33 @@ const source = `version: 1
 id: workspace-overview
 initial: inspect
 limits: { maxTransitions: 4 }
+deliverables:
+  - outcome: 核对后的项目概览与命令清单
+    producer: inspect/review
 states:
   inspect:
     steps:
       - id: outline
-        agent: dsh
+        agent: ${workflowRolePlaceholder}
+        dependsOn: []
         task: 只读检查项目入口和目录，用两三句话总结。
+        scope: 在工作区阅读入口代码和顶层目录。
+        deliverable: 入口与目录用途摘要，附实际路径。
+        acceptance: 摘要区分确认的入口和待核实的入口。
       - id: tooling
-        agent: dsh
+        agent: ${workflowRolePlaceholder}
+        dependsOn: []
         task: 只读查看项目的构建和测试配置，列出常用命令。
+        scope: 阅读项目现有构建、测试配置及使用说明。
+        deliverable: 构建和测试命令列表，附配置来源。
+        acceptance: 每条命令可追溯到仓库配置或文档，且注明执行状态。
       - id: review
-        agent: dsh
+        agent: ${workflowRolePlaceholder}
         dependsOn: [outline, tooling]
         task: 汇总两个步骤的发现。信息足以了解项目时返回 pass，仍需人工核对时返回 conditional_pass，无法读取项目时返回 fail。
+        scope: 综合并核对两个前置节点的只读结果。
+        deliverable: 项目概览、构建测试命令和待核实项。
+        acceptance: 概览能帮助用户定位入口和常用命令，待核实信息单独列出。
         output: verdict
     on: { pass: approve, conditional_pass: approve, fail: failed }
   approve:
@@ -60,9 +77,10 @@ export function createWorkflowHost(
   const lifetime = new AbortController();
 
   function describeReview(review: { id: string; revision: number; workflow: PreparedWorkflow }) {
-    const { definition, roleBindings, objective } = review.workflow;
+    const { definition, roleBindings, objective, source, langxSource } = review.workflow;
     return {
       id: review.id, revision: review.revision, definition, objective,
+      ...describeWorkflowSource(source, definition, langxSource),
       roleBindings: Object.fromEntries(Object.entries(roleBindings).map(([reference, role]) => {
         const { id, name, avatar, category } = role;
         return [reference, { id, name, avatar, category }];
@@ -80,12 +98,15 @@ export function createWorkflowHost(
     sessionId: string;
     callId?: string;
     source: string;
+    langxSource?: string;
+    routes?: unknown;
     objective?: string;
     requireExplicitRoutes?: boolean;
+    requireTasklistPlan?: boolean;
     signal: AbortSignal;
     ask(id: string, workflow: PreparedWorkflow, signal: AbortSignal): Promise<number | null>;
   }) {
-    const { sessionId, callId, source, objective, ask } = input;
+    const { sessionId, callId, source, langxSource, routes, objective, ask } = input;
     assertMainSession(sessionId);
     if (pending.has(sessionId)) throw new Error('当前会话已有待确认的工作流');
     pending.add(sessionId);
@@ -97,7 +118,8 @@ export function createWorkflowHost(
         if (existing) return existing;
       }
       const cwd = await workspace(sessionId, signal);
-      const prepared = await engine.prepareStart({ source, objective, sessionId, cwd, requireExplicitRoutes: input.requireExplicitRoutes });
+      const prepared = await engine.prepareStart({ source, langxSource, routes, objective, sessionId, cwd,
+        requireExplicitRoutes: input.requireExplicitRoutes, requireTasklistPlan: input.requireTasklistPlan });
       signal.throwIfAborted();
       const review = { id: `aceflow-edit-${randomUUID()}`, revision: 0, workflow: prepared };
       reviews.set(sessionId, review);
@@ -134,8 +156,13 @@ export function createWorkflowHost(
     const id = typeof input.id === 'string' ? input.id : '';
     const sessionId = typeof input.parentSessionId === 'string' ? input.parentSessionId : '';
     const definitionSource = typeof input.source === 'string' ? input.source : '';
-    if (action === 'templates') return [{ id: 'workspace-overview', name: '项目概览', source }];
-    if (action === 'preview') return compileWorkflow(definitionSource);
+    if (action === 'templates') return [
+      { id: 'langx-workflow', name: 'LangX 工作流示例', source: langxWorkflowExample, sourceLanguage: 'langx' },
+      { id: 'workspace-overview', name: '项目概览', source, sourceLanguage: 'yaml' },
+    ];
+    if (action === 'preview') return input.sourceLanguage === 'langx'
+      ? compileWorkflow(compileLangxWorkflow(definitionSource), { requireTasklistPlan: true })
+      : compileWorkflow(definitionSource);
     if (action === 'activeSummaries') return engine.listActiveSummaries();
     if (action === 'list') return sessionId ? list(sessionId) : [];
     if (action === 'activation' && !sessionId) return null;
@@ -179,6 +206,10 @@ export function createWorkflowHost(
         return engine.activation(sessionId);
       case 'get':
         return engine.get(id, sessionId);
+      case 'source': {
+        const run = await engine.get(id, sessionId);
+        return describeWorkflowSource(run.source, run.definition, run.langxSource);
+      }
       case 'chatSummary': {
         const run = await engine.get(id, sessionId);
         if (!run.confirmation?.callId || run.confirmation.callId !== input.callId) throw new Error('运行记录不属于这次工作流消息');

@@ -237,6 +237,7 @@ button.af-lineage-worker:hover, .af-lineage-worker[aria-selected='true'] {
   border-block-end: none;
 }
 .af-lineage-task-copy { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.af-lineage-task-copy > .af-task-progress { height: 3px; margin-block: 3px 2px; }
 .af-lineage-task-copy small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--af-nav-muted); font-size: 9px; }
 .af-lineage-task-copy .af-lineage-name { color: var(--af-nav-text); }
 .af-lineage-worker > .af-avatar { width: 23px; height: 23px; flex: 0 0 23px; border: 1px solid color-mix(in srgb,var(--af-nav-accent) 28%,transparent); }

@@ -1,6 +1,9 @@
-export type AgentActivity =
+export type AgentChecklist = { completed: number; total: number };
+
+export type AgentActivity = { checklist?: AgentChecklist } & (
   | { kind: 'output'; at: number; text: string }
-  | { kind: 'tool'; at: number; name: string; status: 'running' | 'succeeded' | 'failed' };
+  | { kind: 'tool'; at: number; name: string; status: 'running' | 'succeeded' | 'failed' }
+);
 
 export type AgentActivityUpdate = [sessionId: string, activity: AgentActivity];
 

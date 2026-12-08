@@ -3,7 +3,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { compileWorkflow, parseWorkflowVerdict } from './workflow-dsl.js';
+import { assertWorkflowTaskDetails, compileWorkflow, parseWorkflowVerdict, readWorkflowRoute } from './workflow-dsl.js';
+import { recordBlocker, resolveBlocker } from '../tasklist.js';
 import type {
   WorkflowAgentSummary, WorkflowApproval, WorkflowAttempt, WorkflowDecision,
   WorkflowDefinition, WorkflowEvent, WorkflowEventDetails, WorkflowRoute, WorkflowRun, WorkflowRunStatus, WorkflowRunSummary,
@@ -29,10 +30,30 @@ function publicRun(run: StoredWorkflowRun): WorkflowRun {
 
 interface WorkflowStart {
   source: string;
+  langxSource?: string;
+  routes?: unknown;
   sessionId: string;
   cwd: string;
   objective?: string;
   requireExplicitRoutes?: boolean;
+  requireTasklistPlan?: boolean;
+}
+
+function applyInitialRoutes(definition: WorkflowDefinition, routes: unknown) {
+  if (!Array.isArray(routes)) throw new Error('工作流模型分配应为列表');
+  const assigned = new Set<string>();
+  for (const item of routes) {
+    const { stateId, stepId, provider, model, reasoningEffort } = item ?? {};
+    if (typeof stateId !== 'string' || typeof stepId !== 'string' || !Object.hasOwn(definition.states, stateId)) {
+      throw new Error('请为模型分配提供正确的状态和任务 ID');
+    }
+    const key = `${stateId}/${stepId}`;
+    const step = definition.states[stateId].steps.find(({ id }) => id === stepId);
+    if (!step) throw new Error(`找不到模型分配对应的任务 ${key}`);
+    if (assigned.has(key)) throw new Error(`任务 ${key} 的模型分配重复`);
+    assigned.add(key);
+    step.route = readWorkflowRoute({ provider, model, reasoningEffort }, key);
+  }
 }
 
 export interface PreparedWorkflow extends WorkflowStart {
@@ -66,6 +87,7 @@ export interface WorkflowStepContext {
   attempt: WorkflowAttempt;
   previous: WorkflowPreviousStep[];
   decision?: WorkflowDecision;
+  designLocks?: string[];
   signal: AbortSignal;
   bindSession(sessionId: string): Promise<void>;
 }
@@ -311,7 +333,9 @@ export class WorkflowEngine {
   async prepareStart(input: WorkflowStart, edited?: WorkflowDefinition): Promise<PreparedWorkflow> {
     this.ensureOpen();
     if (!input.sessionId || !input.cwd) throw new Error('请从已打开的 DSH 工作区会话启动工作流');
-    const definition = edited ? structuredClone(edited) : compileWorkflow(input.source);
+    const definition = edited ? structuredClone(edited) : compileWorkflow(input.source, { requireTasklistPlan: input.requireTasklistPlan });
+    if (input.requireTasklistPlan) assertWorkflowTaskDetails(definition);
+    if (!edited && input.routes !== undefined) applyInitialRoutes(definition, input.routes);
     if (input.requireExplicitRoutes && !hasConfiguredRoutes(definition)) {
       throw new Error('Workflow mode requires an explicit provider and model route for every node.');
     }
@@ -333,11 +357,13 @@ export class WorkflowEngine {
         run.sessionId === input.sessionId && (run.confirmation?.id === confirmation.id
           || (confirmation.callId && run.confirmation?.callId === confirmation.callId)
           || (run.confirmation && run.cwd === input.cwd && run.definitionHash === definitionHash
-            && run.objective === objective && (run.status === 'running' || run.status === 'waiting_approval' || run.status === 'cancelling'))));
+            && run.objective === objective && run.langxSource === input.langxSource
+            && (run.status === 'running' || run.status === 'waiting_approval' || run.status === 'cancelling'))));
       if (existing) return publicRun(existing);
       const time = at();
       const run: StoredWorkflowRun = {
         version: 1, id: randomUUID(), source: input.source, sessionId: input.sessionId, cwd: input.cwd, definition,
+        ...(input.langxSource === undefined ? {} : { langxSource: input.langxSource }),
         objective, definitionHash, confirmation, roleBindings: structuredClone(roleBindings),
         status: 'running', currentState: definition.initial, transitions: 0, visits: [], events: [],
         createdAt: time, updatedAt: time,
@@ -456,6 +482,38 @@ export class WorkflowEngine {
     this.ensureOpen();
     await this.ready();
     return publicRun(this.read(id, sessionId));
+  }
+
+  async updateBlockers(id: string, sessionId: string, change:
+    { action: 'record'; summary: string; stateId?: string; stepId?: string }
+    | { action: 'resolve'; blockerId: string; resolution: string },
+    signal: AbortSignal,
+  ) {
+    this.ensureOpen();
+    return this.mutate(async () => {
+      this.ensureOpen();
+      signal.throwIfAborted();
+      const run = this.read(id, sessionId);
+      const blockers = run.blockers ??= [];
+      const count = blockers.length;
+      const open = change.action === 'resolve' && blockers.find(blocker => blocker.id === change.blockerId)?.status === 'open';
+      if (change.action === 'record') {
+        const { stateId, stepId } = change;
+        const state = stateId && Object.hasOwn(run.definition.states, stateId) ? run.definition.states[stateId] : undefined;
+        if ((stateId && !state) || (stepId && !state?.steps.some(step => step.id === stepId))) throw new Error('找不到阻塞对应的状态或节点');
+        const blocker = recordBlocker(blockers, change.summary, { stateId, stepId });
+        if (blockers.length === count) return blocker;
+        event(run, { type: 'blocker.recorded', blockerId: blocker.id, stateId, stepId }, blocker.createdAt);
+        await this.save(run);
+        return blocker;
+      }
+      const blocker = resolveBlocker(blockers, change.blockerId, change.resolution);
+      if (open) {
+        event(run, { type: 'blocker.resolved', blockerId: blocker.id, stateId: blocker.stateId, stepId: blocker.stepId }, blocker.resolvedAt);
+        await this.save(run);
+      }
+      return blocker;
+    });
   }
 
   async retry(id: string, sessionId: string): Promise<WorkflowRun> {
@@ -606,6 +664,7 @@ export class WorkflowEngine {
         return jobs.map(({ step, attempt, role }): WorkflowStepContext => ({
           runId: id, sessionId: run.sessionId, cwd: run.cwd, objective: run.objective, stateId: state.id, visitId: visit.id,
           step: structuredClone(step), role: structuredClone(role), attempt: { ...attempt }, previous: structuredClone(previous), decision,
+          designLocks: run.definition.designLocks?.slice(),
           signal: worker.controller.signal,
           bindSession: (sessionId) => this.editAttempt(id, visit.id, attempt.id, async (updated, updatedVisit, item) => {
             if (!sessionId || item.sessionId === sessionId) return;

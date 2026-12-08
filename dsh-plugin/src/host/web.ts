@@ -4,7 +4,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { errorMessage, MAX_BODY } from '../shared/types.js';
 import type { WorkflowSummarySnapshot, WorkflowSummaryUpdate } from '../shared/workflow-types.js';
 import type { WorkflowEngine } from './workflow/workflow-engine.js';
-import type { OpcTask } from '../shared/opc-types.js';
+import type { createOpcService } from './opc/opc-service.js';
+import type { OpcBoardSnapshot } from '../shared/opc-types.js';
 
 export interface WebContext {
   webServer: {
@@ -72,10 +73,7 @@ export function registerWorkflowEventStream(
   ctx: WebContext,
   path: string,
   engine: Pick<WorkflowEngine, 'subscribe'>,
-  opc: {
-    subscribe(listener: (sessionId: string, tasks: OpcTask[]) => void): () => void;
-    recentBoards(): Promise<{ sessionId: string; tasks: OpcTask[] }[]>;
-  },
+  opc: Pick<ReturnType<typeof createOpcService>, 'subscribe' | 'recentBoards'>,
   activity: Pick<ReturnType<typeof createAgentActivity>, 'subscribe' | 'snapshot'>,
 ) {
   const server = ctx.webServer;
@@ -119,7 +117,7 @@ export function registerWorkflowEventStream(
         let heartbeat: ReturnType<typeof setInterval> | undefined;
         let writeQueue = Promise.resolve();
         const queuedChanges: WorkflowSummaryUpdate[] = [];
-        const queuedBoards = new Map<string, OpcTask[]>();
+        const queuedBoards = new Map<string, OpcBoardSnapshot & { sessionId: string; firstBatch: boolean }>();
         let snapshotSent = false;
         const write = (event: string, sequence: number | undefined, data: unknown) => {
           if (controller.signal.aborted || response.destroyed || response.writableEnded) return Promise.resolve();
@@ -141,9 +139,12 @@ export function registerWorkflowEventStream(
           void write('update', change.sequence, change);
         };
 
-        const offOpc = opc.subscribe((sessionId, tasks) => {
-          if (!snapshotSent) queuedBoards.set(sessionId, tasks);
-          else void write('opc', undefined, { sessionId, tasks });
+        const offOpc = opc.subscribe((sessionId, board, firstBatch) => {
+          if (!snapshotSent) {
+            queuedBoards.set(sessionId, { sessionId, ...board, firstBatch: firstBatch || queuedBoards.get(sessionId)?.firstBatch === true });
+            return;
+          }
+          void write('opc', undefined, { sessionId, ...board, firstBatch });
         });
         const offActivity = activity.subscribe(updates => {
           if (snapshotSent) void write('agent-activity', undefined, updates);
@@ -157,8 +158,8 @@ export function registerWorkflowEventStream(
           const boards = await opc.recentBoards();
           await write('opc-snapshot', undefined, boards);
           snapshotSent = true;
-          await write('agent-activity', undefined, activity.snapshot());
-          for (const [sessionId, tasks] of queuedBoards) void write('opc', undefined, { sessionId, tasks });
+          void write('agent-activity', undefined, activity.snapshot());
+          for (const board of queuedBoards.values()) void write('opc', undefined, board);
           queuedBoards.clear();
           for (const change of queuedChanges.splice(0)) publish(change);
           heartbeat = setInterval(() => {

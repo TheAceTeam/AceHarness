@@ -43,6 +43,13 @@
 .af-review-mark { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border: 1px solid var(--af-review-line); border-radius: 10px; color: var(--af-review-accent); background: color-mix(in srgb, var(--af-review-accent) 13%, transparent); }
 .af-review-adjust { margin: 8px 0; color: var(--af-review-muted); font-size: 12px; }
 .af-review-decision { display: flex; flex-wrap: wrap; justify-content: end; gap: 7px; padding-block-start: 9px; margin-block-start: 8px; border-block-start: 1px solid var(--af-review-line); }
+.af-review-feedback { margin-block-start: 8px; }
+.af-review-feedback fieldset { display: grid; gap: 6px; min-inline-size: 0; padding: 0; margin: 0; border: 0; }
+.af-review-feedback legend { padding: 0; margin-block-end: 4px; font-size: 13px; font-weight: 600; }
+.af-review-feedback p { margin: 0; font-size: 12px; }
+.af-review-feedback fieldset p { color: var(--af-review-muted); }
+.af-review-feedback fieldset textarea { width: 100%; min-height: 66px; }
+.af-review-feedback > .af-review-error { margin-block-start: 7px; }
 @keyframes af-review-reveal { from { opacity: .25; clip-path: inset(25% 0 0 round 16px); } to { opacity: 1; clip-path: inset(0 round 16px); } }
 @media (prefers-reduced-motion: reduce) { .af-review-inline { animation: none; } }
 .af-review-preview {
@@ -57,7 +64,7 @@
 }
 .af-review-graph-details summary { display: flex; gap: 6px; align-items: center; cursor: pointer; font-size: 12px; }
 .af-review-graph-details summary svg:last-child { margin-inline-start: auto; }
-.af-review-preview-graph { border: 1px solid var(--af-review-line); border-radius: 9px; overflow: hidden; margin-block: 7px; }
+.af-review-preview-graph { --af-workflow-preview-height: clamp(155px, 27vh, 310px); border: 1px solid var(--af-review-line); border-radius: 9px; overflow: hidden; margin-block: 7px; }
 .af-review-preview-graph .afw-ace-diagram { height: clamp(145px, 20vh, 232px); min-width: 0; }
 .af-review-preview h2 { font-size: 12px; margin-block: 8px 5px; }
 .af-review-preview-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 5px; padding: 0; margin: 0; list-style: none; }
@@ -71,3 +78,7 @@
 .af-review-step-role { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 .af-review-step-role small { margin-inline-start: auto; }
 .af-review-step-role .af-avatar { width: 20px; height: 20px; flex: 0 0 20px; }
+.af-review-locks ul { margin: 0; padding-inline-start: 18px; color: var(--af-review-muted); font-size: 11px; overflow-wrap: anywhere; }
+.af-review-step-details { display: grid; gap: 4px; margin: 0; }
+.af-review-step-details dt { color: var(--af-review-muted); font-weight: 600; }
+.af-review-step-details dd { margin: 0; white-space: pre-wrap; }

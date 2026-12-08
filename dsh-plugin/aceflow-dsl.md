@@ -11,6 +11,15 @@ version: 1
 id: share-links
 initial: implement
 limits: { maxTransitions: 12 }
+designLocks:
+  - 分享链接使用仓库约定的 API，过期链接必须被拒绝。
+deliverables:
+  - outcome: 分享链接签发与过期校验
+    producer: implement/api
+  - outcome: 客户端复制入口
+    producer: implement/ui
+  - outcome: 分享流程联调验证记录
+    producer: implement/verify
 
 states:
   implement:
@@ -19,9 +28,25 @@ states:
           id: build
           join: all
           branches:
-            - { id: api, agent: dsh-dev, task: 实现分享链接和过期校验 }
-            - { id: ui, agent: dsh-ui, task: 按约定接口实现复制链接入口 }
-      - { id: verify, agent: dsh-review, task: 检查过期与复制流程, output: verdict }
+            - id: api
+              agent: dsh-dev
+              task: 实现分享链接和过期校验。
+              scope: 只修改分享 API 和对应服务端测试，沿用已确定的接口。
+              deliverable: 签发和校验接口及回归测试。
+              acceptance: 有效链接可访问资源，过期链接返回约定的错误码。
+            - id: ui
+              agent: dsh-ui
+              task: 按约定接口实现复制链接入口。
+              scope: 只修改客户端分享入口和对应测试。
+              deliverable: 支持生成链接、复制和错误反馈的入口。
+              acceptance: 复制结果与接口返回值一致，接口报错时界面可重试。
+      - id: verify
+        agent: dsh-review
+        task: 验证分享流程，给出当前阶段裁决。
+        scope: 核对两个前置任务的产物并运行联调验证。
+        deliverable: 分享、复制、过期的验证记录。
+        acceptance: 列出实际验证结果，按是否达成交付条件给出裁决。
+        output: verdict
     on: { pass: approval, conditional_pass: implement, fail: failed }
 
   approval:
@@ -37,19 +62,20 @@ states:
 | 项目 | v1 约定 |
 | --- | --- |
 | 文档格式 | YAML 1.2，单文档普通数据。`version` 固定为 `1`。编译时检查字段、类型和状态图，启动时解析 Agent 引用。拒绝重复键、未知字段、自定义标签和别名。 |
-| 工作流 | `id` 标识定义，`initial` 引用一个已声明的非终态，`limits.maxTransitions` 是必填的正整数。 |
+| 工作流 | `id` 标识定义，`initial` 引用一个已声明的非终态，`limits.maxTransitions` 是必填的正整数。`designLocks` 可声明已确认的设计约束，每个节点执行时都会收到。 |
+| 交付目标 | 工作流模式的新草稿用 `deliverables` 列出可独立验收的成果。每项提供 `outcome` 和 `producer`，后者引用 `state-id/step-id`。独立成果分配给不同节点，同一个成果可以包含多个文件、验收证据和交接说明。协调 Agent 根据用户需求确定粒度，Host 校验产出节点引用和分配关系。 |
 | 状态 | `states` 的键是状态 ID。执行态含 `steps` 和 `on`，审批态含 `approval` 和 `on`，终态只含 `final: success` 或 `final: failure`。 |
-| 步骤 | 步骤用 `id`、`agent` 和 `task` 声明，`agent` 填写已保存角色的 ID。旧定义可以使用已保存角色的精确名称。可以按列表顺序安排步骤和并行组，也可以通过 `dependsOn: [step-a, step-b]` 显式声明依赖。并行组包含至少两个普通步骤。组与步骤 ID 在同一状态内唯一。 |
-| 裁决 | 执行态最后一个步骤是带 `output: verdict` 的串行步骤，返回包含 `verdict` 的结构化结果，枚举为 `pass`、`conditional_pass`、`fail`。此状态的 `on` 为三个裁决各声明一个目标。 |
+| 步骤 | 步骤用 `id`、`agent` 和 `task` 声明，`agent` 填写已保存角色的 ID。来自工作流模式的新草稿还需逐节点填写 `scope`、`deliverable` 和 `acceptance`，说明输入及边界、交付物和可验证的验收条件。旧定义可以省略这些字段。按列表顺序安排步骤和并行组，或用 `dependsOn: [step-a, step-b]` 显式声明依赖。并行组包含至少两个普通步骤。组与步骤 ID 在同一状态内唯一。 |
+| 裁决 | 执行态最后一个步骤是带 `output: verdict` 的串行步骤，返回结构化结果。`verdict` 可为 `pass`、`conditional_pass`、`fail`，`evidence` 记录实际验收结果。此状态的 `on` 为三个裁决各声明一个目标。 |
 | 审批 | `approval` 是显示给用户的审批说明，`on` 分别为 `approved` 和 `rejected` 声明目标。 |
 
 图校验逐一检查转移目标，拒绝从 `initial` 不可达的状态，并要求每个非终态都有一条可达终态的路径。允许自环和显式回退。状态 ID、步骤 ID 和并行组 ID 使用小写字母、数字及连字符，以字母开头。启动前解析全部 Agent 别名，错误定位到相应字段路径。
 
-模板中的 `agent: dsh` 表示待分配角色。主 Agent 可以用 `aceflow_workflow_choices` 获取角色 ID 和 DSH 提供商，带 `provider` 调用时读取该提供商的模型与推理强度。缺少合适角色时先用 `aceflow_create_role` 保存角色。每个节点可用 `route: { provider, model, reasoningEffort }` 指定实际路由，`reasoningEffort` 可省略。旧定义省略 `route` 时会在审阅中显示当前 DSH 主会话的模型。
+模板中的 `agent: dsh` 表示待分配角色。主 Agent 可以用 `aceflow_workflow_choices` 获取角色 ID 和 DSH 提供商，带 `provider` 调用时读取该提供商的模型与推理强度。缺少合适角色时先用 `aceflow_create_role` 保存角色。工作流模式提交新草稿时用 `route: { provider, model, reasoningEffort }` 指定每个节点的路由，`reasoningEffort` 可省略。直接从工作流库复用的定义继承当前 DSH 主会话的模型，用户可在审阅时调整。
 
-分配完成后，主 Agent 用 `aceflow_workflow_draft` 提交定义。在工作流模式下，校验通过后 Host 保存运行、派发任务并打开对应的工作流看板。在标准模式手动发起工作流时，用户可在原生审阅中逐节点调整角色、模型和推理强度，确认最终配置后启动。运行中的人工审批由 DSL 的审批态控制。
+分配完成后，主 Agent 用 `aceflow_workflow_draft` 提交定义。审阅时用户可调整角色、模型和推理强度，也可提交书面修改意见让主 Agent 重写草稿。用户确认后 Host 保存运行、派发任务并打开对应的工作流看板。运行中的人工审批由 DSL 的审批态控制。执行中的实际阻塞和解决证据保存在运行记录，通过 `aceflow_workflow_blockers` 维护。
 
-同一状态统一采用列表与并行组，或显式依赖。采用显式依赖时，省略 `dependsOn` 表示可从第一 Wave 开始。编译器按依赖层分配 Wave。每一 Wave 全部完成后进入下一 Wave，裁决步骤必须直接或间接依赖该状态的所有普通步骤。
+新草稿的多节点状态用 `dependsOn` 声明每个步骤的前置任务，其中 `[]` 表示可从第一 Wave 开始。也可使用显式 `parallel` 分组。已保存的定义按原有 DSL 规则读取。编译器按依赖层分配 Wave。每一 Wave 全部完成后进入下一 Wave，裁决步骤必须直接或间接依赖该状态的所有普通步骤。
 
 ## 执行与恢复
 

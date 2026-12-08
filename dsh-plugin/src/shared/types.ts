@@ -33,6 +33,7 @@ export type ManagementActions = {
   discoverSkills: { input: { sessionId: string }; result: { name: string; description: string; modelInvocable: boolean }[] };
   sessionRole: { input: { sessionId: string }; result: { id?: string } };
   selectSessionRole: { input: { sessionId: string; id: string }; result: { id?: string } };
+  createRole: { input: { role: RoleDraft; sessionId: string }; result: Role };
   saveRole: { input: RoleDraft; result: Snapshot };
   importRoles: { input: RoleImport; result: Snapshot };
   deleteRole: { input: { id: string }; result: Snapshot };

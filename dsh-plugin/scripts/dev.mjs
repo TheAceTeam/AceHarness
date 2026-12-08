@@ -62,12 +62,11 @@ const watchers = [
   watch(join(pluginRoot, 'assets'), { recursive: true }, rebuild),
   ...modelPickerSources.map((path) => watch(path, rebuild)),
   watch(join(pluginRoot, '..', 'src', 'components'), (_event, file) => {
-    if (file === 'AvatarPicker.tsx' || file === 'SpriteAvatar.tsx' || file === 'StateMachineDiagram.tsx') rebuild();
+    if (file === 'SpriteAvatar.tsx' || file === 'StateMachineDiagram.tsx') rebuild();
   }),
   watch(join(pluginRoot, '..', 'src', 'components', 'workflow'), (_event, file) => {
     if (file === 'WorkflowGraphLegend.tsx' || file === 'WorkflowScriptExecution.tsx') rebuild();
   }),
-  watch(join(pluginRoot, '..', 'src', 'components', 'ui', 'confirm-modal.tsx'), rebuild),
   watch(join(pluginRoot, '..', 'src', 'styles'), (_event, file) => {
     if (file === 'globals.css') rebuild();
   }),

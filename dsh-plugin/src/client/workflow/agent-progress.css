@@ -28,16 +28,33 @@
   content: ''; position: absolute; inset: 0; background: var(--af-signal); transform: scaleX(0); transform-origin: left;
   opacity: .84; transition: transform .55s cubic-bezier(.15,.9,.24,1), background-color .3s;
 }
-.af-task-progress i:is([data-status=succeeded],[data-status=failed],[data-status=interrupted],[data-status=review])::after { transform: scaleX(1); }
+.af-task-progress i:is([data-status=succeeded],[data-status=failed],[data-status=interrupted],[data-status=review],[data-status=cancelled])::after { transform: scaleX(1); }
 .af-task-progress i[data-status=running]::after {
   opacity: 1; transform: none; background: linear-gradient(90deg, transparent 25%, var(--af-signal) 58%, transparent 85%) 0 / 250% 100%;
   animation: af-signal-scan 1.35s linear infinite;
 }
+.af-agent-checklist {
+  --af-checklist-track: color-mix(in srgb, var(--dsw-alias-label-secondary, GrayText) 21%, transparent);
+  --af-checklist-fill: linear-gradient(90deg, light-dark(#4357cd, #a4b2ff), light-dark(#007761, #68e4c1));
+  display: flex; min-width: 0; align-items: center; gap: 5px;
+  color: var(--dsw-alias-label-secondary, GrayText); font-size: 10px; font-variant-numeric: tabular-nums;
+}
+.af-agent-checklist progress {
+  appearance: none; display: block; flex: 1; min-width: 0; height: 4px;
+  border: 0; border-radius: 8px; overflow: hidden; background: var(--af-checklist-track);
+}
+.af-agent-checklist progress::-webkit-progress-bar { background: transparent; }
+.af-agent-checklist progress::-webkit-progress-value {
+  border-radius: inherit; background: var(--af-checklist-fill);
+  transition: width .55s cubic-bezier(.15,.9,.24,1);
+}
+.af-agent-checklist progress::-moz-progress-bar { border-radius: inherit; background: var(--af-checklist-fill); }
 @keyframes af-signal-spin { to { transform: rotate(1turn); } }
 @keyframes af-signal-scan { to { background-position: 250% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .af-task-signal .af-task-emblem, .af-task-progress i::after { animation: none !important; transition: none; }
   .af-task-progress i[data-status=running]::after { background: var(--af-signal); }
+  .af-agent-checklist progress::-webkit-progress-value { transition: none; }
 }
 
 .af-agent-latest {

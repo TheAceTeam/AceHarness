@@ -94,7 +94,7 @@
   max-height: var(--radix-popover-content-available-height, calc(100dvh - 24px));
   box-sizing: border-box;
   padding: 8px;
-  overflow: hidden;
+  overflow: visible;
   border-radius: var(--dsw-radius-panel, 12px);
   background: var(--dsw-alias-bg-overlay, var(--dsw-alias-bg-layer-2));
   color: var(--dsw-alias-label-primary);
@@ -160,29 +160,33 @@
 
 @media (max-height: 365px) {
   .af-popover.af-composer-model-popup [cmdk-input] { height: 36px; padding-block: 0; }
-  .af-composer-model-popup .af-composer-effort-panel { padding-block: 4px; }
-  .af-composer-model-popup .af-composer-effort-default { top: 10px; }
   .af-composer-model-popup [data-slot='effort-slider'] > div { row-gap: 6px; }
 }
 
 .af-composer-effort-reveal {
   flex: none;
-  overflow: hidden;
 }
 
 .af-composer-effort-panel {
   position: relative;
-  padding: 8px 0;
 }
 
 .af-composer-model-popup [data-slot='effort-slider'] {
   --lumesec: var(--dsw-alias-brand-primary);
   --lumesec-glint: var(--dsw-alias-label-primary);
+  display: block;
+}
+
+.af-composer-model-popup [data-slot='effort-slider'] > div {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .af-composer-effort-default {
   position: absolute;
-  top: 14px;
+  top: 6px;
   right: 42px;
   z-index: 1;
   border: 1px solid var(--dsw-alias-border-l2);

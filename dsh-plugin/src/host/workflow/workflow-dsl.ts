@@ -1,9 +1,12 @@
 import { parseDocument, visit } from 'yaml';
 
 import type { WorkflowDefinition, WorkflowRoute, WorkflowState, WorkflowStep, WorkflowVerdict } from '../../shared/workflow-types.js';
+import { readTasklistDeliverables } from '../tasklist.js';
 
 const verdicts = ['pass', 'conditional_pass', 'fail'] as const;
 const decisions = ['approved', 'rejected'] as const;
+const taskDetails = ['scope', 'deliverable', 'acceptance'] as const;
+const stepFields = ['id', 'agent', 'task', 'route', ...taskDetails] as const;
 
 type Mapping = Record<string, unknown>;
 
@@ -32,6 +35,10 @@ function requiredText(value: unknown, path: string): string {
   return value.trim();
 }
 
+export function readDesignLocks(value: unknown, path: string): string[] {
+  return [...new Set(sequence(value, path, 0).map((lock, index) => requiredText(lock, `${path}[${index}]`)))];
+}
+
 function identifier(value: unknown, path: string): string {
   const text = requiredText(value, path);
   if (!/^[a-z][a-z0-9-]*$/u.test(text)) invalid(path, '标识须以小写字母开头，且只包含小写字母、数字或连字符');
@@ -48,13 +55,13 @@ export function readWorkflowRoute(value: unknown, path: string): WorkflowRoute {
 }
 
 function readStep(value: unknown, path: string): WorkflowStep {
-  const step = mapping(value, path, ['id', 'agent', 'task', 'dependsOn', 'output', 'route']);
+  const step = mapping(value, path, [...stepFields, 'dependsOn', 'output']);
   if (step.output !== undefined && step.output !== 'verdict') invalid(`${path}.output`, '仅支持 verdict');
   const dependsOn = step.dependsOn === undefined ? [] : sequence(step.dependsOn, `${path}.dependsOn`, 0)
     .map((dependency, index) => identifier(dependency, `${path}.dependsOn[${index}]`));
   if (new Set(dependsOn).size !== dependsOn.length) invalid(`${path}.dependsOn`, '依赖重复');
 
-  return {
+  const result: WorkflowStep = {
     id: identifier(step.id, `${path}.id`),
     agent: requiredText(step.agent, `${path}.agent`),
     ...(step.route === undefined ? {} : { route: readWorkflowRoute(step.route, `${path}.route`) }),
@@ -63,6 +70,10 @@ function readStep(value: unknown, path: string): WorkflowStep {
     output: step.output,
     wave: 0,
   };
+  for (const field of taskDetails) {
+    if (Object.hasOwn(step, field)) result[field] = requiredText(step[field], `${path}.${field}`);
+  }
+  return result;
 }
 
 function assignWaves(steps: WorkflowStep[], path: string): void {
@@ -94,9 +105,17 @@ function assignWaves(steps: WorkflowStep[], path: string): void {
   if (ancestors.size !== steps.length - 1) invalid(path, '裁决步骤须等待所有执行步骤');
 }
 
-function readSteps(value: unknown, path: string): WorkflowStep[] {
+function readSteps(value: unknown, path: string, requireTasklistPlan: boolean): WorkflowStep[] {
   const entries = sequence(value, path).map((entry, index) => mapping(entry, `${path}[${index}]`));
   const dag = entries.some((entry) => Object.hasOwn(entry, 'dependsOn'));
+  const usesParallelGroups = entries.some((entry) => Object.hasOwn(entry, 'parallel'));
+  if (requireTasklistPlan && entries.length > 1 && !usesParallelGroups) {
+    entries.forEach((entry, index) => {
+      if (!Object.hasOwn(entry, 'dependsOn')) {
+        invalid(`${path}[${index}].dependsOn`, '请显式填写实际前置任务。无前置依赖时填写 []');
+      }
+    });
+  }
   const ids = new Set<string>();
   let previous: string[] = [];
   const steps = entries.flatMap((entry, index) => {
@@ -113,7 +132,7 @@ function readSteps(value: unknown, path: string): WorkflowStep[] {
       if (block.join !== 'all') invalid(`${blockPath}.join`, '仅支持 all');
       segment = sequence(block.branches, `${blockPath}.branches`, 2).map((branch, branchIndex) => {
         const branchPath = `${blockPath}.branches[${branchIndex}]`;
-        mapping(branch, branchPath, ['id', 'agent', 'task', 'route']);
+        mapping(branch, branchPath, stepFields);
         return readStep(branch, branchPath);
       });
     } else {
@@ -136,7 +155,7 @@ function readTransitions(value: unknown, path: string, keys: readonly string[]) 
   return Object.fromEntries(keys.map((key) => [key, identifier(transitions[key], `${path}.${key}`)]));
 }
 
-function readState(value: unknown, id: string, path: string): WorkflowState {
+function readState(value: unknown, id: string, path: string, requireTasklistPlan: boolean): WorkflowState {
   const source = mapping(value, path);
   if (Object.hasOwn(source, 'final')) {
     mapping(source, path, ['final']);
@@ -154,7 +173,7 @@ function readState(value: unknown, id: string, path: string): WorkflowState {
   mapping(source, path, ['steps', 'on']);
   return {
     id, kind: 'steps',
-    steps: readSteps(source.steps, `${path}.steps`),
+    steps: readSteps(source.steps, `${path}.steps`, requireTasklistPlan),
     on: readTransitions(source.on, `${path}.on`, verdicts),
   };
 }
@@ -186,7 +205,7 @@ function validateGraph(states: Map<string, WorkflowState>, initial: string): voi
   }
 }
 
-export function compileWorkflow(source: string): WorkflowDefinition {
+export function compileWorkflow(source: string, { requireTasklistPlan = false } = {}): WorkflowDefinition {
   if (typeof source !== 'string') invalid('workflow', '应为 YAML 文本');
   const document = parseDocument(source, { version: '1.2', uniqueKeys: true, strict: true });
   const issue = document.errors[0] ?? document.warnings[0];
@@ -197,7 +216,7 @@ export function compileWorkflow(source: string): WorkflowDefinition {
       if (node.tag && !node.tag.startsWith('tag:yaml.org,2002:')) invalid('YAML', '不支持自定义标签');
     },
   });
-  const root = mapping(document.toJS({ maxAliasCount: 0 }), 'workflow', ['version', 'id', 'initial', 'limits', 'states']);
+  const root = mapping(document.toJS({ maxAliasCount: 0 }), 'workflow', ['version', 'id', 'initial', 'limits', 'states', 'designLocks', 'deliverables']);
   if (root.version !== 1) invalid('version', '仅支持版本 1');
   const id = identifier(root.id, 'id');
   const initial = identifier(root.initial, 'initial');
@@ -209,10 +228,25 @@ export function compileWorkflow(source: string): WorkflowDefinition {
   const states = new Map(Object.entries(mapping(root.states, 'states')).map(([key, value]) => {
     const path = `states.${key}`;
     if (identifier(key, path) !== key) invalid(path, '标识不能包含空白');
-    return [key, readState(value, key, path)] as const;
+    return [key, readState(value, key, path, requireTasklistPlan)] as const;
   }));
   validateGraph(states, initial);
-  return { version: 1, id, initial, maxTransitions, states: Object.fromEntries(states) };
+  const designLocks = root.designLocks === undefined ? undefined : readDesignLocks(root.designLocks, 'designLocks');
+  const deliverables = requireTasklistPlan || root.deliverables !== undefined
+    ? readTasklistDeliverables(root.deliverables, new Set([...states.values()].flatMap(state => state.steps.map(step => `${state.id}/${step.id}`))))
+    : undefined;
+  return {
+    version: 1, id, initial, maxTransitions, states: Object.fromEntries(states),
+    ...(designLocks?.length ? { designLocks } : {}), ...(deliverables ? { deliverables } : {}),
+  };
+}
+
+export function assertWorkflowTaskDetails(definition: WorkflowDefinition): void {
+  const incomplete = Object.values(definition.states).flatMap(({ id, steps }) => steps.flatMap(step => {
+    const missing = taskDetails.filter(field => !step[field]?.trim());
+    return missing.length ? [`${id}/${step.id} (${missing.join(', ')})`] : [];
+  }));
+  if (incomplete.length) invalid('steps', `请为每个节点补齐执行范围、交付物和可验证的验收条件：${incomplete.join('、')}`);
 }
 
 export function parseWorkflowVerdict(output: string): WorkflowVerdict {
