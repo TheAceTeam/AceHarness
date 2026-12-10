@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-aceflow",
-  "version": "0.1.2",
+  "version": "0.1.0",
   "description": "AceFlow plugin for DeepSeek Harness",
   "private": true,
   "type": "module",
