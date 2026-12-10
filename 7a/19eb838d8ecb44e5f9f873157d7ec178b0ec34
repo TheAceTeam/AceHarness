@@ -1,0 +1,19 @@
+dsh-plugin/package.json
+  s_af8b4b9f955c35::t_22719eb0c237c4 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7a19eb838d8ecb44e5f9f873157d7ec178b0ec34",
+  "prompts": {},
+  "sessions": {
+    "s_af8b4b9f955c35": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25d98-c238-7db0-9eba-ef44f4b4a5d0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
