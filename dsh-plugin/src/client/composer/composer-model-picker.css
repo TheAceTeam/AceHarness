@@ -1,0 +1,253 @@
+@tailwind base;
+@tailwind utilities;
+
+/* DSH ModelSelect's composer trigger styling. */
+.af-composer-model-root {
+  position: relative;
+  min-width: 0;
+}
+
+.af-composer-model-trigger {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 360px;
+  height: 28px;
+  padding: 0 4px 0 8px;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  outline: none;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .af-composer-model-trigger:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.af-composer-model-trigger:focus-visible:not([data-selection-focus]) {
+  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+}
+
+.af-composer-model-trigger:disabled {
+  color: var(--dsw-alias-label-dimmed);
+  cursor: default;
+}
+
+.af-composer-model-label,
+.af-composer-model-effort {
+  display: var(--dsh-composer-model-text-display, block);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.af-composer-model-effort {
+  flex-shrink: 1000;
+  color: var(--dsw-alias-label-caption);
+}
+
+.af-composer-model-icon {
+  display: var(--dsh-composer-model-icon-display, none);
+  flex: 0 0 auto;
+}
+
+.af-composer-model-chevron {
+  flex: 0 0 auto;
+  color: var(--dsw-alias-label-caption);
+  transition: transform 120ms ease;
+}
+
+.af-composer-model-trigger[data-state='open'] .af-composer-model-chevron {
+  transform: rotate(180deg);
+}
+
+.af-composer-model-badged {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 4px;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.af-composer-model-badged-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.af-composer-model-badge { flex: none; }
+
+.af-popover.af-composer-model-popup {
+  display: flex;
+  flex-direction: column;
+  width: min(680px, var(--radix-popover-content-available-width, calc(100vw - 24px)));
+  max-height: var(--radix-popover-content-available-height, calc(100dvh - 24px));
+  box-sizing: border-box;
+  padding: 8px;
+  overflow: visible;
+  border-radius: var(--dsw-radius-panel, 12px);
+  background: var(--dsw-alias-bg-overlay, var(--dsw-alias-bg-layer-2));
+  color: var(--dsw-alias-label-primary);
+}
+
+.af-composer-model-popup [cmdk-input] {
+  min-width: 0;
+  padding-inline: 0;
+}
+
+.af-composer-model-popup nav {
+  width: clamp(75px, 24%, 144px);
+}
+
+.af-composer-model-popup nav button {
+  color: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.af-composer-model-popup nav button:hover,
+.af-composer-model-popup nav button[aria-current='true'] {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.af-composer-model-popup nav button[aria-current='true'] {
+  box-shadow: inset 2px 0 var(--dsw-alias-brand-primary);
+}
+
+.af-composer-model-directory {
+  --ai-model-selector-list-max-height: min(340px, 52dvh);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.af-composer-model-directory > *,
+.af-composer-model-directory [cmdk-root] {
+  min-height: 0;
+}
+
+.af-composer-model-directory [cmdk-input-wrapper] {
+  flex: none;
+}
+
+.af-composer-model-directory [cmdk-list] {
+  overscroll-behavior: contain;
+}
+
+@media (max-height: 520px) {
+  [data-radix-popper-content-wrapper]:has(> .af-composer-model-popup) {
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .af-popover.af-composer-model-popup {
+    width: min(680px, calc(100vw - 20px));
+    max-height: calc(100dvh - 20px);
+  }
+}
+
+@media (max-height: 365px) {
+  .af-popover.af-composer-model-popup [cmdk-input] { height: 36px; padding-block: 0; }
+  .af-composer-model-popup [data-slot='effort-slider'] > div { row-gap: 6px; }
+}
+
+.af-composer-effort-reveal {
+  flex: none;
+}
+
+.af-composer-effort-panel {
+  position: relative;
+}
+
+.af-composer-model-popup [data-slot='effort-slider'] {
+  --lumesec: var(--dsw-alias-brand-primary);
+  --lumesec-glint: var(--dsw-alias-label-primary);
+  display: block;
+}
+
+.af-composer-model-popup [data-slot='effort-slider'] > div {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.af-composer-effort-default {
+  position: absolute;
+  top: 6px;
+  right: 42px;
+  z-index: 1;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 999px;
+  padding: 0 8px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.af-composer-effort-default[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 45%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
+  color: var(--dsw-alias-label-primary);
+}
+
+.af-composer-model-buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--dsw-alias-border-l2);
+}
+
+.af-composer-model-notices {
+  flex: 0 1 auto;
+  max-height: min(80px, 18dvh);
+  overflow: auto;
+}
+
+.af-composer-model-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  color: var(--dsw-alias-state-error-primary);
+  overflow-wrap: anywhere;
+}
+
+.af-composer-model-status,
+.af-composer-model-warning {
+  margin: 0;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+
+.af-composer-model-warning { color: var(--dsw-alias-state-warn-label); }
+
+.af-turn-error {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  padding-block: 2px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: var(--dsh-content-font-size-secondary, 13px);
+  line-height: calc(20px + var(--dsh-content-font-delta-secondary, 0px));
+  overflow-wrap: anywhere;
+}
+
+.af-turn-error strong { color: var(--dsw-alias-state-error-primary); }
+.af-turn-error-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dsw-alias-state-error-primary); }
+.af-turn-error code { color: var(--dsw-alias-label-tertiary); }

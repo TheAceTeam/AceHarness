@@ -1,0 +1,37 @@
+.af-onboarding-dialog[role='dialog'] {
+  width: min(600px, 100%);
+  max-height: 100%;
+}
+
+.af-onboarding-dialog-content {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.af-onboarding {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.af-onboarding p { margin: 0 0 14px; line-height: 1.5; }
+.af-onboarding-engine {
+  display: grid;
+  gap: 8px;
+  margin-block: 10px;
+  padding: 12px;
+  border: 1px solid var(--ds-border-1, color-mix(in srgb, CanvasText 18%, Canvas));
+  border-radius: 8px;
+}
+.af-onboarding-engine header, .af-onboarding-provider, .af-onboarding-models li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.af-onboarding-engine h3 { margin: 0; font-size: inherit; font-weight: 650; }
+.af-onboarding-engine label { display: flex; align-items: center; gap: 8px; }
+.af-onboarding-engine small { opacity: .8; }
+.af-onboarding-models { margin: 0; padding: 0; max-height: 140px; overflow-y: auto; list-style: none; }
+.af-onboarding-models li { padding-block: 4px; }
+.af-onboarding footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.af-onboarding .af-onboarding-error { color: var(--ds-text-danger, #bf3131); margin-block: 12px; }

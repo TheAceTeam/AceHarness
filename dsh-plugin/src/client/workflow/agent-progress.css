@@ -1,0 +1,80 @@
+.af-task-signal, .af-task-progress {
+  --af-signal-live: light-dark(#4357cd, #a4b2ff);
+  --af-signal-done: light-dark(#007761, #68e4c1);
+  --af-signal-review: light-dark(#895413, #efc281);
+  --af-signal-error: light-dark(#a73551, #ff9baf);
+  --af-signal: var(--dsw-alias-label-tertiary, GrayText);
+}
+.af-task-signal {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 18px;
+  color: var(--af-signal);
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.af-task-emblem { display: grid; place-items: center; }
+.af-task-signal[data-status=running], .af-task-progress [data-status=running] { --af-signal: var(--af-signal-live); }
+.af-task-signal[data-status=succeeded], .af-task-progress [data-status=succeeded] { --af-signal: var(--af-signal-done); }
+.af-task-signal[data-status=review], .af-task-progress [data-status=review] { --af-signal: var(--af-signal-review); }
+.af-task-signal:is([data-status=failed],[data-status=interrupted]), .af-task-progress :is([data-status=failed],[data-status=interrupted]) { --af-signal: var(--af-signal-error); }
+.af-task-signal[data-status=running] .af-task-emblem { animation: af-signal-spin 1.15s linear infinite; }
+.af-task-progress { display: flex; width: 100%; height: 4px; gap: 3px; overflow: hidden; border-radius: 8px; }
+.af-task-progress i { position: relative; flex: 1; height: 100%; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, var(--af-signal) 21%, transparent); }
+.af-task-progress i::after {
+  content: ''; position: absolute; inset: 0; background: var(--af-signal); transform: scaleX(0); transform-origin: left;
+  opacity: .84; transition: transform .55s cubic-bezier(.15,.9,.24,1), background-color .3s;
+}
+.af-task-progress i:is([data-status=succeeded],[data-status=failed],[data-status=interrupted],[data-status=review],[data-status=cancelled])::after { transform: scaleX(1); }
+.af-task-progress i[data-status=running]::after {
+  opacity: 1; transform: none; background: linear-gradient(90deg, transparent 25%, var(--af-signal) 58%, transparent 85%) 0 / 250% 100%;
+  animation: af-signal-scan 1.35s linear infinite;
+}
+.af-agent-checklist {
+  --af-checklist-track: color-mix(in srgb, var(--dsw-alias-label-secondary, GrayText) 21%, transparent);
+  --af-checklist-fill: linear-gradient(90deg, light-dark(#4357cd, #a4b2ff), light-dark(#007761, #68e4c1));
+  display: flex; min-width: 0; align-items: center; gap: 5px;
+  color: var(--dsw-alias-label-secondary, GrayText); font-size: 10px; font-variant-numeric: tabular-nums;
+}
+.af-agent-checklist progress {
+  appearance: none; display: block; flex: 1; min-width: 0; height: 4px;
+  border: 0; border-radius: 8px; overflow: hidden; background: var(--af-checklist-track);
+}
+.af-agent-checklist progress::-webkit-progress-bar { background: transparent; }
+.af-agent-checklist progress::-webkit-progress-value {
+  border-radius: inherit; background: var(--af-checklist-fill);
+  transition: width .55s cubic-bezier(.15,.9,.24,1);
+}
+.af-agent-checklist progress::-moz-progress-bar { border-radius: inherit; background: var(--af-checklist-fill); }
+@keyframes af-signal-spin { to { transform: rotate(1turn); } }
+@keyframes af-signal-scan { to { background-position: 250% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .af-task-signal .af-task-emblem, .af-task-progress i::after { animation: none !important; transition: none; }
+  .af-task-progress i[data-status=running]::after { background: var(--af-signal); }
+  .af-agent-checklist progress::-webkit-progress-value { transition: none; }
+}
+
+.af-agent-latest {
+  display: grid; gap: 3px; min-width: 0; margin-block-start: 4px; padding: 5px 7px;
+  border-inline-start: 2px solid color-mix(in srgb, currentColor 26%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary, CanvasText) 6%, transparent);
+  text-align: start; font-size: 11px; line-height: 1.4;
+}
+.af-agent-latest[data-active=true] { border-inline-start-color: light-dark(#5262cc, #a8b3ff); }
+.af-agent-latest-meta { display: flex; align-items: center; gap: 5px; color: var(--dsw-alias-label-secondary, GrayText); }
+.af-agent-latest-meta time { margin-inline-start: auto; font-variant-numeric: tabular-nums; font-size: 10px; }
+.af-agent-latest-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-primary, CanvasText); }
+.afw-current-agents { display: grid; gap: 7px; }
+.afw-current-agents h2 { margin: 0; font-size: 13px; }
+.afw-current-agents > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(200px, 100%),1fr)); gap: 7px; }
+.afw-current-agents article { min-width: 0; padding: 7px; border-radius: 8px; border: 1px solid var(--afw-line); background: var(--afw-surface); }
+.afw-current-agent {
+  display: flex; gap: 6px; align-items: center; width: 100%;
+  padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.afw-current-agent strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.afw-current-agent .af-avatar { width: 23px; height: 23px; flex: 0 0 23px; }

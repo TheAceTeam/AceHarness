@@ -1,0 +1,116 @@
+.af-tasklist-records, .af-tasklist-order {
+  --tasklist-text: var(--dsw-alias-label-primary, CanvasText);
+  --tasklist-muted: var(--dsw-alias-label-secondary, GrayText);
+  --tasklist-base: var(--dsw-alias-bg-primary, Canvas);
+  --tasklist-line: color-mix(in srgb, var(--tasklist-text) 13%, transparent);
+  --tasklist-surface: color-mix(in srgb, var(--tasklist-text) 4%, var(--tasklist-base));
+  --tasklist-accent: light-dark(#3658bd, #a6b7ff);
+  --tasklist-mint: light-dark(#086b58, #80e4c7);
+  --tasklist-amber: light-dark(#895413, #efc281);
+  min-width: 0;
+  font-size: 12px;
+}
+
+.af-tasklist-records {
+  display: grid;
+  gap: 9px;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+
+.af-tasklist-panel {
+  min-width: 0;
+  border: 1px solid var(--tasklist-line);
+  border-radius: 12px;
+  background: var(--tasklist-base);
+}
+
+.af-tasklist-panel > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-block-end: 1px solid var(--tasklist-line);
+  border-radius: 11px 11px 0 0;
+  background: var(--tasklist-surface);
+}
+
+.af-tasklist-panel > header > svg { color: var(--tasklist-accent); flex: none; }
+.af-tasklist-panel h2 { margin: 0; font-size: 13px; font-weight: 650; }
+.af-tasklist-empty { margin: 0; padding: 10px 11px; color: var(--tasklist-muted); }
+.af-tasklist-locks { margin: 0; padding: 9px 12px 9px 26px; display: grid; gap: 6px; }
+.af-tasklist-locks > li { line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
+.af-tasklist-locks > li::marker { color: var(--tasklist-accent); }
+.af-tasklist-issues, .af-tasklist-states {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+.af-tasklist-record {
+  min-width: 0;
+  padding: 7px 8px;
+  border-inline-start: 2px solid var(--tasklist-amber);
+  border-radius: 4px;
+  background: var(--tasklist-surface);
+}
+.af-tasklist-record[data-status='resolved'] { border-inline-start-color: var(--tasklist-mint); }
+.af-tasklist-record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 8px;
+  color: var(--tasklist-amber);
+  font-size: 11px;
+}
+.af-tasklist-record[data-status='resolved'] .af-tasklist-record-meta { color: var(--tasklist-mint); }
+.af-tasklist-record time { color: var(--tasklist-muted); font-size: 10px; }
+.af-tasklist-record p {
+  margin: 3px 0 0;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.af-tasklist-resolution { margin-block-start: 4px; color: var(--tasklist-muted); }
+.af-tasklist-link {
+  max-width: 100%;
+  min-width: 0;
+  margin-block-start: 4px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.af-tasklist-resolved { padding: 0 11px 8px; }
+.af-tasklist-resolved > summary { cursor: pointer; color: var(--tasklist-mint); }
+.af-tasklist-resolved > ul { padding-inline: 0; }
+
+.af-tasklist-states > li {
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--tasklist-line);
+  border-radius: 8px;
+  background: var(--tasklist-surface);
+}
+.af-tasklist-states > li[data-current='true'] {
+  border-color: color-mix(in srgb, var(--tasklist-accent) 55%, var(--tasklist-line));
+}
+.af-tasklist-state-header, .af-tasklist-wave, .af-tasklist-branches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+.af-tasklist-state-header .af-tasklist-link { margin: 0; }
+.af-tasklist-state-header > span, .af-tasklist-wave > dt { font-size: 11px; color: var(--tasklist-muted); }
+.af-tasklist-waves { display: grid; gap: 4px; margin: 5px 0 0; }
+.af-tasklist-wave > dt { flex: none; }
+.af-tasklist-wave > dd { margin: 0; min-width: 0; display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 3px 5px; }
+.af-tasklist-wave .af-tasklist-link { margin: 0; }
+.af-tasklist-branches { padding: 5px 0 0; margin: 0; list-style: none; }
+.af-tasklist-branches .af-tasklist-link { margin: 0; display: inline-flex; gap: 4px; }
+.af-tasklist-branches [data-traversed='true'] .af-tasklist-link { color: var(--tasklist-mint); }
+.af-tasklist-branches .af-tasklist-link > svg { flex: none; }
+.af-tasklist-contract { display: grid; gap: 6px; margin: 8px 0; }
+.af-tasklist-contract dt { font-weight: 620; }
+.af-tasklist-contract dd { margin-inline: 0; color: var(--afw-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
