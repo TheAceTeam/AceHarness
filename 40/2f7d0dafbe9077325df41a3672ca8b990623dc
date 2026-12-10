@@ -1,0 +1,385 @@
+dsh-plugin/.gitignore
+  s_af8b4b9f955c35::t_d04fa99529bb1d 1-2
+dsh-plugin/README.md
+  s_af8b4b9f955c35::t_72fc086cd4d0c6 1-65
+dsh-plugin/aceflow-dsl.md
+  s_af8b4b9f955c35::t_0652a3a86a28d4 1-95
+dsh-plugin/assets/icons/anthropic.svg
+  s_af8b4b9f955c35::t_3fffbdb9a7d10a 1-17
+dsh-plugin/assets/icons/claude.svg
+  s_af8b4b9f955c35::t_3c6e12675df613 1
+dsh-plugin/assets/icons/code-agent.svg
+  s_af8b4b9f955c35::t_6927b73e1400dc 1-21
+dsh-plugin/assets/icons/code-genie.svg
+  s_af8b4b9f955c35::t_d3fe9b2e5eb486 1-29
+dsh-plugin/assets/icons/codeagent.svg
+  s_af8b4b9f955c35::t_d9733adb487fef 1-56
+dsh-plugin/assets/icons/codex.svg
+  s_af8b4b9f955c35::t_c82707bb49a6a4 1-12
+dsh-plugin/assets/icons/copilot.svg
+  s_af8b4b9f955c35::t_8d65325ec1a4f6 1
+dsh-plugin/assets/icons/cursor.svg
+  s_af8b4b9f955c35::t_fedcc72b2bbccd 1
+dsh-plugin/assets/icons/deepseek-harness.svg
+  s_af8b4b9f955c35::t_45440350ab7abf 1-5
+dsh-plugin/assets/icons/gemini.svg
+  s_af8b4b9f955c35::t_6cbcfdc0fd36f5 1
+dsh-plugin/assets/icons/grok-build.svg
+  s_af8b4b9f955c35::t_a8713eb9853956 1-7
+dsh-plugin/assets/icons/junie.svg
+  s_af8b4b9f955c35::t_5b0dedab43ae67 1-4
+dsh-plugin/assets/icons/kilocode.svg
+  s_af8b4b9f955c35::t_6a63636938e996 1
+dsh-plugin/assets/icons/kimi.svg
+  s_af8b4b9f955c35::t_36c3b0245c5f21 1
+dsh-plugin/assets/icons/kiro.svg
+  s_af8b4b9f955c35::t_6c9e7d0274e75c 1
+dsh-plugin/assets/icons/mux.svg
+  s_af8b4b9f955c35::t_c9f7debb91d055 1
+dsh-plugin/assets/icons/openai.svg
+  s_af8b4b9f955c35::t_24a504979be5c3 1-10
+dsh-plugin/assets/icons/openclaw.svg
+  s_af8b4b9f955c35::t_4d2e31097449a4 1
+dsh-plugin/assets/icons/opencode.svg
+  s_af8b4b9f955c35::t_b470efb0ed3347 1
+dsh-plugin/assets/icons/pi.svg
+  s_af8b4b9f955c35::t_37b58440b6ca08 1-20
+dsh-plugin/assets/icons/qoder.svg
+  s_af8b4b9f955c35::t_6d7d43645034f1 1
+dsh-plugin/assets/icons/qwen.svg
+  s_af8b4b9f955c35::t_bfac636a792b9b 1
+dsh-plugin/assets/icons/trae.svg
+  s_af8b4b9f955c35::t_dcebe82ba9bee1 1
+dsh-plugin/assets/material-symbols-LICENSE.txt
+  s_af8b4b9f955c35::t_71a72832ddd7a3 1-202
+dsh-plugin/client.js
+  s_af8b4b9f955c35::t_9e4c8db3ac04e3 1-10632
+dsh-plugin/cordis.patch.yml
+  s_af8b4b9f955c35::t_c97bb247d8395d 1-9
+dsh-plugin/host-patches/dsh-session-row-frame.patch
+  s_af8b4b9f955c35::t_1b60f3378cf1af 1-73
+dsh-plugin/host/agent-activity.js
+  s_af8b4b9f955c35::t_f678a0843316e2 1-93
+dsh-plugin/host/management.js
+  s_af8b4b9f955c35::t_15ad46749d2141 1-233
+dsh-plugin/host/native-agent.js
+  s_af8b4b9f955c35::t_2d8f208e298244 1-200
+dsh-plugin/host/onboarding.js
+  s_af8b4b9f955c35::t_e89d720e6d3c14 1-119
+dsh-plugin/host/opc/opc-service.js
+  s_af8b4b9f955c35::t_55ee57049bc78e 1-306
+dsh-plugin/host/opc/opc-tool.js
+  s_af8b4b9f955c35::t_0e6c751d4a7fd3 1-55
+dsh-plugin/host/provider-auth.js
+  s_af8b4b9f955c35::t_2441285798be7d 1-94
+dsh-plugin/host/tasklist.js
+  s_af8b4b9f955c35::t_6ca7e1dae2bb00 1-49
+dsh-plugin/host/web.js
+  s_af8b4b9f955c35::t_6aedfcbf38f25d 1-159
+dsh-plugin/host/workflow/langx-markdown.js
+  s_af8b4b9f955c35::t_b8190e93b7d1d0 1-133
+dsh-plugin/host/workflow/langx-workflow-guide.js
+  s_af8b4b9f955c35::t_42452f4578dfd1 1-94
+dsh-plugin/host/workflow/langx-workflow.js
+  s_af8b4b9f955c35::t_7cf9387da5a31d 1-230
+dsh-plugin/host/workflow/workflow-dsl.js
+  s_af8b4b9f955c35::t_45886c01947440 1-252
+dsh-plugin/host/workflow/workflow-engine.js
+  s_af8b4b9f955c35::t_90ddc3b9c0e962 1-682
+dsh-plugin/host/workflow/workflow-library.js
+  s_af8b4b9f955c35::t_aef8025e5f6543 1-293
+dsh-plugin/host/workflow/workflow-mode.js
+  s_af8b4b9f955c35::t_de80a561fb6ef2 1-78
+dsh-plugin/host/workflow/workflow-reporting.js
+  s_af8b4b9f955c35::t_8707fa20c6067b 1-70
+dsh-plugin/host/workflow/workflow-service.js
+  s_af8b4b9f955c35::t_158dba3b3d025e 1-225
+dsh-plugin/host/workflow/workflow-source.js
+  s_af8b4b9f955c35::t_59c7c095062533 1-187
+dsh-plugin/host/workflow/workflow-turn.js
+  s_af8b4b9f955c35::t_b9a068e1323bc5 1-35
+dsh-plugin/icons/anthropic.svg
+  s_af8b4b9f955c35::t_7b5abb6970b05e 1-17
+dsh-plugin/icons/claude.svg
+  s_af8b4b9f955c35::t_560e345e677647 1
+dsh-plugin/icons/code-agent.svg
+  s_af8b4b9f955c35::t_77be75dea0f496 1-21
+dsh-plugin/icons/code-genie.svg
+  s_af8b4b9f955c35::t_18a353ce3757f9 1-29
+dsh-plugin/icons/codeagent.svg
+  s_af8b4b9f955c35::t_e77b5ce8025952 1-56
+dsh-plugin/icons/codex.svg
+  s_af8b4b9f955c35::t_2e05b5aabc5f6f 1-12
+dsh-plugin/icons/copilot.svg
+  s_af8b4b9f955c35::t_662b1525c97515 1
+dsh-plugin/icons/cursor.svg
+  s_af8b4b9f955c35::t_911b5146c94a3d 1
+dsh-plugin/icons/deepseek-harness.svg
+  s_af8b4b9f955c35::t_012f0bcebbb7fe 1-5
+dsh-plugin/icons/gemini.svg
+  s_af8b4b9f955c35::t_b2608d78a2670c 1
+dsh-plugin/icons/grok-build.svg
+  s_af8b4b9f955c35::t_5e2b6e8b6a45ec 1-7
+dsh-plugin/icons/junie.svg
+  s_af8b4b9f955c35::t_8fbe360b76cbc2 1-4
+dsh-plugin/icons/kilocode.svg
+  s_af8b4b9f955c35::t_e2e97e830b863c 1
+dsh-plugin/icons/kimi.svg
+  s_af8b4b9f955c35::t_385bd5ea098854 1
+dsh-plugin/icons/kiro.svg
+  s_af8b4b9f955c35::t_fe391215408099 1
+dsh-plugin/icons/mux.svg
+  s_af8b4b9f955c35::t_18393defd32869 1
+dsh-plugin/icons/openai.svg
+  s_af8b4b9f955c35::t_e8d3a9d9001345 1-10
+dsh-plugin/icons/openclaw.svg
+  s_af8b4b9f955c35::t_b7b71c611cc50c 1
+dsh-plugin/icons/opencode.svg
+  s_af8b4b9f955c35::t_ca21c2b18dfdec 1
+dsh-plugin/icons/pi.svg
+  s_af8b4b9f955c35::t_f4eb0afcf6ce73 1-20
+dsh-plugin/icons/qoder.svg
+  s_af8b4b9f955c35::t_cc8a86b9be3ea3 1
+dsh-plugin/icons/qwen.svg
+  s_af8b4b9f955c35::t_0f03486400a5e5 1
+dsh-plugin/icons/trae.svg
+  s_af8b4b9f955c35::t_dd05d18d0ab6c1 1
+dsh-plugin/index.js
+  s_af8b4b9f955c35::t_cf830467d77a4c 1-416
+dsh-plugin/package.json
+  s_af8b4b9f955c35::t_92f15f34fcf328 1-87
+dsh-plugin/scripts/build.mjs
+  s_af8b4b9f955c35::t_f59841c01264cb 1-205
+dsh-plugin/scripts/dev.mjs
+  s_af8b4b9f955c35::t_29d2427dbce6a1 1-93
+dsh-plugin/scripts/pack-desktop.mjs
+  s_af8b4b9f955c35::t_a3fec9ecf76a34 1-29
+dsh-plugin/shared/agent-activity.js
+  s_af8b4b9f955c35::t_d9a9c5cab65e22 1-6
+dsh-plugin/shared/provider-auth.js
+  s_af8b4b9f955c35::t_bad7480def30ce 1-16
+dsh-plugin/shared/role-categories.js
+  s_af8b4b9f955c35::t_f8e2f83ea09068 1-56
+dsh-plugin/shared/types.js
+  s_af8b4b9f955c35::t_87ee5d60ad7003 1-18
+dsh-plugin/shared/workflow-mode.js
+  s_af8b4b9f955c35::t_51a0709e5ef8de 1-24
+dsh-plugin/src/client/composer/composer-model-picker.css
+  s_af8b4b9f955c35::t_6e51428d45ee3f 1-253
+dsh-plugin/src/client/composer/composer-model-picker.tsx
+  s_af8b4b9f955c35::t_4749117e6faaa0 1-410
+dsh-plugin/src/client/composer/provider-auth-errors.tsx
+  s_af8b4b9f955c35::t_4f22a063068130 1-44
+dsh-plugin/src/client/index.tsx
+  s_af8b4b9f955c35::t_14e4266b77479b 1-355
+dsh-plugin/src/client/langx/compiler.ts
+  s_af8b4b9f955c35::t_382f35bb5c55a4 1-37
+dsh-plugin/src/client/langx/core/types.ts
+  s_af8b4b9f955c35::t_d1d4ccb9291ede 1-222
+dsh-plugin/src/client/langx/fsm/emitter.ts
+  s_af8b4b9f955c35::t_5dbd1a94732d5b 1-763
+dsh-plugin/src/client/langx/fsm/integrity.ts
+  s_af8b4b9f955c35::t_b9bafe4c667d61 1-314
+dsh-plugin/src/client/langx/highlight/monaco.ts
+  s_af8b4b9f955c35::t_6e6e7b52cb733c 1-145
+dsh-plugin/src/client/langx/lsp/service.ts
+  s_af8b4b9f955c35::t_ed3001c495674d 1-475
+dsh-plugin/src/client/langx/markdown/bind.ts
+  s_af8b4b9f955c35::t_7e26def03e8645 1-285
+dsh-plugin/src/client/langx/type/ast.ts
+  s_af8b4b9f955c35::t_175b786c476053 1-19
+dsh-plugin/src/client/langx/type/format.ts
+  s_af8b4b9f955c35::t_2b719c3680b5be 1-17
+dsh-plugin/src/client/langx/type/parser.ts
+  s_af8b4b9f955c35::t_70b2d6d144a3cd 1-148
+dsh-plugin/src/client/langx/type/prelude.ts
+  s_af8b4b9f955c35::t_55d2ba2c39bda6 1-180
+dsh-plugin/src/client/langx/type/relations.ts
+  s_af8b4b9f955c35::t_d53bcf58b5146f 1-72
+dsh-plugin/src/client/langx/type/solver.ts
+  s_af8b4b9f955c35::t_38b97c64eaa03d 1-312
+dsh-plugin/src/client/langx/type/tokens.ts
+  s_af8b4b9f955c35::t_b4201e6e2f91a9 1-36
+dsh-plugin/src/client/locale.tsx
+  s_af8b4b9f955c35::t_4202afb978100d 1-70
+dsh-plugin/src/client/locales/en.json
+  s_af8b4b9f955c35::t_082b50dbd1597c 1-449
+dsh-plugin/src/client/locales/zh.json
+  s_af8b4b9f955c35::t_5f613f7921a13f 1-449
+dsh-plugin/src/client/modules.d.ts
+  s_af8b4b9f955c35::t_b8b13242f763e3 1-57
+dsh-plugin/src/client/onboarding/onboarding.css
+  s_af8b4b9f955c35::t_cecb8db25ba46f 1-37
+dsh-plugin/src/client/onboarding/onboarding.tsx
+  s_af8b4b9f955c35::t_6f8790de8ea89a 1-174
+dsh-plugin/src/client/opc/opc-board.css
+  s_af8b4b9f955c35::t_86d739fdbf8eb2 1-359
+dsh-plugin/src/client/opc/opc-board.tsx
+  s_af8b4b9f955c35::t_091fbc7e6f4301 1-300
+dsh-plugin/src/client/opc/opc-task-graph.tsx
+  s_af8b4b9f955c35::t_025380e9482033 1-157
+dsh-plugin/src/client/roles/api.ts
+  s_af8b4b9f955c35::t_2801a6f530e2b1 1-13
+dsh-plugin/src/client/roles/management.css
+  s_af8b4b9f955c35::t_f9639c1fe348ca 1-225
+dsh-plugin/src/client/roles/role-avatar.tsx
+  s_af8b4b9f955c35::t_91d2fd45c4f2c3 1-79
+dsh-plugin/src/client/roles/role-editor-modal.tsx
+  s_af8b4b9f955c35::t_3a0f13f9cc5b74 1-110
+dsh-plugin/src/client/roles/role-page.tsx
+  s_af8b4b9f955c35::t_3cab5e0f361727 1-161
+dsh-plugin/src/client/roles/role-selector.tsx
+  s_af8b4b9f955c35::t_fa860654fb05ad 1-39
+dsh-plugin/src/client/roles/session-role-picker.tsx
+  s_af8b4b9f955c35::t_b842f574988167 1-63
+dsh-plugin/src/client/sidebar/board-guides.tsx
+  s_af8b4b9f955c35::t_83a5d1719e5f99 1-178
+dsh-plugin/src/client/sidebar/shortcut-art.ts
+  s_af8b4b9f955c35::t_db8f4f06eb97e1 1-293
+dsh-plugin/src/client/sidebar/shortcut-tooltip.ts
+  s_af8b4b9f955c35::t_a18e40c262875e 1-82
+dsh-plugin/src/client/sidebar/sidebar.css
+  s_af8b4b9f955c35::t_64e9444e675a0e 1-385
+dsh-plugin/src/client/sidebar/sidebar.tsx
+  s_af8b4b9f955c35::t_a0bfa9591b67a2 1-290
+dsh-plugin/src/client/theme/deer-runner.css
+  s_af8b4b9f955c35::t_c6e65aaba3fd74 1-46
+dsh-plugin/src/client/theme/deer-runner.tsx
+  s_af8b4b9f955c35::t_36c174a716c667 1-186
+dsh-plugin/src/client/theme/hero-deer.tsx
+  s_af8b4b9f955c35::t_8a06ea031dc073 1-287
+dsh-plugin/src/client/theme/shell-layout-theme.css
+  s_af8b4b9f955c35::t_cc9fa8db8a20f0 1-117
+dsh-plugin/src/client/theme/theme.css
+  s_af8b4b9f955c35::t_cdbd451473e1d4 1-154
+dsh-plugin/src/client/theme/theme.tsx
+  s_af8b4b9f955c35::t_dfdbc603781f68 1-179
+dsh-plugin/src/client/ui/combobox.tsx
+  s_af8b4b9f955c35::t_ff901224ba2c66 1-48
+dsh-plugin/src/client/ui/shadcn.tsx
+  s_af8b4b9f955c35::t_20363be232a5b0 1-25
+dsh-plugin/src/client/workflow/agent-activity.tsx
+  s_af8b4b9f955c35::t_e473d4c4ae37d5 1-28
+dsh-plugin/src/client/workflow/agent-progress.css
+  s_af8b4b9f955c35::t_b67546ce44b1d2 1-80
+dsh-plugin/src/client/workflow/agent-progress.tsx
+  s_af8b4b9f955c35::t_12a365f231e864 1-63
+dsh-plugin/src/client/workflow/langx-editor.tsx
+  s_af8b4b9f955c35::t_3b70affd2c1704 1-115
+dsh-plugin/src/client/workflow/tasklist-records.tsx
+  s_af8b4b9f955c35::t_187416e83d3cc9 1-63
+dsh-plugin/src/client/workflow/tasklist.css
+  s_af8b4b9f955c35::t_73037d57871708 1-116
+dsh-plugin/src/client/workflow/workbench-motion.tsx
+  s_af8b4b9f955c35::t_ff7ec4e832c5ff 1-93
+dsh-plugin/src/client/workflow/workflow-chat-summary.css
+  s_af8b4b9f955c35::t_4f0c84ff3cbf88 1-76
+dsh-plugin/src/client/workflow/workflow-chat-summary.tsx
+  s_af8b4b9f955c35::t_fb381ab2535307 1-213
+dsh-plugin/src/client/workflow/workflow-dashboard.css
+  s_af8b4b9f955c35::t_f937b449fdb5c8 1-363
+dsh-plugin/src/client/workflow/workflow-dashboard.tsx
+  s_af8b4b9f955c35::t_5c0b763e022ffc 1-395
+dsh-plugin/src/client/workflow/workflow-graph.tsx
+  s_af8b4b9f955c35::t_fb0e3c07352819 1-103
+dsh-plugin/src/client/workflow/workflow-library-view.tsx
+  s_af8b4b9f955c35::t_02e752c656908f 1-423
+dsh-plugin/src/client/workflow/workflow-library.css
+  s_af8b4b9f955c35::t_9fbda291e28b01 1-121
+dsh-plugin/src/client/workflow/workflow-live.ts
+  s_af8b4b9f955c35::t_9f80aca81e129c 1-188
+dsh-plugin/src/client/workflow/workflow-mode-copy.ts
+  s_af8b4b9f955c35::t_c30503e9d31bc8 1-58
+dsh-plugin/src/client/workflow/workflow-page.tsx
+  s_af8b4b9f955c35::t_afef49816c6ab6 1-570
+dsh-plugin/src/client/workflow/workflow-preview.css
+  s_af8b4b9f955c35::t_b490c6e3438f73 1-28
+dsh-plugin/src/client/workflow/workflow-preview.tsx
+  s_af8b4b9f955c35::t_c7f58eb617bff1 1-97
+dsh-plugin/src/client/workflow/workflow-review.css
+  s_af8b4b9f955c35::t_d9ba70d8890981 1-84
+dsh-plugin/src/client/workflow/workflow-review.tsx
+  s_af8b4b9f955c35::t_180e485ce90ca7 1-335
+dsh-plugin/src/client/workflow/workflow-status-copy.ts
+  s_af8b4b9f955c35::t_a5daa1cae4cc6b 1-12
+dsh-plugin/src/client/workflow/workflow.css
+  s_af8b4b9f955c35::t_90b0cdea83ba81 1-389
+dsh-plugin/src/host/agent-activity.ts
+  s_af8b4b9f955c35::t_4f40017dde89f0 1-99
+dsh-plugin/src/host/management.ts
+  s_af8b4b9f955c35::t_0f9c9869f06b39 1-247
+dsh-plugin/src/host/native-agent.ts
+  s_af8b4b9f955c35::t_b7cb852e357bce 1-356
+dsh-plugin/src/host/onboarding.ts
+  s_af8b4b9f955c35::t_828a7590ca029a 1-149
+dsh-plugin/src/host/opc/opc-service.ts
+  s_af8b4b9f955c35::t_ffa41f3fec66e1 1-262
+dsh-plugin/src/host/opc/opc-tool.ts
+  s_af8b4b9f955c35::t_14e7605a4fd284 1-39
+dsh-plugin/src/host/provider-auth.ts
+  s_af8b4b9f955c35::t_879e3f6da0b075 1-99
+dsh-plugin/src/host/tasklist.ts
+  s_af8b4b9f955c35::t_f2e7e94edf2e29 1-52
+dsh-plugin/src/host/web.ts
+  s_af8b4b9f955c35::t_c18c73563f5ff0 1-191
+dsh-plugin/src/host/workflow/langx-markdown.ts
+  s_af8b4b9f955c35::t_b8a626e906968b 1-135
+dsh-plugin/src/host/workflow/langx-workflow-guide.ts
+  s_af8b4b9f955c35::t_ced910536e3223 1-91
+dsh-plugin/src/host/workflow/langx-workflow.ts
+  s_af8b4b9f955c35::t_70e750473d3411 1-236
+dsh-plugin/src/host/workflow/workflow-dsl.ts
+  s_af8b4b9f955c35::t_08c5362364dbe4 1-266
+dsh-plugin/src/host/workflow/workflow-engine.ts
+  s_af8b4b9f955c35::t_a17481b4292f83 1-754
+dsh-plugin/src/host/workflow/workflow-library.ts
+  s_af8b4b9f955c35::t_f866db272fb138 1-318
+dsh-plugin/src/host/workflow/workflow-mode.ts
+  s_af8b4b9f955c35::t_2da523a81c0b26 1-93
+dsh-plugin/src/host/workflow/workflow-reporting.ts
+  s_af8b4b9f955c35::t_b408450f96c530 1-79
+dsh-plugin/src/host/workflow/workflow-service.ts
+  s_af8b4b9f955c35::t_3c9ac1f5c4b62a 1-238
+dsh-plugin/src/host/workflow/workflow-source.ts
+  s_af8b4b9f955c35::t_83977ffad1c89e 1-169
+dsh-plugin/src/host/workflow/workflow-turn.ts
+  s_af8b4b9f955c35::t_5f793f01fb0ec4 1-53
+dsh-plugin/src/index.ts
+  s_af8b4b9f955c35::t_a9ed2a79978bf8 1-404
+dsh-plugin/src/shared/agent-activity.ts
+  s_af8b4b9f955c35::t_75cb553f996fef 1-12
+dsh-plugin/src/shared/onboarding-types.ts
+  s_af8b4b9f955c35::t_0afc39e8bad4f8 1-19
+dsh-plugin/src/shared/opc-types.ts
+  s_af8b4b9f955c35::t_3aa0a30407ad9d 1-38
+dsh-plugin/src/shared/provider-auth.ts
+  s_af8b4b9f955c35::t_53d94d9d91f422 1-15
+dsh-plugin/src/shared/role-categories.ts
+  s_af8b4b9f955c35::t_9337008d4d4eb7 1-61
+dsh-plugin/src/shared/tasklist-types.ts
+  s_af8b4b9f955c35::t_85f9b496d4f630 1-16
+dsh-plugin/src/shared/types.ts
+  s_af8b4b9f955c35::t_a80919c2310bf9 1-44
+dsh-plugin/src/shared/workflow-mode.ts
+  s_af8b4b9f955c35::t_9ba6a1390c18ce 1-15
+dsh-plugin/src/shared/workflow-types.ts
+  s_af8b4b9f955c35::t_e18235dd70023c 1-228
+dsh-plugin/tsconfig.json
+  s_af8b4b9f955c35::t_56fa260952a202 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "402f7d0dafbe9077325df41a3672ca8b990623dc",
+  "prompts": {},
+  "sessions": {
+    "s_af8b4b9f955c35": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25d98-c238-7db0-9eba-ef44f4b4a5d0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zichexuelan <sundaiyue@foxmail.com>"
+    }
+  }
+}
