@@ -1,5 +1,5 @@
 import {
-  AmbientLight, BoxGeometry, CapsuleGeometry, Color, CubicBezierCurve3, DirectionalLight, Group,
+  AmbientLight, BoxGeometry, CapsuleGeometry, Color, DirectionalLight, Group, IcosahedronGeometry,
   Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SphereGeometry, TorusGeometry, TubeGeometry,
   Vector3, WebGLRenderer, type BufferGeometry,
 } from 'three';
@@ -9,12 +9,20 @@ const glyphs = [
   '[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]', '.lucide-layout-dashboard',
   '[data-icon="dsw-icon-clock-outline-regular"]', '.lucide-bot', '.lucide-workflow', '.lucide-activity',
 ];
+const marketIconPanelLabels = new Set(['Agent 工作台', 'Agent workbench', '看板', 'Dashboard']);
+const marketIconPanelGlyph = '.lucide-layout-dashboard';
 const palettes = [
   ['#7954ce', '#d7b2ff'], ['#146eae', '#77ceff'], ['#a85518', '#ffc678'],
   ['#087d6a', '#71ecbf'], ['#ac3c73', '#ff9bc7'], ['#4747b6', '#a7afff'],
 ] as const;
+const marketPalette = ['#187a79', '#a4efdc'] as const;
 const iconSize = 112;
 const units = 31;
+
+function isMarketIconPanel(button: HTMLButtonElement) {
+  return marketIconPanelLabels.has(button.getAttribute('aria-label') ?? '')
+    && button.querySelector(marketIconPanelGlyph) !== null;
+}
 
 function buildIcon(index: number, palette: typeof palettes[number], resources: Set<{ dispose(): void }>) {
   const group = new Group();
@@ -36,22 +44,11 @@ function buildIcon(index: number, palette: typeof palettes[number], resources: S
     mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), end.sub(start).normalize());
   }
   switch (index) {
-    case 0: {
-      const scale = .17;
-      const strokeRadius = .078;
-      const paths = [
-        [[7.84457, 5.06199], [11.6605, 4.93876], [14.7962, 6.14848], [14.8484, 7.76397]],
-        [[5.12742, 8.07731], [5.00419, 4.26138], [6.21391, 1.12568], [7.8294, 1.07351]],
-        [[8.02457, 10.6802], [4.20865, 10.8034], [1.07294, 9.5937], [1.02077, 7.97821]],
-        [[10.7476, 7.89535], [10.8708, 11.7113], [9.66109, 14.847], [8.0456, 14.8991]],
-      ] as const;
-      for (const [start, control1, control2, end] of paths) {
-        const point = ([x, y]: readonly [number, number]) => new Vector3((x - 8) * scale, (8 - y) * scale, 0);
-        const curve = new CubicBezierCurve3(point(start), point(control1), point(control2), point(end));
-        piece(new TubeGeometry(curve, 40, strokeRadius, 8, false), 0, 0, 0);
-      }
+    case 0:
+      piece(new IcosahedronGeometry(.79, 0), 0, 0, 0).scale.set(.95, 1.12, .8);
+      piece(new TorusGeometry(.96, .065, 8, 40), 0, 0, 0, false).rotation.set(.5, .4, .6);
+      piece(new SphereGeometry(.14, 12, 8), .69, .57, .33);
       break;
-    }
     case 1:
       for (const x of [-.45, .45]) for (const y of [-.45, .45]) {
         const tile = piece(new BoxGeometry(.66, .66, .35), x, y, x === y ? .18 : 0, x === y);
@@ -78,10 +75,30 @@ function buildIcon(index: number, palette: typeof palettes[number], resources: S
       piece(new BoxGeometry(.68, .64, .48), -.62, .43, -.15);
       piece(new BoxGeometry(.71, .66, .48), .58, -.42, .19);
       break;
-    default: {
+    case 5: {
       const wave = [[-.92, 0, 0], [-.51, 0, .06], [-.22, .63, .12], [.15, -.57, .11], [.47, 0, .06], [.91, 0, 0]] as const;
       for (let i = 1; i < wave.length; i++) link(wave[i - 1], wave[i], .095);
       piece(new SphereGeometry(.125, 12, 8), .92, 0, 0, false);
+      break;
+    }
+    case 6: {
+      piece(new BoxGeometry(1.18, .72, .48), 0, -.18, 0);
+      piece(new BoxGeometry(1.32, .16, .68), 0, .44, .02, false);
+      const awningPositions = [-.48, -.16, .16, .48];
+      for (const [index, x] of awningPositions.entries()) {
+        const awning = piece(new BoxGeometry(.3, .17, .66), x, .34, .02, index % 2 === 0);
+        awning.rotation.z = x * .08;
+      }
+      for (const x of [-.52, .52]) {
+        link([x, .29, .12], [x, -.42, .12], .055, false);
+      }
+      piece(new BoxGeometry(1.3, .12, .58), 0, -.48, .05, false);
+      piece(new BoxGeometry(.78, .11, .16), 0, .12, .28, false);
+      for (const x of [-.32, 0, .32]) {
+        const display = piece(new BoxGeometry(.19, .26, .13), x, -.05, .31, x !== 0);
+        display.rotation.z = x * .12;
+      }
+      piece(new SphereGeometry(.075, 10, 8), 0, .57, .07);
       break;
     }
   }
@@ -167,7 +184,9 @@ export function registerShortcutArt() {
   scene.add(ambient, key, rim);
   const tint = new Color();
   const resources = new Set<{ dispose(): void }>();
-  const icons = gl ? palettes.map((palette, index) => buildIcon(index, palette, resources)) : [];
+  const icons = gl
+    ? [...palettes.map((palette, index) => buildIcon(index, palette, resources)), buildIcon(6, marketPalette, resources)]
+    : [];
   const events = new AbortController();
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   type Field = CanvasLayer & { points: Point[] };
@@ -201,7 +220,8 @@ export function registerShortcutArt() {
         field = { ...layer, points: [] };
         fields.set(nav, field);
       }
-      const index = glyphs.findIndex((glyph) => button.querySelector(glyph));
+      const nativeIndex = glyphs.findIndex((glyph) => button.querySelector(glyph));
+      const index = isMarketIconPanel(button) ? 6 : nativeIndex;
       const layer = gl && index >= 0 ? addCanvas(button, 'af-shortcut-art') : undefined;
       tiles.set(button, { layer, field, index, energy: 0 });
     }
@@ -244,21 +264,15 @@ export function registerShortcutArt() {
       const width = layer.canvas.clientWidth;
       const height = layer.canvas.clientHeight;
       clearCanvas(layer, width, height, dpr);
-      const palette = palettes[index];
+      const palette = index === 6 ? marketPalette : palettes[index];
       const { group, material, trim } = icon;
       material.color.set(palette[light ? 0 : 1]);
       trim.color.copy(tint.set(palette[light ? 1 : 0]));
       ambient.intensity = light ? 1.5 : 2.15;
       const phase = time * 1.55 + index * .8;
-      if (index === 0) {
-        group.rotation.set(.2 + Math.sin(phase * .42) * .12, time * (.34 + tile.energy * .48) - .34, -.08 + Math.sin(phase * .3) * .08);
-        group.scale.setScalar(1 + tile.energy * .16);
-        group.position.y = Math.sin(phase * .78) * (.035 + tile.energy * .08);
-      } else {
-        group.rotation.set(.17 + Math.sin(phase) * .1, -.34 + Math.sin(phase * .88) * (.14 + tile.energy * .56), -.08);
-        group.scale.setScalar(1 + tile.energy * .14);
-        group.position.y = Math.sin(phase) * (.035 + tile.energy * .08);
-      }
+      group.rotation.set(.17 + Math.sin(phase) * .1, -.34 + Math.sin(phase * .88) * (.14 + tile.energy * .56), -.08);
+      group.scale.setScalar(1 + tile.energy * .14);
+      group.position.y = Math.sin(phase) * (.035 + tile.energy * .08);
       scene.add(group);
       gl.render(scene, camera);
       scene.remove(group);

@@ -54,6 +54,9 @@ export interface WorkflowAgentSummary {
   roleName: string;
   roleAvatar?: Role['avatar'];
   provider?: string;
+  task?: string;
+  deliverable?: string;
+  dependsOn?: string[];
   output?: string;
   status: WorkflowAttemptStatus | 'pending';
   sessionId?: string;

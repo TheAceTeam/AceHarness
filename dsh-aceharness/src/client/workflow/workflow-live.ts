@@ -1,4 +1,4 @@
-import type { AgentActivity, AgentActivityUpdate } from '../../shared/agent-activity.js';
+import type { AgentActivity, AgentActivityUpdate, AgentTimelineEvent } from '../../shared/agent-activity.js';
 import type { WorkflowRunSummary, WorkflowSummarySnapshot, WorkflowSummaryUpdate } from '../../shared/workflow-types.js';
 import type { OpcBoardSnapshot } from '../../shared/opc-types.js';
 
@@ -7,6 +7,14 @@ const empty: WorkflowRunSummary[] = [];
 const emptyBoard: OpcBoardSnapshot = { tasks: [], designLocks: [], blockers: [] };
 type OpcBoard = OpcBoardSnapshot & { sessionId: string };
 export type LiveAgentActivity = { sessionId: string; activity: AgentActivity };
+
+function isTimelineEvent(value: unknown): value is AgentTimelineEvent {
+  if (!value || typeof value !== 'object') return false;
+  const event = value as Partial<AgentTimelineEvent>;
+  return Number.isSafeInteger(event.id) && typeof event.sessionId === 'string'
+    && typeof event.at === 'number' && typeof event.label === 'string'
+    && (event.kind === 'message' || event.kind === 'tool-call' || event.kind === 'tool-result');
+}
 
 function readBoard(value: unknown): OpcBoardSnapshot | undefined {
   if (Array.isArray(value)) return { ...emptyBoard, tasks: value };
@@ -33,6 +41,7 @@ export function createWorkflowLiveStore() {
   const boards = new Map<string, OpcBoardSnapshot>();
   const activity = new Map<string, AgentActivity>();
   let activitySnapshot: LiveAgentActivity[] = [];
+  let timelineSnapshot: AgentTimelineEvent[] = [];
   const activityListeners = new Set<() => void>();
   const pending = new Map<string, Promise<void>>();
   function publishBoard(id: string, board: OpcBoardSnapshot) {
@@ -145,6 +154,27 @@ export function createWorkflowLiveStore() {
         for (const listener of activityListeners) listener();
       } catch { /* Keep the last valid activity. */ }
     });
+    stream.addEventListener('agent-timeline-snapshot', (event: MessageEvent<string>) => {
+      if (stream !== source) return;
+      try {
+        const value: unknown = JSON.parse(event.data);
+        if (!Array.isArray(value)) return;
+        timelineSnapshot = value.filter((entry): entry is AgentTimelineEvent => isTimelineEvent(entry));
+        for (const listener of activityListeners) listener();
+      } catch { /* Keep the last valid timeline. */ }
+    });
+    stream.addEventListener('agent-timeline', (event: MessageEvent<string>) => {
+      if (stream !== source) return;
+      try {
+        const value: unknown = JSON.parse(event.data);
+        if (!Array.isArray(value)) return;
+        const updates = value.filter((entry): entry is AgentTimelineEvent => isTimelineEvent(entry));
+        if (!updates.length) return;
+        const ids = new Set(timelineSnapshot.map(entry => entry.id));
+        timelineSnapshot = [...timelineSnapshot, ...updates.filter(entry => !ids.has(entry.id))].slice(-500);
+        for (const listener of activityListeners) listener();
+      } catch { /* Keep the last valid timeline. */ }
+    });
     stream.addEventListener('opc', (event: MessageEvent<string>) => {
       if (stream !== source) return;
       try {
@@ -182,6 +212,7 @@ export function createWorkflowLiveStore() {
     snapshot: () => current,
     agentActivity: (id?: string) => id ? activity.get(id) : undefined,
     agentActivities: () => activitySnapshot,
+    agentTimeline: () => timelineSnapshot,
     subscribeActivity(listener: () => void) {
       activityListeners.add(listener);
       return () => { activityListeners.delete(listener); };

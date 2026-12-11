@@ -7,6 +7,16 @@ export type AgentActivity = { checklist?: AgentChecklist } & (
 
 export type AgentActivityUpdate = [sessionId: string, activity: AgentActivity];
 
+export interface AgentTimelineEvent {
+  id: number;
+  sessionId: string;
+  at: number;
+  kind: 'message' | 'tool-call' | 'tool-result';
+  label: string;
+  text?: string;
+  status?: 'running' | 'succeeded' | 'failed';
+}
+
 const readableActivityKeys = ['evidence', 'summary', 'result', 'text', 'output', 'content', 'message', 'detail', 'description'];
 const activityMetadataKeys = new Set(['type', 'kind', 'id', 'status', 'timestamp', 'at', 'tool', 'model', 'token', 'sequence']);
 

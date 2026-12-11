@@ -29,7 +29,12 @@ const boardAddressPrefix = `dsh-resource://${boardProtocol}/session/`;
 
 type SessionRow = {
   id: string; title?: string; displayTitle?: string; origin?: 'subagent'; parentId?: string; blank?: boolean;
-  retainedBy: { mainView?: number }; projectionValues?: { agentPreset?: unknown };
+  running?: boolean; updatedAt?: number; retainedBy: { mainView?: number };
+  projectionValues?: {
+    agentPreset?: unknown;
+    tokenUsage?: { uncachedInputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number };
+    subagentTiming?: { settledMs: number; active?: { since: number; through: number }; lastTurnCompleted?: boolean };
+  };
 };
 type SessionsSnapshot = { byId: Record<string, SessionRow> };
 type SessionAddress = { parentSessionId: string; childSessionId: string; mode: 'continuable' | 'one-shot' | 'unknown' };
