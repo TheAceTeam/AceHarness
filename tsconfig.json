@@ -36,7 +36,7 @@
   ],
   "exclude": [
     "node_modules",
-    "dsh-plugin",
+    "dsh-aceharness",
     "vitest.config.ts",
     "%TEMP%"
   ]

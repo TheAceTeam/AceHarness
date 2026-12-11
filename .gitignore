@@ -78,3 +78,11 @@ __pycache__/
 
 # Runtime uploaded assets
 /public/uploads/
+
+# DSH plugin development data
+/dsh-plugin/.dev/
+/dsh-plugin/node_modules/
+/dsh-aceharness/.dev/
+/dsh-aceharness/node_modules/
+/dsh-aceharness/.dev/
+/dsh-aceharness/node_modules/

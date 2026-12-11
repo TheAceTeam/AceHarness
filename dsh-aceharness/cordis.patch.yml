@@ -1,0 +1,9 @@
+- id: agent-preset-registry
+  config:
+    default: standard
+    # DSH updates this field in place, preserving live Agent scope bindings.
+    selectedDefault: aceflow-opc
+
+- insert:
+    - id: aceflow
+      name: dsh-aceharness
