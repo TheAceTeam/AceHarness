@@ -355,6 +355,7 @@ export function apply(ctx: Pick<Parameters<typeof registerComposerModelPicker>[0
     name: 'conversation.session.header.actions', id: 'aceflow-session-actions', order: 0,
   }, localized(HeaderActions)));
   ctx.slots.inject('conversation.composer', () => ctx.slots.register({
-    name: 'conversation.composer', order: -20, select: selectWorkflowReview,
+    // Current DSH chains sort by priority. Older hosts use order.
+    name: 'conversation.composer', priority: -20, order: -20, select: selectWorkflowReview,
   }, localized(WorkflowReviewAction)));
 }

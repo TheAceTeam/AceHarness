@@ -88,6 +88,7 @@
 .af-composer-model-badge { flex: none; }
 
 .af-popover.af-composer-model-popup {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: min(680px, var(--radix-popover-content-available-width, calc(100vw - 24px)));

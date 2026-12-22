@@ -82,3 +82,6 @@
 .af-review-step-details { display: grid; gap: 4px; margin: 0; }
 .af-review-step-details dt { color: var(--af-review-muted); font-weight: 600; }
 .af-review-step-details dd { margin: 0; white-space: pre-wrap; }
+
+[role='dialog'].af-review-expanded { width: min(1180px, 96vw, 100%); max-height: 100%; }
+.af-review-expanded .afw-ace-diagram { height: min(74dvh, 880px); min-width: 0; }

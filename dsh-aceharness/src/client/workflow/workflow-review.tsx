@@ -1,7 +1,7 @@
 import { effortName, roleCategoryName, translate } from '../locale.js';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Button, InlineEditor, Modal } from '@deepseek-ai/dsh-client-ui-primitives';
-import { ArrowUpRight, ChevronDown, MessageSquare, Pencil, RefreshCw, Save, Send, Workflow } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Maximize2, MessageSquare, Pencil, RefreshCw, Save, Send, Workflow } from 'lucide-react';
 import { RoleAvatar } from '../roles/role-avatar.js';
 import { RoleSelector } from '../roles/role-selector.js';
 import { errorMessage } from '../../shared/types.js';
@@ -38,6 +38,7 @@ function key({ stateId, stepId }: Pick<Assignment, 'stateId' | 'stepId'>) {
 }
 
 function WorkflowReviewPreview({ review }: { review: Review }) {
+  const [expanded, setExpanded] = useState(false);
   const [selected, select] = useState<{ stateId: string; stepId?: string }>();
   const roles = useMemo(() => Object.values(review.roleBindings), [review]);
 
@@ -45,11 +46,18 @@ function WorkflowReviewPreview({ review }: { review: Review }) {
     <details className="af-review-graph-details" open>
       <summary><Workflow size={15} aria-hidden />{translate('review.preview')}<ChevronDown size={14} aria-hidden /></summary>
       <div className="af-review-preview-graph">
-        <WorkflowPreview source={review} graph={
+        <WorkflowPreview source={review} actions={
+          <Button type="button" size="sm" variant="toolbar" icon={<Maximize2 size={14} aria-hidden />}
+            onClick={() => setExpanded(true)}>{translate('review.expand')}</Button>
+        } graph={
           <WorkflowGraph definition={review.definition} roles={roles} compact select={(stateId, stepId) => select({ stateId, stepId })} />
         } />
       </div>
     </details>
+    {expanded && <Modal open title={translate('review.preview')} closeLabel={translate('review.closeGraph')}
+      className="af-review-expanded" onClose={() => setExpanded(false)}>
+      <WorkflowGraph definition={review.definition} roles={roles} select={(stateId, stepId) => select({ stateId, stepId })} />
+    </Modal>}
     {!!review.definition.designLocks?.length && <section className="af-review-locks">
       <h2>{translate('review.designLocks')}</h2>
       <ul>{review.definition.designLocks.map((decision, index) => <li key={index}>{decision}</li>)}</ul>
@@ -210,6 +218,7 @@ function ReviewEditor({ id, sessionId, close, onSave }: { id: string; sessionId:
 
 type PendingReview = {
   kind: 'plan-review';
+  review?: unknown;
   questions: readonly { id: string; intent?: { kind: string; approve?: string }; options?: readonly { label: string }[] }[];
   answer(answer: { answers: { id: string; selected: string[]; custom?: string }[] }): Promise<void>;
 };
@@ -218,7 +227,8 @@ const feedbackDrafts = new WeakMap<PendingReview, string>();
 
 export function selectWorkflowReview({ pendingInteraction }: { pendingInteraction?: PendingReview }) {
   const question = pendingInteraction?.questions?.[0];
-  if (pendingInteraction?.kind !== 'plan-review' || !question?.id.startsWith('aceflow-edit-')) return null;
+  if (pendingInteraction?.kind !== 'plan-review' || pendingInteraction.review !== undefined
+    || pendingInteraction.questions.length !== 1 || !question?.id.startsWith('aceflow-edit-')) return null;
   const approve = question.intent?.approve;
   const revise = question.options?.find(option => option.label !== approve)?.label;
   return approve && revise ? { pending: pendingInteraction, id: question.id, approve, revise } : null;

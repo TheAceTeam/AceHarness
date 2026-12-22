@@ -144,11 +144,8 @@ function AnimatedEffortSlider({
   const effectsRef = React.useRef<HTMLCanvasElement>(null);
   const thumbRef = React.useRef<HTMLDivElement>(null);
   const knobRef = React.useRef<HTMLDivElement>(null);
-  const washRef = React.useRef<HTMLDivElement | null>(null);
-  React.useEffect(() => () => { washRef.current?.remove(); }, []);
-  const flashRef = React.useRef<HTMLDivElement>(null);
-  const ringRefs = React.useRef<(HTMLDivElement | null)[]>([]);
-  const levelRef = React.useRef<HTMLSpanElement>(null);
+  const lightRef = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => () => { lightRef.current?.remove(); }, []);
   const captionRef = React.useRef<HTMLSpanElement>(null);
 
   const motionRef = useLazyRef(() => createMotion(committedIndex));
@@ -243,7 +240,7 @@ function AnimatedEffortSlider({
     const descending = activeIndex < state.previousTarget;
     state.previousTarget = activeIndex;
     if (descending) {
-      washRef.current?.remove();
+      lightRef.current?.remove();
       for (const animation of arrival.current) animation.cancel();
       state.burstStart = 0;
       state.sparks.length = 0;
@@ -313,64 +310,53 @@ function AnimatedEffortSlider({
 
     for (const animation of arrival.current) animation.cancel();
     const played: Animation[] = [];
-    const play = (
-      element: Element | null | undefined,
-      keyframes: Keyframe[],
-      options: KeyframeAnimationOptions,
-    ) => {
-      if (element && typeof element.animate === "function")
-        played.push(element.animate(keyframes, options));
-    };
-    play(flashRef.current, FLASH_KEYFRAMES, {
-      duration: 550,
-      easing: "cubic-bezier(.1,.8,.3,1)",
-    });
-    RING_TIMINGS.forEach((timing, i) =>
-      play(ringRefs.current[i], RING_KEYFRAMES, {
-        ...timing,
-        easing: "cubic-bezier(.1,.75,.3,1)",
-      }),
-    );
-    play(knobRef.current, POP_KEYFRAMES, { duration: 550 });
-    // A manual popover paints above clipped scroll containers and transformed dialogs.
-    washRef.current?.remove();
-    const bounds = dotsRef.current?.getBoundingClientRect();
-    if (bounds) {
-      const wash = document.createElement("div");
-      washRef.current = wash;
-      wash.popover = "manual";
-      wash.setAttribute("aria-hidden", "true");
-      const radius = Math.max(360, bounds.width * 1.5);
-      Object.assign(wash.style, {
-        position: "fixed", inset: "auto", pointerEvents: "none", margin: "0", padding: "0",
-        border: "0", zIndex: "2147483647", maxWidth: "none", maxHeight: "none",
-        left: bounds.left + thumbX - radius + "px", top: bounds.top + bounds.height / 2 - 230 + "px",
-        width: radius * 2 + "px", height: "460px",
-        background: "radial-gradient(ellipse closest-side, white, rgba(255,255,255,.52) 43%, transparent 100%)",
+    if (knobRef.current) played.push(knobRef.current.animate(POP_KEYFRAMES, { duration: 290 }));
+    lightRef.current?.remove();
+    const surface = panelRef.current?.closest<HTMLElement>("[data-effort-surface]");
+    const trackBounds = dotsRef.current?.getBoundingClientRect();
+    if (surface && trackBounds) {
+      const bounds = surface.getBoundingClientRect();
+      const x = trackBounds.left + thumbX - bounds.left;
+      const y = trackBounds.top + trackBounds.height / 2 - bounds.top;
+      const layer = document.createElement("div");
+      lightRef.current = layer;
+      layer.setAttribute("aria-hidden", "true");
+      // Paint inside the picker's corners, independently of the rail's overflow.
+      Object.assign(layer.style, {
+        position: "absolute", inset: "0", pointerEvents: "none", overflow: "hidden",
+        borderRadius: "inherit", zIndex: "20", opacity: "0",
+        boxShadow: "inset 0 0 0 1px #ffffffc0, inset 0 0 26px #a99aff5c",
       });
-      document.body.append(wash);
-      wash.showPopover?.();
-      const wave = wash.animate([
-        { opacity: 0, transform: "scale(.09)" },
-        { opacity: .55, transform: "scale(.7)", offset: .28 },
-        { opacity: 0, transform: "scale(1.18)" },
-      ], { duration: 520, easing: "ease-out", fill: "both" });
-      wave.onfinish = wave.oncancel = () => wash.remove();
-      played.push(wave);
-    }
-    const word = levelRef.current?.lastElementChild;
-    if (word instanceof HTMLElement) {
-      word.style.transformOrigin = "left center";
-      play(word, LEVEL_POP_KEYFRAMES, {
-        duration: 560,
-        easing: "cubic-bezier(.2,.8,.2,1)",
+      const light = document.createElement("div");
+      Object.assign(light.style, {
+        position: "absolute", inset: "-35%",
+        transformOrigin: (x + bounds.width * .35) + "px " + (y + bounds.height * .35) + "px",
+        background: "linear-gradient(transparent, #b7b0ff40 27%, #ffffffaa 65%, #d4ecff80 78%, transparent)",
+        maskImage: "linear-gradient(to right, transparent, black 25%, black 75%, transparent)",
       });
+      layer.append(light);
+      surface.append(layer);
+      const timing = { duration: 490, fill: "both" } as const;
+      const spread = light.animate([
+        { transform: "scale(.08,.055)" },
+        { transform: "scale(.95,.32)", offset: .2 },
+        { transform: "translateY(-12%) scale(1.1,1)", offset: .55 },
+        { transform: "translateY(-40%) scale(1.1,1)" },
+      ], timing);
+      const fade = layer.animate([
+        { opacity: 0 },
+        { opacity: .82, offset: .16 },
+        { opacity: .46, offset: .5 },
+        { opacity: 0 },
+      ], timing);
+      fade.onfinish = fade.oncancel = () => layer.remove();
+      played.push(spread, fade);
     }
     arrival.current = played;
-    startGlow(550);
+    startGlow(300);
 
     const { height } = track.current;
-    state.sparks.push(...arrivalSparks(thumbX + FX_X, height / 2 + FX_Y).slice(0, Math.round(110 * strength)));
+    state.sparks.push(...arrivalSparks(thumbX + FX_X, height / 2 + FX_Y, Math.round(28 * strength)));
   }
 
   function dragTo(trackElement: HTMLElement, clientX: number, first: boolean) {
@@ -468,7 +454,6 @@ function AnimatedEffortSlider({
         <div className="flex min-h-[22px] items-center gap-1.5">
           <span className="text-muted-foreground">{strings.effort}</span>
           <LevelName
-            ref={levelRef}
             index={shownIndex}
             text={labels?.[EFFORT_LEVELS[shownIndex].id] ?? levelLabel(shownIndex, language)}
             reducedMotion={reducedMotion}
@@ -565,19 +550,6 @@ function AnimatedEffortSlider({
             style={{ left: `calc((100% - ${THUMB_WIDTH}px) * ${thumbOrigin})` }}
           >
             <div
-              ref={flashRef}
-              className="absolute top-1/2 left-1/2 -mt-8 -ml-8 size-16 rounded-full bg-[radial-gradient(circle,var(--lumesec-glint)_0%,color-mix(in_srgb,var(--lumesec)_70%,transparent)_30%,transparent_68%)] opacity-0"
-            />
-            {RING_TIMINGS.map((timing, i) => (
-              <div
-                key={timing.duration}
-                ref={(node) => {
-                  ringRefs.current[i] = node;
-                }}
-                className="absolute inset-0 rounded-[7px] border-2 border-[var(--lumesec)] opacity-0"
-              />
-            ))}
-            <div
               ref={knobRef}
               className="absolute inset-0 rounded-md bg-white shadow-[0_1px_2px_rgba(0,0,0,.28),0_0_0_.5px_rgba(0,0,0,.18)] [transition:transform_.18s_cubic-bezier(.2,.8,.2,1),box-shadow_.4s_ease] group-data-[dragging]/track:[transform:scale(.9,.94)] group-data-[ultra]/track:shadow-[0_1px_2px_rgba(0,0,0,.28),0_0_0_1px_color-mix(in_srgb,var(--lumesec)_55%,transparent),0_0_14px_2px_color-mix(in_srgb,var(--lumesec)_50%,transparent)] motion-reduce:transition-none"
             />
@@ -627,12 +599,10 @@ function LevelName({
   index,
   text,
   reducedMotion,
-  ref,
 }: {
   index: number;
   text: string;
   reducedMotion: boolean;
-  ref: React.Ref<HTMLSpanElement>;
 }) {
   const [state, setState] = React.useState<{
     index: number;
@@ -675,7 +645,6 @@ function LevelName({
 
   return (
     <span
-      ref={ref}
       aria-hidden="true"
       className="relative -my-1.5 inline-grid justify-items-start py-1.5 font-semibold tracking-[.005em] [perspective:180px]"
       style={{ maskImage: LEVEL_MASK, WebkitMaskImage: LEVEL_MASK }}
@@ -824,34 +793,11 @@ const GLOW_KEYFRAMES: Keyframe[] = [
 const POP_EASING = "cubic-bezier(.2,1.5,.4,1)";
 const POP_KEYFRAMES: Keyframe[] = [
   { transform: "scale(.82)", easing: POP_EASING },
-  { transform: "scale(1.28, 1.16)", easing: POP_EASING, offset: 0.4 },
+  { transform: "scale(1.09, 1.06)", easing: POP_EASING, offset: 0.4 },
   { transform: "scale(1)" },
 ];
 
 
-const RING_TIMINGS = [
-  { duration: 900, delay: 80 },
-  { duration: 1050, delay: 180 },
-  { duration: 750, delay: 0 },
-];
-const RING_KEYFRAMES: Keyframe[] = [
-  { opacity: 1, transform: "scale(1)" },
-  { opacity: 0, transform: "scale(4.2, 2.8)" },
-];
-const FLASH_KEYFRAMES: Keyframe[] = [
-  { opacity: 1, transform: "scale(.3)" },
-  { opacity: 0, transform: "scale(1.9)" },
-];
-const LEVEL_POP_KEYFRAMES: Keyframe[] = [
-  { transform: "scale(.75)", opacity: 0, filter: "blur(3px)" },
-  {
-    transform: "scale(1.16)",
-    opacity: 1,
-    filter: "blur(0) brightness(1.7)",
-    offset: 0.45,
-  },
-  { transform: "scale(1)", opacity: 1, filter: "blur(0) brightness(1)" },
-];
 const SHIMMER_KEYFRAMES: Keyframe[] = [
   { backgroundPosition: "100% 0", easing: "cubic-bezier(.45,0,.25,1)" },
   { backgroundPosition: "0% 0", offset: 0.7 },
@@ -1063,9 +1009,9 @@ function buildLattice(width: number, height: number) {
 }
 
 
-function arrivalSparks(x: number, y: number): TrailSpark[] {
-  return Array.from({ length: 110 }, (_, i) => {
-    const alongTrail = i < 78;
+function arrivalSparks(x: number, y: number, count: number): TrailSpark[] {
+  return Array.from({ length: count }, (_, i) => {
+    const alongTrail = i < count * .8;
     const angle = alongTrail
       ? Math.PI + (Math.random() - 0.5) * 1.3
       : Math.random() * TAU;
@@ -1215,13 +1161,13 @@ function drawEffects(
   if (shock) {
     const k = since / 420;
     const reach = easeOutCubic(k * 1.6) * track.width * 0.9;
-    const alpha = 0.55 * (1 - k) * state.ultra;
+    const alpha = 0.17 * (1 - k) * state.ultra;
     const beam = context.createLinearGradient(cx, 0, cx - reach, 0);
     beam.addColorStop(0, rgba(glint, alpha));
     beam.addColorStop(0.25, rgba(accent, alpha * 0.8));
     beam.addColorStop(1, rgba(accent, 0));
     context.fillStyle = beam;
-    const thickness = 3 + 8 * (1 - k);
+    const thickness = 1 + 3 * (1 - k);
     context.fillRect(cx - reach, cy - thickness / 2, reach, thickness);
   }
 

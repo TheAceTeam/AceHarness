@@ -397,6 +397,8 @@
   "review.empty": "This workflow has no tasks to assign.",
   "review.title": "Edit task assignments",
   "review.close": "Close task assignments",
+  "review.expand": "Expand diagram",
+  "review.closeGraph": "Close diagram",
   "review.preview": "Workflow preview",
   "review.draftTitle": "Review workflow",
   "review.revise": "Request changes",
