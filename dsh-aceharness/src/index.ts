@@ -232,13 +232,22 @@ export function apply(ctx: HostContext) {
     reporter.dispose();
     return Promise.all([engine.dispose(), opc.dispose()]).then(() => {});
   });
-  ctx.inject(['webServer', 'connection'], (webCtx) => {
+  const registerRoutes = (webCtx: WebContext) => {
     registerLocalPage(webCtx, '/aceflow/management', management.dispatch);
     registerLocalPage(webCtx, '/aceflow/onboarding', onboarding.dispatch);
     registerLocalPage(webCtx, '/aceflow/workflows', workflows.dispatch);
     registerWorkflowEventStream(webCtx, '/aceflow/workflows/events', engine, opc, activity);
     registerLocalPage(webCtx, '/aceflow/library', workflowLibrary.dispatch);
     registerLocalPage(webCtx, '/aceflow/opc', opc.dispatch);
+  };
+  ctx.inject(['webServer', 'connection'], (scope) => {
+    // admit() reads the authentication registry in the calling Cordis scope.
+    // Legacy hosts do not provide that service.
+    if (typeof scope.connection.requestRejection !== 'function' && typeof scope.connection.admit === 'function') {
+      scope.inject(['webServer', 'connection', 'connection.authentication'], registerRoutes);
+    } else {
+      registerRoutes(scope);
+    }
   });
   ctx.tools.register(createOpcTool(opc, isOpc), { when: ({ agent }) => isOpc(agent) });
   ctx.tools.register({

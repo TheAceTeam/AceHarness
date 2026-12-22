@@ -9,8 +9,9 @@ const glyphs = [
   '[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]', '.lucide-layout-dashboard',
   '[data-icon="dsw-icon-clock-outline-regular"]', '.lucide-bot', '.lucide-workflow', '.lucide-activity',
 ];
-const marketIconPanelLabels = new Set(['Agent 工作台', 'Agent workbench', '看板', 'Dashboard']);
-const marketIconPanelGlyph = '.lucide-layout-dashboard';
+// DSH exposes the localized panel label on the button, but not the panel id.
+// dshmarket renders its own inline SVG without a Lucide class.
+const marketLabels = new Set(['插件市场', 'Plugin Market', 'プラグインマーケット', 'Магазин плагинов']);
 const palettes = [
   ['#7954ce', '#d7b2ff'], ['#146eae', '#77ceff'], ['#a85518', '#ffc678'],
   ['#087d6a', '#71ecbf'], ['#ac3c73', '#ff9bc7'], ['#4747b6', '#a7afff'],
@@ -19,9 +20,9 @@ const marketPalette = ['#187a79', '#a4efdc'] as const;
 const iconSize = 112;
 const units = 31;
 
-function isMarketIconPanel(button: HTMLButtonElement) {
-  return marketIconPanelLabels.has(button.getAttribute('aria-label') ?? '')
-    && button.querySelector(marketIconPanelGlyph) !== null;
+function shortcutIndex(button: HTMLButtonElement) {
+  if (marketLabels.has(button.getAttribute('aria-label')?.trim() ?? '')) return 6;
+  return glyphs.findIndex((glyph) => button.querySelector(glyph));
 }
 
 function buildIcon(index: number, palette: readonly [string, string], resources: Set<{ dispose(): void }>) {
@@ -199,7 +200,7 @@ export function registerShortcutArt() {
   function sync() {
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(selector));
     for (const [button, tile] of tiles) {
-      if (buttons.includes(button)) continue;
+      if (buttons.includes(button) && tile.index === shortcutIndex(button)) continue;
       tile.layer?.canvas.remove();
       delete button.dataset.aceflowMesh;
       tiles.delete(button);
@@ -220,8 +221,7 @@ export function registerShortcutArt() {
         field = { ...layer, points: [] };
         fields.set(nav, field);
       }
-      const nativeIndex = glyphs.findIndex((glyph) => button.querySelector(glyph));
-      const index = isMarketIconPanel(button) ? 6 : nativeIndex;
+      const index = shortcutIndex(button);
       const layer = gl && index >= 0 ? addCanvas(button, 'af-shortcut-art') : undefined;
       tiles.set(button, { layer, field, index, energy: 0 });
     }
@@ -294,13 +294,15 @@ export function registerShortcutArt() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
   const observer = new MutationObserver((changes) => {
-    needsSync ||= changes.some((change) => change.type === 'childList'
-      && [...Array.from(change.addedNodes), ...Array.from(change.removedNodes)].some((node) =>
-        node instanceof Element && (node.matches(selector) || node.querySelector(selector) !== null)));
+    needsSync ||= changes.some((change) => {
+      if (change.target instanceof Element && change.target.closest(selector)) return true;
+      return change.type === 'childList' && [...Array.from(change.addedNodes), ...Array.from(change.removedNodes)].some((node) =>
+        node instanceof Element && (node.matches(selector) || node.querySelector(selector) !== null));
+    });
     refresh();
   });
   observer.observe(document.body, { childList: true, subtree: true, attributes: true,
-    attributeFilter: ['data-sidebar-collapsed', 'data-sidebar-drawer', 'data-ds-dark-theme', 'aria-current'] });
+    attributeFilter: ['aria-label', 'data-sidebar-collapsed', 'data-sidebar-drawer', 'data-ds-dark-theme', 'aria-current'] });
   document.addEventListener('visibilitychange', refresh, { signal: events.signal });
   document.addEventListener('focusin', refresh, { signal: events.signal });
   document.addEventListener('focusout', refresh, { signal: events.signal });

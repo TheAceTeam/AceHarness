@@ -9,6 +9,7 @@ import type { createOpcService } from './opc/opc-service.js';
 import type { OpcBoardSnapshot } from '../shared/opc-types.js';
 
 export interface WebContext {
+  inject(services: string[], register: (ctx: WebContext) => void): unknown;
   webServer: {
     host: string;
     getOrigin(): string;
@@ -18,8 +19,29 @@ export interface WebContext {
       handler(request: IncomingMessage, response: ServerResponse): Promise<void>;
     }): () => void;
   };
-  connection: { requestRejection(request: IncomingMessage): number | undefined };
+  connection: {
+    admit?(request: IncomingMessage): { peer: object } | { rejection: 401 | 403 | 503 };
+    requestRejection?(request: IncomingMessage): number | undefined;
+  };
   effect(register: () => () => void): unknown;
+}
+
+// Desktop and newer DSH hosts return a peer on success. Older Web hosts
+// return undefined on success, so only use that convention for the legacy API.
+function requestRejection(connection: WebContext['connection'], request: IncomingMessage) {
+  try {
+    if (typeof connection.requestRejection === 'function') {
+      return connection.requestRejection(request);
+    }
+    if (typeof connection.admit === 'function') {
+      const admission = connection.admit(request);
+      if ('peer' in admission && admission.peer) return undefined;
+      return 'rejection' in admission ? admission.rejection : 503;
+    }
+  } catch {
+    // Keep both routes closed if the host authentication service is unavailable.
+  }
+  return 503;
 }
 
 export function registerLocalPage(
@@ -40,7 +62,7 @@ export function registerLocalPage(
         respond(405, { error: '该接口仅接受 POST 请求' });
         return;
       }
-      const rejection = ctx.connection.requestRejection(request);
+      const rejection = requestRejection(ctx.connection, request);
       if (rejection) {
         respond(rejection, { error: 'DSH 会话未通过认证，请重新打开工作台' });
         return;
@@ -88,7 +110,7 @@ export function registerWorkflowEventStream(
           response.end(JSON.stringify({ error: '该事件流接口仅接受 GET 请求' }));
           return;
         }
-        const rejection = ctx.connection.requestRejection(request);
+        const rejection = requestRejection(ctx.connection, request);
         if (rejection) {
           response.writeHead(rejection, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
           response.end(JSON.stringify({ error: 'DSH 会话未通过认证，请重新打开工作台' }));
