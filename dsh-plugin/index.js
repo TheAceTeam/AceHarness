@@ -196,13 +196,20 @@ function apply(ctx) {
     return Promise.all([engine.dispose(), opc.dispose()]).then(() => {
     });
   });
-  ctx.inject(["webServer", "connection"], (webCtx) => {
+  const registerRoutes = (webCtx) => {
     registerLocalPage(webCtx, "/aceflow/management", management.dispatch);
     registerLocalPage(webCtx, "/aceflow/onboarding", onboarding.dispatch);
     registerLocalPage(webCtx, "/aceflow/workflows", workflows.dispatch);
     registerWorkflowEventStream(webCtx, "/aceflow/workflows/events", engine, opc, activity);
     registerLocalPage(webCtx, "/aceflow/library", workflowLibrary.dispatch);
     registerLocalPage(webCtx, "/aceflow/opc", opc.dispatch);
+  };
+  ctx.inject(["webServer", "connection"], (scope) => {
+    if (typeof scope.connection.requestRejection !== "function" && typeof scope.connection.admit === "function") {
+      scope.inject(["webServer", "connection", "connection.authentication"], registerRoutes);
+    } else {
+      registerRoutes(scope);
+    }
   });
   ctx.tools.register(createOpcTool(opc, isOpc), { when: ({ agent }) => isOpc(agent) });
   ctx.tools.register({

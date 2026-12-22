@@ -1,5 +1,19 @@
 import { once } from "node:events";
 import { errorMessage, MAX_BODY } from "../shared/types.js";
+function requestRejection(connection, request) {
+  try {
+    if (typeof connection.requestRejection === "function") {
+      return connection.requestRejection(request);
+    }
+    if (typeof connection.admit === "function") {
+      const admission = connection.admit(request);
+      if ("peer" in admission && admission.peer) return void 0;
+      return "rejection" in admission ? admission.rejection : 503;
+    }
+  } catch {
+  }
+  return 503;
+}
 function registerLocalPage(ctx, path, dispatch) {
   const server = ctx.webServer;
   if (!/^(?:127\.0\.0\.1|::1)$/u.test(server.host)) return;
@@ -15,7 +29,7 @@ function registerLocalPage(ctx, path, dispatch) {
         respond(405, { error: "\u8BE5\u63A5\u53E3\u4EC5\u63A5\u53D7 POST \u8BF7\u6C42" });
         return;
       }
-      const rejection = ctx.connection.requestRejection(request);
+      const rejection = requestRejection(ctx.connection, request);
       if (rejection) {
         respond(rejection, { error: "DSH \u4F1A\u8BDD\u672A\u901A\u8FC7\u8BA4\u8BC1\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5DE5\u4F5C\u53F0" });
         return;
@@ -55,7 +69,7 @@ function registerWorkflowEventStream(ctx, path, engine, opc, activity) {
           response.end(JSON.stringify({ error: "\u8BE5\u4E8B\u4EF6\u6D41\u63A5\u53E3\u4EC5\u63A5\u53D7 GET \u8BF7\u6C42" }));
           return;
         }
-        const rejection = ctx.connection.requestRejection(request);
+        const rejection = requestRejection(ctx.connection, request);
         if (rejection) {
           response.writeHead(rejection, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
           response.end(JSON.stringify({ error: "DSH \u4F1A\u8BDD\u672A\u901A\u8FC7\u8BA4\u8BC1\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5DE5\u4F5C\u53F0" }));
