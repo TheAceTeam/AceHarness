@@ -158,3 +158,14 @@ body[data-aceflow-palette='aceharness'] [data-conversation-content]:has(.af-hero
   .af-hero-brand:has(.af-hero-deer-trigger) > img { display: none; }
   .af-hero-deer { opacity: .8; }
 }
+
+.af-codex-login {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 4px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-primary);
+}
+.af-codex-login a { color: var(--dsw-alias-brand-primary); text-decoration: underline; }

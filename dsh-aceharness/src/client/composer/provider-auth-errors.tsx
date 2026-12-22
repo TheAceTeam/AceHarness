@@ -1,3 +1,4 @@
+import { CodexLogin } from '../composer/codex-login.js';
 import type { ComponentType } from 'react';
 import { loginFailureCodes, providerLoginIssue } from '../../shared/provider-auth.js';
 import { localized, translate } from '../locale.js';
@@ -30,6 +31,7 @@ function TurnError({ node, t }: ErrorRow) {
       <strong>{t(stopped ? 'message.taskStopped' : 'message.turnError')}</strong>{' '}
       {loginIssue ? translate(`auth.${loginIssue}`) : nativeKey ? t(nativeKey) : message}
     </span>
+    {loginIssue === 'codexMissing' && <CodexLogin />}
     {code && !loginIssue && code !== 'INTERRUPTED' && <code>{code}</code>}
   </div>;
 }

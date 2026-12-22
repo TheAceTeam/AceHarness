@@ -15,7 +15,7 @@ export interface AuthSettings {
 }
 
 const messages: Record<LoginIssue, string> = {
-  codexMissing: 'Sign in to ChatGPT for OpenAI Codex in DSH Settings → Models.',
+  codexMissing: 'OpenAI Codex requires a separate ChatGPT sign-in for DSH.',
   anthropicMissing: 'Configure Anthropic credentials in DSH Settings → Models.',
 };
 

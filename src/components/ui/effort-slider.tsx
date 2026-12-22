@@ -144,6 +144,8 @@ function AnimatedEffortSlider({
   const effectsRef = React.useRef<HTMLCanvasElement>(null);
   const thumbRef = React.useRef<HTMLDivElement>(null);
   const knobRef = React.useRef<HTMLDivElement>(null);
+  const washRef = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => () => { washRef.current?.remove(); }, []);
   const flashRef = React.useRef<HTMLDivElement>(null);
   const ringRefs = React.useRef<(HTMLDivElement | null)[]>([]);
   const levelRef = React.useRef<HTMLSpanElement>(null);
@@ -235,17 +237,25 @@ function AnimatedEffortSlider({
       }
     }
 
-    const activeIndex = state.dragging ? Math.round(clamp(state.position, 0, LAST)) : state.index;
+    const activeIndex = state.index;
     const strength = .16 + .84 * (activeIndex / Math.max(1, LAST));
     const thumbX = xFor(clamp(state.position, 0, LAST), width);
-    if (state.lastEffectIndex !== activeIndex && Math.abs(state.position - activeIndex) < .12) {
+    const descending = activeIndex < state.previousTarget;
+    state.previousTarget = activeIndex;
+    if (descending) {
+      washRef.current?.remove();
+      for (const animation of arrival.current) animation.cancel();
+      state.burstStart = 0;
+      state.sparks.length = 0;
+      state.lastEffectIndex = activeIndex;
+    } else if (activeIndex > state.lastEffectIndex && Math.abs(state.position - activeIndex) < .12) {
       state.lastEffectIndex = activeIndex;
       fireArrival(now, thumbX, strength);
     }
     const goal = strength;
     if (reduced) state.ultra = goal;
     else state.ultra += clamp(goal - state.ultra, -delta / RETRACT_SECONDS, delta / GROW_SECONDS);
-    state.growing = goal >= state.ultra;
+    state.growing = goal > state.ultra;
     if (knobRef.current) knobRef.current.style.opacity = String(.65 + strength * .35);
 
     const thumb = thumbRef.current;
@@ -290,7 +300,7 @@ function AnimatedEffortSlider({
       Math.abs(state.position - state.target) < 0.0005 &&
       Math.abs(state.velocity) < 0.001 &&
       state.ultra === goal;
-    const ambient = !reduced && state.ultra > 0;
+    const ambient = !reduced && state.dragging;
     return !settled || ambient || bursting;
   }
 
@@ -322,10 +332,32 @@ function AnimatedEffortSlider({
       }),
     );
     play(knobRef.current, POP_KEYFRAMES, { duration: 550 });
-    play(panelRef.current, PANEL_KEYFRAMES, {
-      duration: 1000,
-      easing: "cubic-bezier(.2,.8,.2,1)",
-    });
+    // A manual popover paints above clipped scroll containers and transformed dialogs.
+    washRef.current?.remove();
+    const bounds = dotsRef.current?.getBoundingClientRect();
+    if (bounds) {
+      const wash = document.createElement("div");
+      washRef.current = wash;
+      wash.popover = "manual";
+      wash.setAttribute("aria-hidden", "true");
+      const radius = Math.max(360, bounds.width * 1.5);
+      Object.assign(wash.style, {
+        position: "fixed", inset: "auto", pointerEvents: "none", margin: "0", padding: "0",
+        border: "0", zIndex: "2147483647", maxWidth: "none", maxHeight: "none",
+        left: bounds.left + thumbX - radius + "px", top: bounds.top + bounds.height / 2 - 230 + "px",
+        width: radius * 2 + "px", height: "460px",
+        background: "radial-gradient(ellipse closest-side, white, rgba(255,255,255,.52) 43%, transparent 100%)",
+      });
+      document.body.append(wash);
+      wash.showPopover?.();
+      const wave = wash.animate([
+        { opacity: 0, transform: "scale(.09)" },
+        { opacity: .55, transform: "scale(.7)", offset: .28 },
+        { opacity: 0, transform: "scale(1.18)" },
+      ], { duration: 520, easing: "ease-out", fill: "both" });
+      wave.onfinish = wave.oncancel = () => wash.remove();
+      played.push(wave);
+    }
     const word = levelRef.current?.lastElementChild;
     if (word instanceof HTMLElement) {
       word.style.transformOrigin = "left center";
@@ -431,7 +463,7 @@ function AnimatedEffortSlider({
     >
       <div
         ref={panelRef}
-        className="grid gap-2.5 rounded-xl border border-border bg-card px-3 pt-3 pb-2.5 text-[13px] leading-[1.3] text-foreground shadow-[0_10px_30px_-10px_rgba(20,18,30,.25),0_2px_6px_-2px_rgba(20,18,30,.12)]"
+        className="relative grid gap-2.5 rounded-xl border border-border bg-card px-3 pt-3 pb-2.5 text-[13px] leading-[1.3] text-foreground shadow-[0_10px_30px_-10px_rgba(20,18,30,.25),0_2px_6px_-2px_rgba(20,18,30,.12)]"
       >
         <div className="flex min-h-[22px] items-center gap-1.5">
           <span className="text-muted-foreground">{strings.effort}</span>
@@ -770,8 +802,6 @@ const SLIDER_COLORS = {
   card: ["--card", "#ffffff"],
 } as const satisfies Record<string, ColorToken>;
 
-const PANEL_SHADOW =
-  "0 10px 30px -10px rgba(20,18,30,.25), 0 2px 6px -2px rgba(20,18,30,.12)";
 const KNOB_DROP = "0 1px 2px rgba(0,0,0,.28)";
 const accentMix = (percent: number) =>
   `color-mix(in srgb, var(--lumesec) ${percent}%, transparent)`;
@@ -811,16 +841,6 @@ const RING_KEYFRAMES: Keyframe[] = [
 const FLASH_KEYFRAMES: Keyframe[] = [
   { opacity: 1, transform: "scale(.3)" },
   { opacity: 0, transform: "scale(1.9)" },
-];
-const PANEL_KEYFRAMES: Keyframe[] = [
-  {
-    borderColor: "var(--lumesec)",
-    boxShadow: `${PANEL_SHADOW}, 0 0 0 1px ${accentMix(60)}, 0 0 48px 6px ${accentMix(38)}`,
-  },
-  {
-    borderColor: "var(--border)",
-    boxShadow: `${PANEL_SHADOW}, 0 0 0 0 transparent, 0 0 0 0 transparent`,
-  },
 ];
 const LEVEL_POP_KEYFRAMES: Keyframe[] = [
   { transform: "scale(.75)", opacity: 0, filter: "blur(3px)" },
@@ -910,6 +930,7 @@ interface TrailColors {
 
 interface SliderMotion {
 
+  previousTarget: number;
   lastEffectIndex: number;
   position: number;
   velocity: number;
@@ -941,6 +962,7 @@ function createMotion(index: number): SliderMotion {
 
   const atUltracode = index === LAST;
   return {
+    previousTarget: index,
     lastEffectIndex: index,
     position: index,
     velocity: 0,
@@ -1077,7 +1099,7 @@ function drawTrail(
   if (!width) return;
   context.clearRect(0, 0, width, height);
   if (state.ultra <= 0) return;
-  const growth = state.growing ? easeOutCubic(state.ultra) : state.ultra; // shoots out, then settles
+  const growth = easeOutCubic(state.ultra); // shoots out, then settles
   const { dot, accent, glint } = colors;
   const t = now / 1000;
   const start = thumbX - THUMB_WIDTH / 2; // the trail starts at the thumb's left edge

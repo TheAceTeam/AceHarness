@@ -7,6 +7,8 @@ export function registerWorkflowModeCopy(locale: AceFlowLocale) {
   const translated = new Map<Text, { original: string; rendered: string }>();
   const attributes = new Map<Element, Map<string, { original: string; rendered: string }>>();
   let frame = 0;
+  const pending = new Set<Element>();
+  let full = true;
   function update() {
     frame = 0;
     const copy = new Map([
@@ -19,7 +21,11 @@ export function registerWorkflowModeCopy(locale: AceFlowLocale) {
       if (!node.isConnected || node.data !== old.rendered) translated.delete(node);
     }
     for (const element of attributes.keys()) if (!element.isConnected) attributes.delete(element);
-    for (const element of Array.from(document.querySelectorAll(surfaces))) {
+    const targets = full ? Array.from(document.querySelectorAll(surfaces)) : Array.from(pending);
+    pending.clear();
+    full = false;
+    for (const element of targets) {
+      if (!element.isConnected) continue;
       for (const key of ['title', 'aria-label']) {
         const value = element.getAttribute(key);
         if (!value) continue;
@@ -42,9 +48,23 @@ export function registerWorkflowModeCopy(locale: AceFlowLocale) {
     }
   }
   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-  const observer = new MutationObserver(schedule);
+  // Streaming text should not cause a scan of every titled element in chat.
+  const observer = new MutationObserver(changes => {
+    if (full) return;
+    for (const change of changes) {
+      const target = change.target instanceof Element ? change.target : change.target.parentElement;
+      if (target?.matches(surfaces)) pending.add(target);
+      for (const node of Array.from(change.addedNodes)) {
+        if (!(node instanceof Element)) continue;
+        if (node.matches(surfaces)) pending.add(node);
+        node.querySelectorAll(surfaces).forEach(element => pending.add(element));
+      }
+    }
+    if (pending.size || Array.from(translated.keys()).some(node => !node.isConnected)
+      || Array.from(attributes.keys()).some(element => !element.isConnected)) schedule();
+  });
   observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'aria-label'] });
-  const unsubscribe = locale.subscribe(schedule);
+  const unsubscribe = locale.subscribe(() => { full = true; schedule(); });
   schedule();
   return () => {
     observer.disconnect();

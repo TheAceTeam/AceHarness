@@ -1,3 +1,4 @@
+import { createCodexLogin, type Authorization } from './host/codex-login.js';
 import { createWorkflowReporter } from './host/workflow/workflow-reporting.js';
 import { createAgentActivity, type AgentActivityContext } from './host/agent-activity.js';
 import { createManagement } from './host/management.js';
@@ -51,6 +52,10 @@ interface HostContext extends NativeExecutionContext, NativeRolePromptContext, N
     }): Promise<{ answers: { id: string; selected: string[]; custom?: string }[] }>;
   };
   effect(register: () => () => Promise<void>): unknown;
+  inject(services: ['authorization', 'credentials'], register: (ctx: {
+    authorization: Authorization;
+    effect(setup: () => () => void): unknown;
+  }) => void): unknown;
   inject(services: ['agentPresets'], register: (ctx: {
     agentPresets: WorkflowPresetRegistry;
     effect(setup: () => AsyncGenerator<() => Promise<void>, void>): unknown;
@@ -142,6 +147,10 @@ export function apply(ctx: HostContext) {
   };
   const management = createManagement(home, nativeCatalog);
   const auth = createProviderAuth({ credentials: () => ctx.get('credentials'), settings: () => ctx.get('settings') });
+  const login = createCodexLogin(auth.issue);
+  ctx.inject(['authorization', 'credentials'], scope => {
+    scope.effect(() => login.bind(scope.authorization));
+  });
   ctx.on('llm/stream', ({ provider, signal }, next) => auth.stream(provider, signal, next));
   ctx.on('tools/pre-execute', async ({ name, signal }, next) => {
     const signIn = await authToolIssue(name, signal);
@@ -234,6 +243,7 @@ export function apply(ctx: HostContext) {
   });
   const registerRoutes = (webCtx: WebContext) => {
     registerLocalPage(webCtx, '/aceflow/management', management.dispatch);
+    registerLocalPage(webCtx, '/aceflow/codex-login', login.dispatch);
     registerLocalPage(webCtx, '/aceflow/onboarding', onboarding.dispatch);
     registerLocalPage(webCtx, '/aceflow/workflows', workflows.dispatch);
     registerWorkflowEventStream(webCtx, '/aceflow/workflows/events', engine, opc, activity);
