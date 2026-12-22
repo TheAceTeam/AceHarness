@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { watch } from 'node:fs';
-import { mkdir, lstat, realpath, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, lstat, readFile, realpath, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { buildDevelopmentBundle, developmentBundle, manifest, modelPickerSources, pluginRoot } from './build.mjs';
@@ -11,9 +11,9 @@ const { values } = parseArgs({ options: {
 } });
 const port = Number(values.port);
 if (!/^\d+$/u.test(values.port) || !Number.isInteger(port) || port > 65535) throw new Error('Invalid preview port');
-const launcher = process.env.ACEFLOW_DSH_CLI;
+const launcher = process.env.ACEHARNESS_DSH_CLI ?? process.env.ACEFLOW_DSH_CLI;
 const npmCli = process.env.npm_execpath;
-if (!launcher && !npmCli) throw new Error('Start with npm run dev or set ACEFLOW_DSH_CLI to DSH’s Node entry');
+if (!launcher && !npmCli) throw new Error('Run npm run dev or set ACEHARNESS_DSH_CLI');
 
 await buildDevelopmentBundle();
 const home = join(dirname(developmentBundle), 'home');
@@ -27,10 +27,25 @@ const existing = await lstat(link).catch((error) => {
 });
 if (!existing) await symlink(developmentBundle, link, process.platform === 'win32' ? 'junction' : 'dir');
 if (await realpath(link) !== await realpath(developmentBundle)) throw new Error('Development profile points to a different plugin');
-await writeFile(join(profile, 'package.json'), JSON.stringify({
-  name: 'dsh-profile-aceflow-dev', private: true,
-  dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', manifest.name] } },
-}, null, 2) + '\n');
+const profilePackagePath = join(profile, 'package.json');
+const existingProfile = await readFile(profilePackagePath, 'utf8').catch((error) => {
+  if (error.code === 'ENOENT') return undefined;
+  throw error;
+});
+const profilePackage = existingProfile ? JSON.parse(existingProfile) : {
+  name: 'dsh-profile-aceflow-dev',
+  private: true,
+  dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] } },
+};
+const existingBundles = profilePackage.dsh?.profile?.bundles;
+const profileBundles = Array.isArray(existingBundles)
+  ? existingBundles.filter((bundle) => bundle !== 'dsh-plugin-aceflow' && bundle !== manifest.name)
+  : ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'];
+profilePackage.dsh = {
+  ...profilePackage.dsh,
+  profile: { ...profilePackage.dsh?.profile, bundles: [...profileBundles, manifest.name] },
+};
+await writeFile(profilePackagePath, JSON.stringify(profilePackage, null, 2) + '\n');
 await writeFile(join(profile, 'cordis.yml'), '[]\n', { flag: 'wx' }).catch((error) => {
   if (error.code !== 'EEXIST') throw error;
 });
@@ -48,7 +63,7 @@ function rebuild() {
   clearTimeout(timer);
   timer = setTimeout(() => {
     work = work.then(buildDevelopmentBundle)
-      .then(() => console.log('[AceFlow] bundle rebuilt'))
+      .then(() => console.log('[ACEHarness] bundle rebuilt'))
       .catch((error) => console.error(error));
   }, 120);
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Check, ChevronRight, CircleAlert, Clock3, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { translate } from '../locale.js';
-import { workflowAgentLabels } from './workflow-status-copy.js';
+import { workflowAgentLabels, workflowRunLabels } from './workflow-status-copy.js';
 import type { OpcTaskStatus } from '../../shared/opc-types.js';
 import type { WorkflowAgentSummary } from '../../shared/workflow-types.js';
 import type { WorkflowLiveStore } from './workflow-live.js';
@@ -14,10 +14,10 @@ export function installAgentProgressStyles() {
   return () => style.remove();
 }
 
-type TaskStatus = OpcTaskStatus | WorkflowAgentSummary['status'];
+type TaskStatus = OpcTaskStatus | WorkflowAgentSummary['status'] | 'waiting_approval' | 'cancelling';
 const symbols = {
   running: LoaderCircle, pending: Clock3, review: ShieldCheck, succeeded: Check, failed: CircleAlert,
-  interrupted: CircleAlert, cancelled: ChevronRight,
+  interrupted: CircleAlert, cancelled: ChevronRight, waiting_approval: ShieldCheck, cancelling: LoaderCircle,
 };
 
 export function TaskSignal({ status, label = true }: { status: TaskStatus; label?: boolean }) {
@@ -35,7 +35,8 @@ export function TaskSignal({ status, label = true }: { status: TaskStatus; label
     ], { duration: 440, easing: 'cubic-bezier(.2,.8,.2,1)' });
     return () => animation?.cancel();
   }, [status]);
-  const title = translate(status === 'review' ? 'tasks.review' : workflowAgentLabels[status]);
+  const title = translate(status === 'review' ? 'tasks.review' : status === 'waiting_approval' || status === 'cancelling'
+    ? workflowRunLabels[status] : workflowAgentLabels[status]);
   return <span ref={ref} className="af-task-signal" data-status={status} aria-label={label ? undefined : title}>
     <span className="af-task-emblem"><Icon size={12} aria-hidden /></span>{label ? title : null}
   </span>;

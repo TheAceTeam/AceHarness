@@ -39,16 +39,16 @@ export function createWorkflowReporter(agents: NativeExecutionContext['agents'])
       try {
         parent.followup({
           id: randomUUID(), role: 'user',
-          source: { kind: 'aceflow-workflow-progress', form: 'notice', summary: `AceFlow · ${update.workflowId}` },
+          source: { kind: 'aceflow-workflow-progress', form: 'notice', summary: `ACEHarness · ${update.workflowId}` },
           content: [{ type: 'text', text: [
-            'ACEFLOW_PROGRESS is an automatic notice from the workflow engine.',
+            'ACEHARNESS_PROGRESS is an automatic notice from the workflow engine.',
             `Read ${workflowTools.status} with runId "${run.id}" and proactively report the confirmed progress in the user's language.`,
             'Briefly state what finished, what is running or blocked, and any decision needed. For a terminal run, summarize the verified outcome and any gaps. Only report this existing run. If the user asked a question, answer it as well.',
             JSON.stringify(reached),
           ].join('\n') }],
         });
       } catch (error) {
-        console.warn('AceFlow could not queue a workflow progress report', error);
+        console.warn('ACEHarness could not queue a workflow progress report', error);
       }
     }, 750);
     pending.set(run.id, { sessionId: run.sessionId, workflowId: run.definition.id, events: changes, timer });

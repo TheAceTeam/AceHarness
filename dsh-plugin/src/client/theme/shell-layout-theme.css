@@ -70,10 +70,15 @@ body[data-aceflow-palette='aceharness'] :is(button, [role='button'], a):focus-vi
   outline-offset: 2px;
 }
 
-body[data-aceflow-palette='aceharness'] :is([role='dialog'], [data-radix-popper-content-wrapper] > *) {
+body[data-aceflow-palette='aceharness'] [role='dialog']:is(.af-onboarding-dialog, .af-role-edit-modal, .afl-workflow-editor-modal) {
   border-color: var(--af-shell-line);
   background-color: var(--dsw-alias-bg-overlay);
+  color: var(--dsw-alias-label-primary);
   box-shadow: 0 20px 64px light-dark(rgb(37 29 61 / 15%), rgb(0 0 0 / 38%)), 0 0 0 1px rgb(255 255 255 / 2%);
+}
+
+body[data-aceflow-palette='aceharness'] :is(.af-onboarding-dialog-content, .af-role-edit-modal, .afl-workflow-editor-content) {
+  color: var(--dsw-alias-label-primary);
 }
 
 /* DSH 0.2 names the model-import dialog with the fetchDialog CSS module class. */

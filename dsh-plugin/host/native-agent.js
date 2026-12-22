@@ -77,7 +77,7 @@ function registerNativeRolePrompt(ctx, catalog, resolveSelectedRole, isCoordinat
     signal?.throwIfAborted();
     if (!role) return presentation;
     const instructions = [
-      `\u5F53\u524D\u4F1A\u8BDD\u7684 AceFlow \u4E3B\u89D2\u8272\uFF1A${role.name}\u3002`,
+      `\u5F53\u524D\u4F1A\u8BDD\u7684 ACEHarness \u4E3B\u89D2\u8272\uFF1A${role.name}\u3002`,
       role.systemPrompt,
       isCoordinator(agent) ? void 0 : await skillInstructions(catalog, agent.id, role.skills, signal)
     ].filter(Boolean).join("\n\n");

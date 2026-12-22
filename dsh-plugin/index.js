@@ -207,7 +207,7 @@ function apply(ctx) {
   ctx.tools.register(createOpcTool(opc, isOpc), { when: ({ agent }) => isOpc(agent) });
   ctx.tools.register({
     name: workflowTools.choices,
-    description: `List LangX and AceFlow workflow examples, saved roles, available DSH providers, and existing model-invocable role skills. Use the returned skills' exact names when creating roles. Replace the example's ${workflowRolePlaceholder} with a saved role ID from roles. Call ${workflowTools.role} and use its returned ID when no saved role fits. Pass a provider ID to refresh its models and reasoning efforts. Pass the savedRunId attached from the workflow library to inspect its source and execution definition.`,
+    description: `List LangX and ACEHarness workflow examples, saved roles, available DSH providers, and existing model-invocable role skills. Use the returned skills' exact names when creating roles. Replace the example's ${workflowRolePlaceholder} with a saved role ID from roles. Call ${workflowTools.role} and use its returned ID when no saved role fits. Pass a provider ID to refresh its models and reasoning efforts. Pass the savedRunId attached from the workflow library to inspect its source and execution definition.`,
     parameters: { type: "object", additionalProperties: false, properties: { provider: { type: "string" }, savedRunId: { type: "string" } } },
     output,
     async execute({ provider, savedRunId }, { agent, signal }) {
@@ -229,7 +229,7 @@ function apply(ctx) {
   });
   ctx.tools.register({
     name: workflowTools.role,
-    description: `Create and save an AceFlow role from this conversation. Pick an avatar from the shared gallery (sprite:group1:0 through sprite:group1:99). For optional skills, first call ${workflowTools.choices} and use only existing names from its skills catalog. Describe role expertise in the role description or prompt. Use the returned role ID for task assignments.`,
+    description: `Create and save an ACEHarness role from this conversation. Pick an avatar from the shared gallery (sprite:group1:0 through sprite:group1:99). For optional skills, first call ${workflowTools.choices} and use only existing names from its skills catalog. Describe role expertise in the role description or prompt. Use the returned role ID for task assignments.`,
     parameters: {
       type: "object",
       required: ["config"],
@@ -261,8 +261,8 @@ function apply(ctx) {
   ctx.tools.register({
     name: workflowTools.draft,
     description: [
-      "Submit a workflow for preview and launch confirmation. Author a new workflow in the langx field using the LangX workflow profile. Pass exactly one of langx, source (an existing AceFlow YAML definition), or savedRunId (a workflow attached by the user).",
-      "The host compiles LangX to an executable AceFlow state machine. The LangX source describes independently reviewable tasks, artifacts, handoffs, evidence, and transitions. Give each task a saved role, scope, deliverable, and observable acceptance criteria.",
+      "Submit a workflow for preview and launch confirmation. Author a new workflow in the langx field using the LangX workflow profile. Pass exactly one of langx, source (an existing ACEHarness YAML definition), or savedRunId (a workflow attached by the user).",
+      "The host compiles LangX to an executable ACEHarness state machine. The LangX source describes independently reviewable tasks, artifacts, handoffs, evidence, and transitions. Give each task a saved role, scope, deliverable, and observable acceptance criteria.",
       "For LangX use routes to override the execution model of individual tasks by stateId and stepId. Tasks without an override inherit the current session model. Model configuration stays outside the authored source.",
       `Call ${workflowTools.choices} to check roles, providers, models and efforts. Use the actual role IDs from the catalog or ${workflowTools.role}. Replace example role placeholders before submitting. If review returns written feedback, apply it to the next draft and ask for fresh confirmation through this tool.`
     ].join(" "),
@@ -270,7 +270,7 @@ function apply(ctx) {
       type: "object",
       properties: {
         langx: { type: "string", description: "Original LangX Markdown document for a new workflow." },
-        source: { type: "string", description: "An existing AceFlow YAML definition." },
+        source: { type: "string", description: "An existing ACEHarness YAML definition." },
         savedRunId: { type: "string" },
         task: { type: "string" },
         routes: { type: "array", description: "Optional model overrides for LangX tasks.", items: {
@@ -348,7 +348,7 @@ function apply(ctx) {
   });
   ctx.tools.register({
     name: workflowTools.status,
-    description: "Read AceFlow workflow progress in the current DSH conversation and summarize it for the user.",
+    description: "Read ACEHarness workflow progress in the current DSH conversation and summarize it for the user.",
     parameters: { type: "object", additionalProperties: false, properties: { runId: { type: "string" } } },
     output,
     async execute({ runId }, { agent }) {

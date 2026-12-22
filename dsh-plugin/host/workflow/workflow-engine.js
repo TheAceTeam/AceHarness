@@ -32,7 +32,7 @@ function applyInitialRoutes(definition, routes) {
     step.route = readWorkflowRoute({ provider, model, reasoningEffort }, key);
   }
 }
-const unloadMessage = "AceFlow \u5DF2\u5378\u8F7D\u6216\u91CD\u65B0\u52A0\u8F7D\u3002\u8BF7\u786E\u8BA4\u5173\u8054\u7684\u5B50\u4F1A\u8BDD\u540E\u91CD\u8BD5\u3002";
+const unloadMessage = "ACEHarness \u5DF2\u5378\u8F7D\u6216\u91CD\u65B0\u52A0\u8F7D\u3002\u8BF7\u786E\u8BA4\u5173\u8054\u7684\u5B50\u4F1A\u8BDD\u540E\u91CD\u8BD5\u3002";
 function at() {
   return (/* @__PURE__ */ new Date()).toISOString();
 }
@@ -213,13 +213,13 @@ class WorkflowEngine {
       try {
         subscriber(change);
       } catch (error) {
-        console.error("AceFlow workflow subscriber failed", error);
+        console.error("ACEHarness workflow subscriber failed", error);
       }
     }
     try {
       this.options.reportProgress?.(run, run.events.slice(published));
     } catch (error) {
-      console.error("AceFlow workflow progress reporter failed", error);
+      console.error("ACEHarness workflow progress reporter failed", error);
     }
   }
   async subscribe(listener) {
@@ -244,7 +244,7 @@ class WorkflowEngine {
     return structuredClone(run);
   }
   ensureOpen() {
-    if (this.disposal) throw new Error("AceFlow \u6B63\u5728\u5378\u8F7D\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5DE5\u4F5C\u6D41");
+    if (this.disposal) throw new Error("ACEHarness \u6B63\u5728\u5378\u8F7D\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5DE5\u4F5C\u6D41");
   }
   async prepareStart(input, edited) {
     this.ensureOpen();
@@ -340,6 +340,9 @@ class WorkflowEngine {
           roleName: role?.name ?? step.agent,
           roleAvatar: role?.avatar ?? defaultRoleAvatar(role?.id ?? step.agent),
           ...step.route ? { provider: step.route.provider } : {},
+          task: step.task,
+          ...step.deliverable ? { deliverable: step.deliverable } : {},
+          dependsOn: step.dependsOn,
           status: "pending",
           wave: step.wave,
           attempt: visit.attempts.filter((attempt) => attempt.stepId === step.id).length + 1
@@ -360,6 +363,9 @@ class WorkflowEngine {
           roleName: role?.name ?? step.agent,
           roleAvatar: role?.avatar ?? defaultRoleAvatar(role?.id ?? step.agent),
           ...step.route ? { provider: step.route.provider } : {},
+          task: step.task,
+          ...step.deliverable ? { deliverable: step.deliverable } : {},
+          dependsOn: step.dependsOn,
           status: attempt.status,
           ...attempt.sessionId === void 0 ? {} : { sessionId: attempt.sessionId },
           ...attempt.output ? { output: activityExcerpt(attempt.output) } : {},
@@ -522,7 +528,7 @@ class WorkflowEngine {
         this.workers.delete(run.id);
       }
     }));
-    void worker.done.catch((error) => console.error("AceFlow workflow persistence failed", error));
+    void worker.done.catch((error) => console.error("ACEHarness workflow persistence failed", error));
   }
   async drive(id, worker) {
     for (; ; ) {

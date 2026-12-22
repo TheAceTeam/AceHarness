@@ -206,7 +206,7 @@ export function compileLangxWorkflow(source: string): string {
   for (const terminal of builtInFinals) addState(slug(terminal), { final: terminal === 'Accept' ? 'success' : 'failure' });
 
   // Cross-region dependencies can only use results from a mandatory predecessor.
-  // AceFlow schedules each region atomically and carries past results to the next region.
+  // ACEHarness schedules each region atomically and carries past results to the next region.
   const reachableWithout = new Map<string, Set<string>>();
   for (const { consumer, producer } of crossRegion) {
     const prerequisite = slug(regionOf.get(producer.id)!.id);

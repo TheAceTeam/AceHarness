@@ -227,7 +227,7 @@ export function registerNativeRolePrompt(
     signal?.throwIfAborted();
     if (!role) return presentation;
     const instructions = [
-      `当前会话的 AceFlow 主角色：${role.name}。`,
+      `当前会话的 ACEHarness 主角色：${role.name}。`,
       role.systemPrompt,
       isCoordinator(agent) ? undefined : await skillInstructions(catalog, agent.id, role.skills, signal),
     ]

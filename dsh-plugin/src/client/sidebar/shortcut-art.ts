@@ -1,7 +1,7 @@
 import {
   AmbientLight, BoxGeometry, CapsuleGeometry, Color, DirectionalLight, Group, IcosahedronGeometry,
-  Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
-  type BufferGeometry,
+  Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SphereGeometry, TorusGeometry, TubeGeometry,
+  Vector3, WebGLRenderer, type BufferGeometry,
 } from 'three';
 
 const selector = "[data-slot='sidebar'] nav[class*='_panelList'] button[class*='_panelRow']:not([aria-haspopup])";
@@ -9,14 +9,22 @@ const glyphs = [
   '[data-icon="dsw-icon-plugin-pinwheel-outline-regular"]', '.lucide-layout-dashboard',
   '[data-icon="dsw-icon-clock-outline-regular"]', '.lucide-bot', '.lucide-workflow', '.lucide-activity',
 ];
+const marketIconPanelLabels = new Set(['Agent 工作台', 'Agent workbench', '看板', 'Dashboard']);
+const marketIconPanelGlyph = '.lucide-layout-dashboard';
 const palettes = [
   ['#7954ce', '#d7b2ff'], ['#146eae', '#77ceff'], ['#a85518', '#ffc678'],
   ['#087d6a', '#71ecbf'], ['#ac3c73', '#ff9bc7'], ['#4747b6', '#a7afff'],
 ] as const;
+const marketPalette = ['#187a79', '#a4efdc'] as const;
 const iconSize = 112;
 const units = 31;
 
-function buildIcon(index: number, palette: typeof palettes[number], resources: Set<{ dispose(): void }>) {
+function isMarketIconPanel(button: HTMLButtonElement) {
+  return marketIconPanelLabels.has(button.getAttribute('aria-label') ?? '')
+    && button.querySelector(marketIconPanelGlyph) !== null;
+}
+
+function buildIcon(index: number, palette: readonly [string, string], resources: Set<{ dispose(): void }>) {
   const group = new Group();
   const material = new MeshStandardMaterial({ color: palette[1], metalness: .31, roughness: .33 });
   const trim = new MeshStandardMaterial({ color: palette[0], metalness: .19, roughness: .38 });
@@ -67,10 +75,30 @@ function buildIcon(index: number, palette: typeof palettes[number], resources: S
       piece(new BoxGeometry(.68, .64, .48), -.62, .43, -.15);
       piece(new BoxGeometry(.71, .66, .48), .58, -.42, .19);
       break;
-    default: {
+    case 5: {
       const wave = [[-.92, 0, 0], [-.51, 0, .06], [-.22, .63, .12], [.15, -.57, .11], [.47, 0, .06], [.91, 0, 0]] as const;
       for (let i = 1; i < wave.length; i++) link(wave[i - 1], wave[i], .095);
       piece(new SphereGeometry(.125, 12, 8), .92, 0, 0, false);
+      break;
+    }
+    case 6: {
+      piece(new BoxGeometry(1.18, .72, .48), 0, -.18, 0);
+      piece(new BoxGeometry(1.32, .16, .68), 0, .44, .02, false);
+      const awningPositions = [-.48, -.16, .16, .48];
+      for (const [index, x] of awningPositions.entries()) {
+        const awning = piece(new BoxGeometry(.3, .17, .66), x, .34, .02, index % 2 === 0);
+        awning.rotation.z = x * .08;
+      }
+      for (const x of [-.52, .52]) {
+        link([x, .29, .12], [x, -.42, .12], .055, false);
+      }
+      piece(new BoxGeometry(1.3, .12, .58), 0, -.48, .05, false);
+      piece(new BoxGeometry(.78, .11, .16), 0, .12, .28, false);
+      for (const x of [-.32, 0, .32]) {
+        const display = piece(new BoxGeometry(.19, .26, .13), x, -.05, .31, x !== 0);
+        display.rotation.z = x * .12;
+      }
+      piece(new SphereGeometry(.075, 10, 8), 0, .57, .07);
       break;
     }
   }
@@ -156,7 +184,9 @@ export function registerShortcutArt() {
   scene.add(ambient, key, rim);
   const tint = new Color();
   const resources = new Set<{ dispose(): void }>();
-  const icons = gl ? palettes.map((palette, index) => buildIcon(index, palette, resources)) : [];
+  const icons = gl
+    ? [...palettes.map((palette, index) => buildIcon(index, palette, resources)), buildIcon(6, marketPalette, resources)]
+    : [];
   const events = new AbortController();
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   type Field = CanvasLayer & { points: Point[] };
@@ -190,7 +220,8 @@ export function registerShortcutArt() {
         field = { ...layer, points: [] };
         fields.set(nav, field);
       }
-      const index = glyphs.findIndex((glyph) => button.querySelector(glyph));
+      const nativeIndex = glyphs.findIndex((glyph) => button.querySelector(glyph));
+      const index = isMarketIconPanel(button) ? 6 : nativeIndex;
       const layer = gl && index >= 0 ? addCanvas(button, 'af-shortcut-art') : undefined;
       tiles.set(button, { layer, field, index, energy: 0 });
     }
@@ -233,7 +264,7 @@ export function registerShortcutArt() {
       const width = layer.canvas.clientWidth;
       const height = layer.canvas.clientHeight;
       clearCanvas(layer, width, height, dpr);
-      const palette = palettes[index];
+      const palette = index === 6 ? marketPalette : palettes[index];
       const { group, material, trim } = icon;
       material.color.set(palette[light ? 0 : 1]);
       trim.color.copy(tint.set(palette[light ? 1 : 0]));

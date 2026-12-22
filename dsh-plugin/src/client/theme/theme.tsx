@@ -19,7 +19,7 @@ type ThemeContext = {
   };
 };
 
-const layerId = 'dsh-plugin-aceflow/palette';
+const layerId = 'dsh-aceharness/palette';
 const HeroBackdrop = createContext(false);
 
 function AceHarnessHeroFrame({ hero, children }: { hero: boolean; children: ReactNode }) {
@@ -135,7 +135,10 @@ const palette: TokenOverrides = {
   '--dsw-alias-state-warn-secondary': colors.warning,
   '--dsw-alias-toast-action': colors.hoverAccent,
   '--dsw-alias-toast-bg': colors.raised,
+  '--dsw-alias-toast-label': colors.text,
   '--dsw-alias-tooltip-bg': colors.raised,
+  '--dsw-alias-tooltip-label': colors.text,
+  '--dsw-alias-tooltip-key-bg': colors.active,
   '--dsw-focus-ring-color': colors.accent,
   '--dsw-menu-surface-fill': { light: '#fffffff5', dark: '#1e2330f5' },
   '--dsw-specific-bubble': { light: '#eeebf9', dark: '#242439' },

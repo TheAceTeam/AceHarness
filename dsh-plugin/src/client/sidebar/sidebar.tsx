@@ -2,7 +2,7 @@ import { localized, translate, type AceFlowLocale } from '../locale.js';
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import type { ComponentType } from 'react';
 import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives';
-import { Activity, Bot, ChevronDown, CircleAlert, CircleCheck, Ellipsis, GitBranch, Settings, Workflow } from 'lucide-react';
+import { Activity, Bot, ChevronDown, CircleAlert, CircleCheck, Ellipsis, GitBranch, Workflow } from 'lucide-react';
 import css from './sidebar.css';
 import { registerShortcutTooltips } from './shortcut-tooltip.js';
 import { registerShortcutArt } from './shortcut-art.js';
@@ -256,14 +256,6 @@ export function registerAceFlowSidebar(
     </section>;
   }
 
-  function SettingsLauncher({ openSettings, settingsOpen }: { openSettings(): void; settingsOpen: boolean }) {
-    const label = translate('sidebar.settings');
-    return <Tooltip label={label}><button type="button" className="af-sidebar-settings" aria-label={label}
-      aria-haspopup="dialog" aria-expanded={settingsOpen} onClick={() => openSettings()}>
-      <Settings size={16} aria-hidden="true" /><span>{label}</span>
-    </button></Tooltip>;
-  }
-
   function DrawerLauncher({ tablet = false }: { tablet?: boolean }) {
     const label = translate('sidebar.open');
     return <Tooltip label={label}><button type="button" className={tablet ? 'af-sidebar-opener af-sidebar-tablet-opener' : 'af-sidebar-opener'}
@@ -284,7 +276,6 @@ export function registerAceFlowSidebar(
   ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
     name: 'sidebar.panellist', id: activityId, order: 22, label: () => translate('sidebar.agentActivity'),
   }, () => <Activity size={17} aria-hidden="true" />));
-  ctx.slots.inject('settings.launcher', () => ctx.slots.register({ name: 'settings.launcher', priority: -5 }, localized(SettingsLauncher)));
   ctx.slots.inject('shell.leading', () => ctx.slots.register({ name: 'shell.leading', priority: -5 }, localized(DrawerLauncher)));
   ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'aceflow-tablet-sidebar-opener' }, localized(TabletLauncher)));
 }

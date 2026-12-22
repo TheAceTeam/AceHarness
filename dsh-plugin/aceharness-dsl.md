@@ -1,6 +1,6 @@
-# AceFlow DSL v1 设计草案
+# ACEHarness 工作流 DSL v1 设计草案
 
-AceFlow 用声明式状态机描述 DSH 中的多 Agent 工作流。DSH Cordis 插件的 Host 服务负责校验定义、推进状态和持久化运行。每个工作流运行关联一个 DSH 主会话，本地子 Agent 通过 DSH 子代理服务启动。Client 从运行事件生成卡片和成员目录，用户可从成员入口打开其 DSH 会话。 [DSH 子代理](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/docs/subsystems/subagent.zh.md) · [DSH 右侧停靠面板](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/client/ui-sidebar-right/README.zh.md)
+ACEHarness 用声明式状态机描述 DSH 中的多 Agent 工作流。DSH Cordis 插件的 Host 服务负责校验定义、推进状态和持久化运行。每个工作流运行关联一个 DSH 主会话，本地子 Agent 通过 DSH 子代理服务启动。Client 从运行事件生成卡片和成员目录，用户可从成员入口打开其 DSH 会话。 [DSH 子代理](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/docs/subsystems/subagent.zh.md) · [DSH 右侧停靠面板](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/client/ui-sidebar-right/README.zh.md)
 
 ## 示例
 

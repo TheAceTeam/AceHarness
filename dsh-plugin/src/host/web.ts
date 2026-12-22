@@ -2,6 +2,7 @@ import type { createAgentActivity } from './agent-activity.js';
 import { once } from 'node:events';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { errorMessage, MAX_BODY } from '../shared/types.js';
+import type { AgentTimelineEvent } from '../shared/agent-activity.js';
 import type { WorkflowSummarySnapshot, WorkflowSummaryUpdate } from '../shared/workflow-types.js';
 import type { WorkflowEngine } from './workflow/workflow-engine.js';
 import type { createOpcService } from './opc/opc-service.js';
@@ -35,10 +36,8 @@ export function registerLocalPage(
         response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
         response.end(JSON.stringify(body));
       };
-      const origin = server.getOrigin();
-      if (request.method !== 'POST' || request.headers.origin !== origin || request.headers.host !== new URL(origin).host ||
-        request.headers['sec-fetch-site'] !== 'same-origin' || !request.headers['content-type']?.startsWith('application/json')) {
-        respond(403, { error: '请从本机 DSH 页面访问 AceFlow' });
+      if (request.method !== 'POST') {
+        respond(405, { error: '该接口仅接受 POST 请求' });
         return;
       }
       const rejection = ctx.connection.requestRejection(request);
@@ -74,7 +73,7 @@ export function registerWorkflowEventStream(
   path: string,
   engine: Pick<WorkflowEngine, 'subscribe'>,
   opc: Pick<ReturnType<typeof createOpcService>, 'subscribe' | 'recentBoards'>,
-  activity: Pick<ReturnType<typeof createAgentActivity>, 'subscribe' | 'snapshot'>,
+  activity: Pick<ReturnType<typeof createAgentActivity>, 'subscribe' | 'snapshot' | 'subscribeTimeline' | 'timelineSnapshot'>,
 ) {
   const server = ctx.webServer;
   if (!/^(?:127\.0\.0\.1|::1)$/u.test(server.host)) return;
@@ -84,13 +83,9 @@ export function registerWorkflowEventStream(
       kind: 'exact',
       path,
       async handler(request, response) {
-        const origin = server.getOrigin();
-        // Same-origin EventSource GETs normally omit Origin.
-        if (request.method !== 'GET' || (request.headers.origin !== undefined && request.headers.origin !== origin) ||
-          request.headers.host !== new URL(origin).host ||
-          request.headers['sec-fetch-site'] !== 'same-origin' || !request.headers.accept?.includes('text/event-stream')) {
-          response.writeHead(403, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-          response.end(JSON.stringify({ error: '请从本机 DSH 页面访问 AceFlow' }));
+        if (request.method !== 'GET') {
+          response.writeHead(405, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', allow: 'GET' });
+          response.end(JSON.stringify({ error: '该事件流接口仅接受 GET 请求' }));
           return;
         }
         const rejection = ctx.connection.requestRejection(request);
@@ -118,6 +113,7 @@ export function registerWorkflowEventStream(
         let writeQueue = Promise.resolve();
         const queuedChanges: WorkflowSummaryUpdate[] = [];
         const queuedBoards = new Map<string, OpcBoardSnapshot & { sessionId: string; firstBatch: boolean }>();
+        const queuedTimeline: AgentTimelineEvent[] = [];
         let snapshotSent = false;
         const write = (event: string, sequence: number | undefined, data: unknown) => {
           if (controller.signal.aborted || response.destroyed || response.writableEnded) return Promise.resolve();
@@ -149,6 +145,10 @@ export function registerWorkflowEventStream(
         const offActivity = activity.subscribe(updates => {
           if (snapshotSent) void write('agent-activity', undefined, updates);
         });
+        const offTimeline = activity.subscribeTimeline(events => {
+          if (!snapshotSent) queuedTimeline.push(...events);
+          else void write('agent-timeline', undefined, events);
+        });
         try {
           subscription = await engine.subscribe(publish);
           if (controller.signal.aborted) return;
@@ -157,8 +157,10 @@ export function registerWorkflowEventStream(
           // Board changes arriving during the read follow the snapshot.
           const boards = await opc.recentBoards();
           await write('opc-snapshot', undefined, boards);
+          await write('agent-timeline-snapshot', undefined, activity.timelineSnapshot());
           snapshotSent = true;
           void write('agent-activity', undefined, activity.snapshot());
+          if (queuedTimeline.length) void write('agent-timeline', undefined, queuedTimeline.splice(0));
           for (const board of queuedBoards.values()) void write('opc', undefined, board);
           queuedBoards.clear();
           for (const change of queuedChanges.splice(0)) publish(change);
@@ -173,6 +175,7 @@ export function registerWorkflowEventStream(
         } finally {
           offOpc();
           offActivity();
+          offTimeline();
           if (heartbeat) clearInterval(heartbeat);
           subscription?.unsubscribe();
           controllers.delete(controller);

@@ -84,14 +84,14 @@ async function buildDiagramCss() {
   const font = await readFile(join(pluginRoot, 'assets', 'material-symbols-outlined.woff2'), 'base64');
   generated.prepend(postcss.parse(`
 @font-face {
-  font-family: 'AceFlow Material Symbols';
+  font-family: 'ACEHarness Material Symbols';
   font-style: normal;
   font-weight: 400;
   font-display: block;
   src: url('data:font/woff2;base64,${font}') format('woff2');
 }
 ${diagramScope} .material-symbols-outlined {
-  font-family: 'AceFlow Material Symbols';
+  font-family: 'ACEHarness Material Symbols';
   font-feature-settings: 'liga';
   font-weight: normal;
   font-style: normal;

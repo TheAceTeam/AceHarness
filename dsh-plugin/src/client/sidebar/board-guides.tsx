@@ -50,9 +50,9 @@ export function registerBoardGuides(ctx: BoardSidebarContext, live: WorkflowLive
   workflow: BoardAddress;
 }) {
   const guides = [
-    { id: 'tasks', kind: 'aceflow-opc-board-launch', registration: 'dsh-plugin-aceflow/opc-board-launch',
+    { id: 'tasks', kind: 'aceharness-opc-board-launch', registration: 'dsh-aceharness/opc-board-launch',
       title: () => translate('tasks.boardTitle'), icon: ListTodo, address: addresses.opc, available: isOpc },
-    { id: 'workflow', kind: 'aceflow-workflow-board-launch', registration: 'dsh-plugin-aceflow/workflow-board-launch',
+    { id: 'workflow', kind: 'aceharness-workflow-board-launch', registration: 'dsh-aceharness/workflow-board-launch',
       title: () => translate('dashboard.title'), icon: Workflow, address: addresses.workflow, available: canOpenWorkflow },
   ];
 
@@ -125,7 +125,7 @@ export function registerBoardGuides(ctx: BoardSidebarContext, live: WorkflowLive
           return;
         }
         pending.delete(sessionId);
-        console.error('Could not open the AceFlow task board', error);
+        console.error('Could not open the ACEHarness task board', error);
       }
     }
 

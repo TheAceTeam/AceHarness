@@ -1,7 +1,7 @@
 {
-  "name": "dsh-plugin-aceflow",
-  "version": "0.1.0",
-  "description": "AceFlow plugin for DeepSeek Harness",
+  "name": "dsh-aceharness",
+  "version": "0.1.1",
+  "description": "ACEHarness plugin for DeepSeek Harness",
   "private": true,
   "type": "module",
   "engines": {
@@ -44,7 +44,7 @@
     "shared",
     "icons",
     "cordis.patch.yml",
-    "aceflow-dsl.md",
+    "aceharness-dsl.md",
     "assets/material-symbols-LICENSE.txt"
   ],
   "scripts": {

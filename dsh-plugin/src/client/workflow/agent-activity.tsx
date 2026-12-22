@@ -14,7 +14,7 @@ export function AgentLatestActivity({ live, sessionId, output, running }: {
   const { t, locale } = useCopy();
   const activity = useSyncExternalStore(live.subscribeActivity, () => live.agentActivity(sessionId));
   const summary = activity?.kind === 'tool' ? activity.name
-    : activity?.text ?? (output ? activityExcerpt(output) : undefined);
+    : activity?.text ? activityExcerpt(activity.text) : (output ? activityExcerpt(output) : undefined);
   if (!summary && !running) return null;
   const label = activity?.kind === 'tool' ? t(toolLabels[activity.status])
     : summary ? t('activity.output') : t('activity.waiting');

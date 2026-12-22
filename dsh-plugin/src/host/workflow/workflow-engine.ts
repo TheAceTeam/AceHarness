@@ -104,7 +104,7 @@ interface Worker {
   done: Promise<void>;
 }
 
-const unloadMessage = 'AceFlow 已卸载或重新加载。请确认关联的子会话后重试。';
+const unloadMessage = 'ACEHarness 已卸载或重新加载。请确认关联的子会话后重试。';
 
 function at(): string {
   return new Date().toISOString();
@@ -293,13 +293,13 @@ export class WorkflowEngine {
       try {
         subscriber(change);
       } catch (error) {
-        console.error('AceFlow workflow subscriber failed', error);
+        console.error('ACEHarness workflow subscriber failed', error);
       }
     }
     try {
       this.options.reportProgress?.(run, run.events.slice(published));
     } catch (error) {
-      console.error('AceFlow workflow progress reporter failed', error);
+      console.error('ACEHarness workflow progress reporter failed', error);
     }
   }
 
@@ -327,7 +327,7 @@ export class WorkflowEngine {
   }
 
   private ensureOpen(): void {
-    if (this.disposal) throw new Error('AceFlow 正在卸载，请重新打开工作流');
+    if (this.disposal) throw new Error('ACEHarness 正在卸载，请重新打开工作流');
   }
 
   async prepareStart(input: WorkflowStart, edited?: WorkflowDefinition): Promise<PreparedWorkflow> {
@@ -430,6 +430,9 @@ export class WorkflowEngine {
           roleId: role?.id ?? step.agent, roleName: role?.name ?? step.agent,
           roleAvatar: role?.avatar ?? defaultRoleAvatar(role?.id ?? step.agent),
           ...(step.route ? { provider: step.route.provider } : {}),
+          task: step.task,
+          ...(step.deliverable ? { deliverable: step.deliverable } : {}),
+          dependsOn: step.dependsOn,
           status: 'pending', wave: step.wave,
           attempt: visit.attempts.filter((attempt) => attempt.stepId === step.id).length + 1,
         });
@@ -446,6 +449,9 @@ export class WorkflowEngine {
           roleId: role?.id ?? step.agent, roleName: role?.name ?? step.agent,
           roleAvatar: role?.avatar ?? defaultRoleAvatar(role?.id ?? step.agent),
           ...(step.route ? { provider: step.route.provider } : {}),
+          task: step.task,
+          ...(step.deliverable ? { deliverable: step.deliverable } : {}),
+          dependsOn: step.dependsOn,
           status: attempt.status, ...(attempt.sessionId === undefined ? {} : { sessionId: attempt.sessionId }),
           ...(attempt.output ? { output: activityExcerpt(attempt.output) } : {}),
           wave: attempt.wave, attempt: attempt.number,
@@ -616,7 +622,7 @@ export class WorkflowEngine {
         this.workers.delete(run.id);
       }
     }));
-    void worker.done.catch((error: unknown) => console.error('AceFlow workflow persistence failed', error));
+    void worker.done.catch((error: unknown) => console.error('ACEHarness workflow persistence failed', error));
   }
 
   private async drive(id: string, worker: Worker): Promise<void> {

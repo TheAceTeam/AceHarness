@@ -23,13 +23,18 @@ import { installAgentProgressStyles } from './workflow/agent-progress.js';
 import { workflowPresetId } from '../shared/workflow-mode.js';
 
 const panelId = 'aceflow-agents';
-const boardTabId = 'dsh-plugin-aceflow/workflow-board';
+const boardTabId = 'dsh-aceharness/workflow-board';
 const boardProtocol = 'aceflow-board';
 const boardAddressPrefix = `dsh-resource://${boardProtocol}/session/`;
 
 type SessionRow = {
   id: string; title?: string; displayTitle?: string; origin?: 'subagent'; parentId?: string; blank?: boolean;
-  retainedBy: { mainView?: number }; projectionValues?: { agentPreset?: unknown };
+  running?: boolean; updatedAt?: number; retainedBy: { mainView?: number };
+  projectionValues?: {
+    agentPreset?: unknown;
+    tokenUsage?: { uncachedInputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number };
+    subagentTiming?: { settledMs: number; active?: { since: number; through: number }; lastTurnCompleted?: boolean };
+  };
 };
 type SessionsSnapshot = { byId: Record<string, SessionRow> };
 type SessionAddress = { parentSessionId: string; childSessionId: string; mode: 'continuable' | 'one-shot' | 'unknown' };
@@ -150,7 +155,7 @@ export function apply(ctx: Pick<Parameters<typeof registerComposerModelPicker>[0
           openPendingDashboardRun();
         } else {
           pendingDashboardRun = undefined;
-          console.error('Could not open AceFlow board', error);
+          console.error('Could not open ACEHarness board', error);
         }
       }
     });

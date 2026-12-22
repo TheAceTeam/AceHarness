@@ -471,7 +471,7 @@ function Workbench({ parentSessionId, initialRunId, onOpenSession, liveStore }: 
   return <section className="afw-page" aria-label={translate('sidebar.workflows')}>
     <div className="afw-content">
       <header className="afw-header">
-        <div className="afw-heading"><span className="afw-logo"><Workflow size={23} aria-hidden /></span><div><h1>{translate('dashboard.title')}</h1><p>{definition?.id ?? 'AceFlow'}</p></div></div>
+        <div className="afw-heading"><span className="afw-logo"><Workflow size={23} aria-hidden /></span><div><h1>{translate('dashboard.title')}</h1><p>{definition?.id ?? 'ACEHarness'}</p></div></div>
         <div className="afw-actions">
           {run ? <>
             <Status status={run.status} label={translate(runLabels[run.status])} />

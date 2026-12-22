@@ -11,9 +11,8 @@ function registerLocalPage(ctx, path, dispatch) {
         response.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
         response.end(JSON.stringify(body));
       };
-      const origin = server.getOrigin();
-      if (request.method !== "POST" || request.headers.origin !== origin || request.headers.host !== new URL(origin).host || request.headers["sec-fetch-site"] !== "same-origin" || !request.headers["content-type"]?.startsWith("application/json")) {
-        respond(403, { error: "\u8BF7\u4ECE\u672C\u673A DSH \u9875\u9762\u8BBF\u95EE AceFlow" });
+      if (request.method !== "POST") {
+        respond(405, { error: "\u8BE5\u63A5\u53E3\u4EC5\u63A5\u53D7 POST \u8BF7\u6C42" });
         return;
       }
       const rejection = ctx.connection.requestRejection(request);
@@ -51,10 +50,9 @@ function registerWorkflowEventStream(ctx, path, engine, opc, activity) {
       kind: "exact",
       path,
       async handler(request, response) {
-        const origin = server.getOrigin();
-        if (request.method !== "GET" || request.headers.origin !== void 0 && request.headers.origin !== origin || request.headers.host !== new URL(origin).host || request.headers["sec-fetch-site"] !== "same-origin" || !request.headers.accept?.includes("text/event-stream")) {
-          response.writeHead(403, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
-          response.end(JSON.stringify({ error: "\u8BF7\u4ECE\u672C\u673A DSH \u9875\u9762\u8BBF\u95EE AceFlow" }));
+        if (request.method !== "GET") {
+          response.writeHead(405, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", allow: "GET" });
+          response.end(JSON.stringify({ error: "\u8BE5\u4E8B\u4EF6\u6D41\u63A5\u53E3\u4EC5\u63A5\u53D7 GET \u8BF7\u6C42" }));
           return;
         }
         const rejection = ctx.connection.requestRejection(request);
@@ -80,6 +78,7 @@ function registerWorkflowEventStream(ctx, path, engine, opc, activity) {
         let writeQueue = Promise.resolve();
         const queuedChanges = [];
         const queuedBoards = /* @__PURE__ */ new Map();
+        const queuedTimeline = [];
         let snapshotSent = false;
         const write = (event, sequence, data) => {
           if (controller.signal.aborted || response.destroyed || response.writableEnded) return Promise.resolve();
@@ -114,6 +113,10 @@ data: ${JSON.stringify(data)}
         const offActivity = activity.subscribe((updates) => {
           if (snapshotSent) void write("agent-activity", void 0, updates);
         });
+        const offTimeline = activity.subscribeTimeline((events) => {
+          if (!snapshotSent) queuedTimeline.push(...events);
+          else void write("agent-timeline", void 0, events);
+        });
         try {
           subscription = await engine.subscribe(publish);
           if (controller.signal.aborted) return;
@@ -121,8 +124,10 @@ data: ${JSON.stringify(data)}
           await write("snapshot", snapshot.sequence, snapshot);
           const boards = await opc.recentBoards();
           await write("opc-snapshot", void 0, boards);
+          await write("agent-timeline-snapshot", void 0, activity.timelineSnapshot());
           snapshotSent = true;
           void write("agent-activity", void 0, activity.snapshot());
+          if (queuedTimeline.length) void write("agent-timeline", void 0, queuedTimeline.splice(0));
           for (const board of queuedBoards.values()) void write("opc", void 0, board);
           queuedBoards.clear();
           for (const change of queuedChanges.splice(0)) publish(change);
@@ -137,6 +142,7 @@ data: ${JSON.stringify(data)}
         } finally {
           offOpc();
           offActivity();
+          offTimeline();
           if (heartbeat) clearInterval(heartbeat);
           subscription?.unsubscribe();
           controllers.delete(controller);
