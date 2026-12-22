@@ -1,3 +1,4 @@
+import { CodexLogin } from '../composer/codex-login.js';
 import { effortName, translate, useCopy } from '../locale.js';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ComponentType, ReactNode } from 'react';
@@ -321,6 +322,7 @@ function ModelPicker({ directory, locked, resolveText, settings, t }: SeatProps 
           </div>
         )}
         {state.status === 'loading' && !groups.length && <p className="af-composer-model-status" role="status">{t('status.loading')}</p>}
+        {loginIssue === 'codexMissing' && <CodexLogin onSuccess={() => setLoginStatus(undefined)} />}
         {loginIssue && <p className="af-composer-model-warning" role="status">{translate(`auth.${loginIssue}`)}</p>}
         <div ref={firstField} className="af-composer-model-directory"><AiModelSelectorField
           value={group && model ? JSON.stringify([group.id, model.id]) : ''}

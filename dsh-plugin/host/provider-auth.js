@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { loginFailureCodes, providerLoginIssue } from "../shared/provider-auth.js";
 const messages = {
-  codexMissing: "Sign in to ChatGPT for OpenAI Codex in DSH Settings \u2192 Models.",
+  codexMissing: "OpenAI Codex requires a separate ChatGPT sign-in for DSH.",
   anthropicMissing: "Configure Anthropic credentials in DSH Settings \u2192 Models."
 };
 function createProviderAuth(services) {

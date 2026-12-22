@@ -192,7 +192,7 @@ export function registerShortcutArt() {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   type Field = CanvasLayer & { points: Point[] };
   const fields = new Map<HTMLElement, Field>();
-  const tiles = new Map<HTMLButtonElement, { layer?: CanvasLayer; field: Field; index: number; energy: number }>();
+  const tiles = new Map<HTMLButtonElement, { layer?: CanvasLayer; field: Field; index: number; energy: number; paint?: string }>();
   let frame = 0;
   let last = 0;
   let needsSync = true;
@@ -234,7 +234,7 @@ export function registerShortcutArt() {
       needsSync = false;
       sync();
     }
-    if (timestamp - last < 30 && !motion.matches) {
+    if (timestamp - last < 40 && !motion.matches) {
       if (tiles.size) frame = requestAnimationFrame(draw);
       return;
     }
@@ -242,19 +242,22 @@ export function registerShortcutArt() {
     const time = motion.matches ? 0 : timestamp / 1000;
     const light = !document.body.hasAttribute('data-ds-dark-theme');
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let visible = false;
+    let moving = false;
     for (const field of fields.values()) field.points.length = 0;
     for (const [button, tile] of tiles) {
       const { layer, index, field } = tile;
       const source = button.closest('[data-sidebar-drawer][data-sidebar-collapsed]');
       if (source || !button.clientWidth || !button.clientHeight || button.closest('[inert]') || getComputedStyle(button).visibility === 'hidden') continue;
-      const active = button.matches(':hover, :focus-visible, [aria-current=page]');
+      const active = button.matches(':hover, :focus-visible');
+      const selected = button.matches('[aria-current=page]');
       tile.energy += (Number(active) - tile.energy) * (motion.matches ? 1 : .19);
-      if (tile.energy > .04) {
+      if (!active && tile.energy < .04) tile.energy = 0;
+      if (tile.energy || selected) {
+        moving ||= tile.energy > 0;
         const bounds = button.getBoundingClientRect();
         const fieldBounds = field.canvas.getBoundingClientRect();
         field.points.push({ x: bounds.left - fieldBounds.left + bounds.width / 2,
-          y: bounds.top - fieldBounds.top + bounds.height / 2, energy: tile.energy });
+          y: bounds.top - fieldBounds.top + bounds.height / 2, energy: tile.energy || .35 });
       }
       const icon = icons[index];
       if (!gl || !icon || !layer || gl.getContext().isContextLost()) {
@@ -263,6 +266,10 @@ export function registerShortcutArt() {
       }
       const width = layer.canvas.clientWidth;
       const height = layer.canvas.clientHeight;
+      // Keep the last WebGL snapshot until the icon or its surface changes.
+      const paint = [light, width, height, dpr, selected].join(':');
+      if (!tile.energy && tile.paint === paint) continue;
+      tile.paint = tile.energy ? undefined : paint;
       clearCanvas(layer, width, height, dpr);
       const palette = index === 6 ? marketPalette : palettes[index];
       const { group, material, trim } = icon;
@@ -283,11 +290,11 @@ export function registerShortcutArt() {
       const width = field.canvas.clientWidth;
       const height = field.canvas.clientHeight;
       if (!width || !height || nav.closest('[inert], [data-sidebar-drawer][data-sidebar-collapsed]') || getComputedStyle(nav).visibility === 'hidden') continue;
-      visible = true;
+
       clearCanvas(field, width, height, dpr);
       drawParticles(field.context, time, width, height, field.points, light);
     }
-    if (visible && !motion.matches) frame = requestAnimationFrame(draw);
+    if (moving && !motion.matches) frame = requestAnimationFrame(draw);
   }
 
   function refresh() {
@@ -299,15 +306,18 @@ export function registerShortcutArt() {
       return change.type === 'childList' && [...Array.from(change.addedNodes), ...Array.from(change.removedNodes)].some((node) =>
         node instanceof Element && (node.matches(selector) || node.querySelector(selector) !== null));
     });
-    refresh();
+    if (needsSync || changes.some(change => change.type === 'attributes' && change.attributeName !== 'aria-label')) refresh();
   });
   observer.observe(document.body, { childList: true, subtree: true, attributes: true,
     attributeFilter: ['aria-label', 'data-sidebar-collapsed', 'data-sidebar-drawer', 'data-ds-dark-theme', 'aria-current'] });
   document.addEventListener('visibilitychange', refresh, { signal: events.signal });
-  document.addEventListener('focusin', refresh, { signal: events.signal });
-  document.addEventListener('focusout', refresh, { signal: events.signal });
-  document.addEventListener('pointerover', refresh, { signal: events.signal, passive: true });
-  document.addEventListener('pointerout', refresh, { signal: events.signal, passive: true });
+  const interact = (event: Event) => {
+    if (event.target instanceof Element && event.target.closest(selector)) refresh();
+  };
+  document.addEventListener('focusin', interact, { signal: events.signal });
+  document.addEventListener('focusout', interact, { signal: events.signal });
+  document.addEventListener('pointerover', interact, { signal: events.signal, passive: true });
+  document.addEventListener('pointerout', interact, { signal: events.signal, passive: true });
   window.addEventListener('resize', refresh, { signal: events.signal, passive: true });
   motion.addEventListener('change', refresh, { signal: events.signal });
   refresh();

@@ -1,3 +1,4 @@
+import { CodexLogin } from '../composer/codex-login.js';
 import { effortName, localized, translate, type CopyKey } from '../locale.js';
 import { useEffect, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
@@ -162,7 +163,8 @@ function OnboardingStep({ complete, openSection, explicit, openBundle }: StepPro
           </div>
           {row.cliLogin === 'missing' && <small role="status">{translate('auth.cliMissing', { p0: row.id === 'codex' ? 'codex login' : 'claude auth login' })}</small>}
           {row.providerIssue && <small role="status">{translate(`auth.${row.providerIssue}`)}</small>}
-          {!row.providerIssue && <small>{row.provider === 'openai-codex' ? translate('setup.codexHint') : translate('setup.claudeHint')}</small>}
+          {row.providerIssue === 'codexMissing' && <CodexLogin onSuccess={() => setRevision(value => value + 1)} />}
+          {!row.providerIssue && row.provider !== 'openai-codex' && <small>{translate('setup.claudeHint')}</small>}
           {list && (list.length ? <ul className="af-onboarding-models">{list.map((model) => <li key={model.id}>
             <span>{model.name}</span><small>{model.efforts?.map(({ id, name }) => effortName(id, name)).join(' / ') || translate('model.providerDefault')}</small>
           </li>)}</ul> : <small>{translate('setup.noModels')}</small>)}

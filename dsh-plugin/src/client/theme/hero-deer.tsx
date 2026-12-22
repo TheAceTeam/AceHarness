@@ -195,33 +195,22 @@ function softWaveColor(hue: number): [number, number, number] {
 }
 
 function drawWaveFilledLowerSilhouette(context: CanvasRenderingContext2D, seconds: number, strength: number) {
-  const image = context.getImageData(0, 0, width, height);
-  const pixels = image.data;
-  const waveBase = 114;
-  const waveAmplitude = 10;
-  const waveNumber = .066;
-  const waveSpeed = 1.25;
-  const colorWaveNumber = .009;
-  const colorWaveSpeed = .09;
-
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const index = (y * width + x) * 4;
-      if (pixels[index + 3] < 32) continue;
-
-      const boundaryY = waveBase + waveAmplitude * Math.sin(x * waveNumber - seconds * waveSpeed);
-      if (y < boundaryY) continue;
-
-      const colorPhase = x * colorWaveNumber - seconds * colorWaveSpeed + y * .0015;
-      const hue = 194 + 24 * Math.sin(colorPhase);
-      const [red, green, blue] = softWaveColor(hue);
-      pixels[index] = Math.round(pixels[index] * (1 - strength) + red * strength);
-      pixels[index + 1] = Math.round(pixels[index + 1] * (1 - strength) + green * strength);
-      pixels[index + 2] = Math.round(pixels[index + 2] * (1 - strength) + blue * strength);
-    }
+  // Tint the existing dots without reading the whole canvas back to the CPU.
+  context.save();
+  context.globalCompositeOperation = 'source-atop';
+  context.globalAlpha = strength;
+  const gradient = context.createLinearGradient(0, 0, width, 0);
+  for (let x = 0; x <= width; x += 20) {
+    const hue = 194 + 24 * Math.sin(x * .009 - seconds * .09 + .24);
+    gradient.addColorStop(x / width, `rgb(${softWaveColor(hue).join(',')})`);
   }
-
-  context.putImageData(image, 0, 0);
+  context.fillStyle = gradient;
+  context.beginPath();
+  context.moveTo(0, height);
+  for (let x = 0; x <= width; x += 4) context.lineTo(x, 114 + 10 * Math.sin(x * .066 - seconds * 1.25));
+  context.lineTo(width, height);
+  context.fill();
+  context.restore();
 }
 
 export function createDeerSprite(context: CanvasRenderingContext2D) {
@@ -260,13 +249,16 @@ export function HeroDeer({ paused }: { paused: boolean }) {
       draw?.(.17, 1, 0, scheme());
     }
 
+    let last = -Infinity;
     function animate(now: number) {
+      frame = requestAnimationFrame(animate);
+      if (now - last < 40) return;
+      last = now;
       start ??= now;
       waveStrength += (1 - waveStrength) * .11;
       if (Math.abs(1 - waveStrength) < .008) waveStrength = 1;
       const elapsed = (now - start) / 1000;
       draw?.(elapsed, waveStrength, elapsed, scheme());
-      frame = requestAnimationFrame(animate);
     }
 
     function startMotion() {
