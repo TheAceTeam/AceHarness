@@ -88,6 +88,13 @@ function createOnboarding(options) {
   }
   async function dispatch(action, raw, signal) {
     signal.throwIfAborted();
+    if (action === "needsSetup") {
+      const bundles = await options.manager()?.listBundles({ names: entries.map((entry) => entry.bundle) });
+      return entries.some(({ bundle }) => {
+        const state = entryState(bundles?.find((item) => item.name === bundle));
+        return state === "missing" || state === "disabled" || state === "error";
+      });
+    }
     if (action === "inspect") return inspect(signal);
     if (action === "providerStatus" && raw && typeof raw === "object" && "provider" in raw && typeof raw.provider === "string") {
       return { issue: await options.providerIssue(raw.provider) };

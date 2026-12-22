@@ -252,15 +252,20 @@ export function HeroDeer({ paused }: { paused: boolean }) {
     let start: number | undefined;
     let waveStrength = 0;
 
+    function scheme() {
+      return document.body.hasAttribute('data-ds-dark-theme') ? 'dark' : 'light';
+    }
+
     function drawStatic() {
-      draw?.(.17, 1, 0);
+      draw?.(.17, 1, 0, scheme());
     }
 
     function animate(now: number) {
       start ??= now;
       waveStrength += (1 - waveStrength) * .11;
       if (Math.abs(1 - waveStrength) < .008) waveStrength = 1;
-      draw?.((now - start) / 1000, waveStrength);
+      const elapsed = (now - start) / 1000;
+      draw?.(elapsed, waveStrength, elapsed, scheme());
       frame = requestAnimationFrame(animate);
     }
 
@@ -274,10 +279,15 @@ export function HeroDeer({ paused }: { paused: boolean }) {
       }
     }
 
+    const theme = new MutationObserver(() => {
+      if (paused || reducedMotion.matches) drawStatic();
+    });
+    theme.observe(document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] });
     startMotion();
     reducedMotion.addEventListener('change', startMotion);
     return () => {
       cancelAnimationFrame(frame);
+      theme.disconnect();
       reducedMotion.removeEventListener('change', startMotion);
     };
   }, [paused]);
