@@ -24,7 +24,7 @@ type Bundle = {
 type Change = { application: string; error?: { code: string }; pendingBuilds?: string[] };
 
 export interface OnboardingPluginManager {
-  listBundles(): Promise<Bundle[]>;
+  listBundles(options?: { names: string[] }): Promise<Bundle[]>;
   setBundleEnabled(name: string, enabled: boolean): Promise<Change>;
   installBundle(spec: string, options: {
     enabled: true;
@@ -122,6 +122,13 @@ export function createOnboarding(options: OnboardingOptions) {
 
   async function dispatch(action: unknown, raw: unknown, signal: AbortSignal) {
     signal.throwIfAborted();
+    if (action === 'needsSetup') {
+      const bundles = await options.manager()?.listBundles({ names: entries.map(entry => entry.bundle) });
+      return entries.some(({ bundle }) => {
+        const state = entryState(bundles?.find(item => item.name === bundle));
+        return state === 'missing' || state === 'disabled' || state === 'error';
+      });
+    }
     if (action === 'inspect') return inspect(signal);
     if (action === 'providerStatus' && raw && typeof raw === 'object' && 'provider' in raw && typeof raw.provider === 'string') {
       return { issue: await options.providerIssue(raw.provider) };

@@ -164,7 +164,8 @@ export function registerAceHarnessTheme(ctx: ThemeContext) {
 
       const removePalette = scope.theme.overrideTokens(layerId, palette);
       const removeBrand = ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({
-        name: 'conversation.hero.brand.mark',
+        // Desktop also occupies this single slot at the default priority.
+        name: 'conversation.hero.brand.mark', priority: -5,
       }, localized(AceHarnessHeroBrand)));
       const removeFrame = ctx.slots.inject('conversation.hero.frame', () => ctx.slots.register({
         name: 'conversation.hero.frame', id: 'aceflow-running-deer',

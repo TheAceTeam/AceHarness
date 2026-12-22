@@ -42,7 +42,13 @@ async function request<T>(action: string, input?: object, signal?: AbortSignal):
   return result;
 }
 
+// Desktop keeps localStorage across plugin removals and upgrades. A deferral
+// applies only to this renderer lifetime, even if an older build wrote v1.
+const desktop = 'dshDesktop' in globalThis;
+let deferred = false;
+
 function isAcknowledged(): boolean {
+  if (desktop) return deferred;
   try { return localStorage.getItem(acknowledgementKey) === '1'; }
   catch { return false; }
 }
@@ -50,7 +56,7 @@ function isAcknowledged(): boolean {
 function OnboardingStep({ complete, openSection, explicit, openBundle }: StepProps & {
   openBundle?(name: string): boolean;
 }): ReactNode {
-  const [acknowledged] = useState(() => !explicit && isAcknowledged());
+  const [mode, setMode] = useState(() => explicit ? 'show' : isAcknowledged() ? 'skip' : desktop ? 'check' : 'show');
   const [entries, setEntries] = useState<OnboardingEntry[]>();
   const [selected, setSelected] = useState<OnboardingEntry['id'][]>([]);
   const [results, setResults] = useState<OnboardingResult[]>([]);
@@ -60,9 +66,21 @@ function OnboardingStep({ complete, openSection, explicit, openBundle }: StepPro
   const [catalogLoading, setCatalogLoading] = useState('');
   const [revision, setRevision] = useState(0);
 
-  useEffect(() => { if (acknowledged) complete(); }, [acknowledged, complete]);
+  useEffect(() => { if (mode === 'skip') complete(); }, [mode, complete]);
   useEffect(() => {
-    if (acknowledged) return;
+    if (mode !== 'check') return;
+    const controller = new AbortController();
+    void request<boolean>('needsSetup', undefined, controller.signal).then((needed) => {
+      if (controller.signal.aborted) return;
+      if (!needed) deferred = true;
+      setMode(needed ? 'show' : 'skip');
+    }).catch(() => {
+      if (!controller.signal.aborted) setMode('show');
+    });
+    return () => controller.abort();
+  }, [mode]);
+  useEffect(() => {
+    if (mode !== 'show') return;
     const controller = new AbortController();
     void request<OnboardingEntry[]>('inspect', undefined, controller.signal).then((rows) => {
       if (controller.signal.aborted) return;
@@ -73,12 +91,16 @@ function OnboardingStep({ complete, openSection, explicit, openBundle }: StepPro
       if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : translate('setup.detectError'));
     });
     return () => controller.abort();
-  }, [acknowledged, revision]);
-  if (acknowledged) return null;
+  }, [mode, revision]);
+  if (mode !== 'show') return null;
 
   function finish() {
     if (busy) return;
-    try { localStorage.setItem(acknowledgementKey, '1'); } catch { /* The native coordinator holds the current acknowledgment. */ }
+    if (desktop) {
+      deferred = true;
+    } else {
+      try { localStorage.setItem(acknowledgementKey, '1'); } catch { /* Storage may be unavailable. */ }
+    }
     complete();
   }
 
