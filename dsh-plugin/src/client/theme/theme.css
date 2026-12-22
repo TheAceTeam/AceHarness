@@ -1,3 +1,9 @@
+body[data-aceflow-palette='aceharness'] {
+  --af-panel-title: clamp(20px, 3vw, 24px);
+  --af-panel-body: 13px;
+  --af-panel-caption: 12px;
+}
+
 body[data-aceflow-palette='aceharness'] .af-popover {
   background: var(--dsw-alias-bg-overlay);
   border-color: var(--dsw-alias-border-l2);

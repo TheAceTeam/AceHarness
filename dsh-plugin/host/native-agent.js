@@ -70,7 +70,7 @@ function registerNativeRolePrompt(ctx, catalog, resolveSelectedRole, isCoordinat
       const instructions2 = await skillInstructions(catalog, agent.id, delegated, signal);
       return instructions2 ? {
         ...presentation,
-        sections: [...presentation.sections, { name: "aceflow:role-skills", text: instructions2, interpolate: false }]
+        sections: [...presentation.sections, { name: "aceflow:role-skills", order: 10400, text: instructions2, interpolate: false }]
       } : presentation;
     }
     const role = await resolveSelectedRole(agent.id);
@@ -83,7 +83,7 @@ function registerNativeRolePrompt(ctx, catalog, resolveSelectedRole, isCoordinat
     ].filter(Boolean).join("\n\n");
     return {
       ...presentation,
-      sections: [...presentation.sections, { name: "aceflow:role", text: instructions, interpolate: false }]
+      sections: [...presentation.sections, { name: "aceflow:role", order: 10400, text: instructions, interpolate: false }]
     };
   });
   return async (spec, bindSession, skills) => {

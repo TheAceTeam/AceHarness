@@ -94,6 +94,8 @@ export interface NativeTeamContext {
 }
 
 interface PromptSection {
+  // DSH persists this field in system/message and rejects undefined values.
+  order: number;
   name: string;
   text: string;
   interpolate?: boolean;
@@ -220,7 +222,7 @@ export function registerNativeRolePrompt(
       const instructions = await skillInstructions(catalog, agent.id, delegated, signal);
       return instructions ? {
         ...presentation,
-        sections: [...presentation.sections, { name: 'aceflow:role-skills', text: instructions, interpolate: false }],
+        sections: [...presentation.sections, { name: 'aceflow:role-skills', order: 10400, text: instructions, interpolate: false }],
       } : presentation;
     }
     const role = await resolveSelectedRole(agent.id);
@@ -234,7 +236,7 @@ export function registerNativeRolePrompt(
       .filter(Boolean).join('\n\n');
     return {
       ...presentation,
-      sections: [...presentation.sections, { name: 'aceflow:role', text: instructions, interpolate: false }],
+      sections: [...presentation.sections, { name: 'aceflow:role', order: 10400, text: instructions, interpolate: false }],
     };
   });
   return async (spec, bindSession, skills) => {

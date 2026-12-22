@@ -37,6 +37,7 @@ function createOnboarding(options) {
       Promise.all(entries.map((entry) => (options.commandExists ?? localCommandExists)(entry.command)))
     ]);
     const providers = options.llm.listProviders();
+    const byName = new Map(bundles.map((bundle) => [bundle.name, bundle]));
     return Promise.all(entries.map(async ({ id, name, bundle, provider, command }, index) => ({
       id,
       name,
@@ -45,7 +46,9 @@ function createOnboarding(options) {
       cli: commands[index],
       cliLogin: commands[index] ? await cliLogin(command, signal) : void 0,
       providerIssue: await options.providerIssue(provider),
-      plugin: entryState(bundles.find((item) => item.name === bundle)),
+      plugin: entryState(byName.get(bundle)),
+      installedVersion: byName.get(bundle)?.version,
+      targetVersion: byName.get(bundle)?.installTarget?.version,
       providerName: providers.find((item) => item.id === provider)?.name
     })));
   }

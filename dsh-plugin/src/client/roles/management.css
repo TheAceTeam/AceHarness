@@ -10,6 +10,7 @@
   font-size: 14px;
 }
 .af-page {
+  font-size: var(--af-panel-body);
   height: 100%;
   overflow: auto;
 }
@@ -19,7 +20,7 @@
 .af-header, .af-list-bar { justify-content: space-between; gap: 16px; }
 .af-header { padding-bottom: 22px; border-bottom: 1px solid var(--af-line); align-items: flex-start; }
 .af-title { min-height: 36px; }
-.af-title h1 { font-size: 24px; line-height: 1.3; font-weight: 650; margin: 0; }
+.af-title h1 { font-size: var(--af-panel-title); line-height: 1.3; font-weight: 650; margin: 0; }
 .af-list-bar { padding: 18px 0 12px; color: var(--af-muted); }
 .af-list-bar > .af-actions { flex: 0 0 auto; }
 .af-list-bar > .af-actions > .af-combobox { width: auto; min-width: max-content; flex: 0 0 auto; }

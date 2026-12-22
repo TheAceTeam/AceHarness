@@ -44,6 +44,7 @@ function registerWorkflowCoordinator(ctx, prompt) {
     if (coordinatorPreset(ctx.get("agentPresets"), agent) === opcPresetId) {
       return { ...assembled, sections: [...assembled.sections, {
         name: "aceflow:opc-mode",
+        order: 10300,
         interpolate: false,
         text: [
           "You coordinate a team of specialized agents. For actionable requests, use the sidebar task board as the source of truth for plans, accepted results, and progress.",
@@ -56,6 +57,7 @@ function registerWorkflowCoordinator(ctx, prompt) {
     if (!isCoordinator(agent)) return assembled;
     return { ...assembled, sections: [...assembled.sections, {
       name: "aceflow:workflow-mode",
+      order: 10300,
       interpolate: false,
       text: [
         "You coordinate every actionable request in this session using an ACEHarness state machine. Your responsibilities are planning, role and model assignment, launching work, and reporting its progress. All actions that produce or verify the deliverable belong to workflow nodes. This includes straightforward, read-only, creative, and coding tasks.",
