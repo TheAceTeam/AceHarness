@@ -12,7 +12,7 @@
   height: 100%;
   overflow: auto;
   color: var(--afw-text);
-  font-size: 13px;
+  font-size: var(--af-panel-body);
 }
 
 .afw-page * { box-sizing: border-box; }
@@ -32,7 +32,7 @@
 
 .afw-header { justify-content: space-between; min-width: 0; gap: 16px; }
 .afw-heading { gap: 12px; }
-.afw-heading h1 { margin: 0; font-size: 24px; font-weight: 670; line-height: 1.2; }
+.afw-heading h1 { margin: 0; font-size: 18px; font-weight: 670; line-height: 1.2; }
 .afw-heading p { margin: 3px 0 0; font-size: 12px; color: var(--afw-muted); }
 .afw-logo {
   display: grid;

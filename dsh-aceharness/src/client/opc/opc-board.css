@@ -1,4 +1,5 @@
 .af-opc-board {
+  font-size: var(--af-panel-body);
   --opc-ink: var(--dsw-alias-label-primary, CanvasText);
   --opc-muted: var(--dsw-alias-label-secondary, GrayText);
   --opc-base: var(--dsw-alias-bg-base, Canvas);

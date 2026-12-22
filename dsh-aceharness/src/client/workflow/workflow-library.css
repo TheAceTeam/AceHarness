@@ -1,4 +1,5 @@
 .afl-page {
+  font-size: var(--af-panel-body);
   --afl-bg: var(--dsw-alias-bg-base, Canvas);
   --afl-surface: var(--dsw-alias-bg-layer-1, Canvas);
   --afl-fg: var(--dsw-alias-label-primary, CanvasText);
@@ -19,7 +20,7 @@
 .afl-heading, .afl-workbench, .afl-page > .afl-empty, .afl-page > .afl-notice { max-width: 1420px; margin-inline: auto; }
 .afl-heading { display: flex; align-items: center; gap: 13px; margin-bottom: 24px; }
 .afl-heading h1, .afl-preview h2, .afl-empty h2 { margin: 0; line-height: 1.25; font-weight: 650; overflow-wrap: anywhere; }
-.afl-heading h1 { font-size: 24px; }
+.afl-heading h1 { font-size: var(--af-panel-title); }
 .afl-empty p { margin: 5px 0 0; color: var(--afl-muted); font-size: 13px; line-height: 1.5; }
 .afl-refresh { margin-left: auto; flex: none; }
 .afl-workbench { display: grid; grid-template-columns: minmax(225px, 290px) minmax(0, 1fr); gap: 16px; align-items: start; }

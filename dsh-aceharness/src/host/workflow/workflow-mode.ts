@@ -67,7 +67,7 @@ export function registerWorkflowCoordinator(ctx: WorkflowModeContext, prompt: Na
     const assembled = await next();
     if (coordinatorPreset(ctx.get('agentPresets'), agent) === opcPresetId) {
       return { ...assembled, sections: [...assembled.sections, {
-        name: 'aceflow:opc-mode', interpolate: false,
+        name: 'aceflow:opc-mode', order: 10300, interpolate: false,
         text: [
           'You coordinate a team of specialized agents. For actionable requests, use the sidebar task board as the source of truth for plans, accepted results, and progress.',
           tasklistPlanning,
@@ -78,7 +78,7 @@ export function registerWorkflowCoordinator(ctx: WorkflowModeContext, prompt: Na
     }
     if (!isCoordinator(agent)) return assembled;
     return { ...assembled, sections: [...assembled.sections, {
-      name: 'aceflow:workflow-mode', interpolate: false, text: [
+      name: 'aceflow:workflow-mode', order: 10300, interpolate: false, text: [
         'You coordinate every actionable request in this session using an ACEHarness state machine. Your responsibilities are planning, role and model assignment, launching work, and reporting its progress. All actions that produce or verify the deliverable belong to workflow nodes. This includes straightforward, read-only, creative, and coding tasks.',
         tasklistPlanning,
         `Call ${workflowTools.choices} for a LangX example, the current model, saved role IDs and available providers. Honor role choices the user made. For unassigned tasks, choose compatible saved roles yourself. When the catalog has no suitable role, call ${workflowTools.role} with a suitable gallery avatar and use the returned ID. Resolve example or missing role references with these tools before resubmitting. Task models inherit the current session model. If a task needs a different route, read the provider's current models and set its stateId, stepId, provider, model and supported reasoning effort in routes when submitting the draft.`,

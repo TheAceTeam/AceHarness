@@ -9,6 +9,8 @@ export interface OnboardingEntry {
   cliLogin?: 'ready' | 'missing' | 'unknown';
   providerIssue?: LoginIssue;
   plugin: EntryState;
+  installedVersion?: string;
+  targetVersion?: string;
   provider: string;
   providerName?: string;
 }

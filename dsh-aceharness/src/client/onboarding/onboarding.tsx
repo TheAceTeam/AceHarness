@@ -141,12 +141,13 @@ function OnboardingStep({ complete, openSection, explicit, openBundle }: StepPro
         const outcome = results.find(({ id }) => id === row.id);
         const selectable = row.plugin === 'missing' || row.plugin === 'disabled';
         const list = catalogs[row.provider];
+        const version = row.plugin === 'missing' ? row.targetVersion : row.installedVersion;
         return <section key={row.id} className="af-onboarding-engine" aria-label={row.name}>
           <header><h3>{row.name}</h3><span>{row.cli ? translate('setup.cliFound') : translate('setup.cliMissing')}</span></header>
           <label>
             <input type="checkbox" checked={selected.includes(row.id)} disabled={!selectable || busy}
               onChange={(event) => setSelected((previous) => event.target.checked ? [...previous, row.id] : previous.filter((id) => id !== row.id))} />
-            <span>{translate('setup.officialAgent')} {translate(pluginLabels[row.plugin])}</span>
+            <span>{translate('setup.officialAgent')} {translate(pluginLabels[row.plugin])}{version && ` · v${version}`}</span>
           </label>
           {outcome && <div role="status">{translate(outcomes[outcome.status])}{outcome.detail && `（${outcome.detail}）`}</div>}
           {outcome && (outcome.status === 'approval' || outcome.status === 'error') &&
