@@ -135,6 +135,7 @@ const palette: TokenOverrides = {
   '--dsw-alias-state-warn-secondary': colors.warning,
   '--dsw-alias-toast-action': colors.hoverAccent,
   '--dsw-alias-toast-bg': colors.raised,
+  '--dsw-alias-toast-label': colors.text,
   '--dsw-alias-tooltip-bg': colors.raised,
   '--dsw-alias-tooltip-label': colors.text,
   '--dsw-alias-tooltip-key-bg': colors.active,

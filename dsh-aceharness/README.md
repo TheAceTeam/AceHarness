@@ -17,6 +17,8 @@
 
 在 DSH Desktop 的「插件 → 添加插件」中选择 [dsh-aceharness-0.1.1.tgz](https://gitcode.com/Cangjie-SIG/ACEHarness/releases/download/aceharness-v0.1.1/dsh-aceharness-0.1.1.tgz)。
 
+如果已安装旧版 `dsh-plugin-aceflow`，请先在插件管理中停用旧插件，再添加并启用 `dsh-aceharness`，然后重启 DSH Desktop。两个插件共用本机的角色和工作流数据目录。
+
 ## 开发预览
 
 从 ACEHarness 仓库根目录运行：

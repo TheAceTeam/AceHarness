@@ -73,7 +73,7 @@ export function registerWorkflowEventStream(
   path: string,
   engine: Pick<WorkflowEngine, 'subscribe'>,
   opc: Pick<ReturnType<typeof createOpcService>, 'subscribe' | 'recentBoards'>,
-  activity: Pick<ReturnType<typeof createAgentActivity>, 'subscribe' | 'snapshot'>,
+  activity: Pick<ReturnType<typeof createAgentActivity>, 'subscribe' | 'snapshot' | 'subscribeTimeline' | 'timelineSnapshot'>,
 ) {
   const server = ctx.webServer;
   if (!/^(?:127\.0\.0\.1|::1)$/u.test(server.host)) return;

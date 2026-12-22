@@ -1,4 +1,4 @@
-import { localized, translate } from '../locale.js';
+import { localized, translate, type CopyKey } from '../locale.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { Button, StateDot } from '@deepseek-ai/dsh-client-ui-primitives';
@@ -59,7 +59,7 @@ interface DashboardActions {
   openAgent(parentSessionId: string, childSessionId: string): void;
 }
 
-type NodeStatus = OpcTaskStatus | 'idle' | 'cancelling' | 'waiting_approval';
+type NodeStatus = OpcTaskStatus | 'cancelled' | 'idle' | 'cancelling' | 'waiting_approval';
 type NodeMode = 'workflow' | 'opc' | 'native';
 
 interface AgentNode {
@@ -388,7 +388,7 @@ function AgentTeamCard({ team, timeline, onOpen, styleIndex }: {
     <span className="af-team-card-titleline"><strong title={team.title}>{team.title}</strong><ArrowUpRight size={16} aria-hidden /></span>
     <span className="af-team-card-modes">{modes.map(mode => <span key={mode} data-mode={mode}>{translate(mode === 'workflow' ? 'dashboard.modeWorkflow' : mode === 'opc' ? 'dashboard.modeOpc' : 'dashboard.nativeAgent')}</span>)}</span>
     <span className="af-team-card-progress">{progress !== undefined ? <><i><b style={{ width: `${progress}%` }} /></i><strong key={progress} data-count={progress}>{progress}%</strong><small>{translate('dashboard.completedTasks', { p0: completed, p1: workNodes.length })}</small></> : <small>{translate('dashboard.agentCount', { count: team.nodes.length })}</small>}</span>
-    <span className="af-team-card-bottom"><span className="af-team-card-avatars">{team.nodes.slice(0, 5).map(node => <span key={`${node.key}:${node.status}`} data-status={node.status} title={`${node.name} · ${nodeStatusLabel(node.status)}`}><RoleAvatar id={node.avatar ?? 'group1'} /></span>)}{team.nodes.length > 5 && <i>+{team.nodes.length - 5}</i>}</span>
+    <span className="af-team-card-bottom"><span className="af-team-card-avatars">{team.nodes.slice(0, 5).map(node => <span key={`${node.key}:${node.status}`} data-status={node.status} title={`${node.name} · ${nodeStatusLabel(node.status)}`}><RoleAvatar id={node.avatar} /></span>)}{team.nodes.length > 5 && <i>+{team.nodes.length - 5}</i>}</span>
       <span className="af-team-card-agent-count">{translate('dashboard.runningOfAgents', { p0: running, p1: team.nodes.length })}</span>
       {team.tokens !== undefined && <span className="af-team-card-token">{formatTokens(team.tokens)}</span>}
     </span>
@@ -465,7 +465,7 @@ function AgentNetworkTeam({ team, selectedKey, onSelect }: {
           if (element) cards.current.set(node.key, element);
           else cards.current.delete(node.key);
         }} data-status={node.status} data-selected={selectedKey === node.key} data-mode={node.mode} onClick={() => onSelect(node)}>
-          <span className="af-network-node-head"><span className="af-network-avatar"><RoleAvatar id={node.avatar ?? 'group1'} /></span>
+          <span className="af-network-node-head"><span className="af-network-avatar"><RoleAvatar id={node.avatar} /></span>
             <span className="af-network-node-copy"><strong title={node.name}>{node.name}</strong><small title={node.title}>{node.title}</small></span>
             <span className="af-network-node-status"><TaskSignal status={node.status === 'idle' ? 'pending' : node.status} label={false} /></span>
           </span>
@@ -600,7 +600,7 @@ function CollaborationTimeline({ teams, timeline, activities, selectedKey, onSel
       {orderedNodes.map(node => {
         const events = eventByNode.get(node.key) ?? [];
         return <button type="button" key={node.key} className="af-timeline-lane" data-selected={selectedKey === node.key} onClick={() => onSelect(node)}>
-          <span className="af-timeline-lane-agent"><span className="af-dashboard-feed-avatar"><RoleAvatar id={node.avatar ?? 'group1'} /></span><span><strong>{node.name}</strong><small>{node.task || node.title}</small></span></span>
+          <span className="af-timeline-lane-agent"><span className="af-dashboard-feed-avatar"><RoleAvatar id={node.avatar} /></span><span><strong>{node.name}</strong><small>{node.task || node.title}</small></span></span>
           <span className="af-timeline-track"><i className="af-timeline-track-line" />{events.map(event => <i key={event.id} className="af-timeline-event" data-kind={event.kind} data-source={event.source} style={{ left: `${((event.at - start) / span) * 100}%` }} title={`${timeLabel(event.at)} · ${eventLabel(event)} · ${event.label}${event.text ? ` · ${event.text}` : ''}`} onClick={e => { e.stopPropagation(); onSelect(node); }}><span /></i>)}
             {node.status === 'running' && <i className="af-timeline-live-packet" aria-hidden />}</span>
           <span className="af-timeline-lane-count">{events.length}</span>
@@ -665,7 +665,7 @@ function AgentDetailPanel({ node, records, close, openAgent, openRun, openOpc }:
   return <aside className="af-agent-detail-panel" aria-label={translate('dashboard.agentDetails')}>
       <header>
         <Button type="button" variant="outline" size="sm" className="af-agent-detail-back" onClick={close}><ArrowLeft size={14} aria-hidden />{translate('dashboard.backToTimeline')}</Button>
-        <div className="af-agent-detail-identity"><span className="af-network-avatar"><RoleAvatar id={node.avatar ?? 'group1'} /></span><span><small>{translate(node.mode === 'workflow' ? 'dashboard.modeWorkflow' : node.mode === 'opc' ? 'dashboard.modeOpc' : 'dashboard.nativeAgent')}</small><strong>{node.name}</strong></span></div>
+        <div className="af-agent-detail-identity"><span className="af-network-avatar"><RoleAvatar id={node.avatar} /></span><span><small>{translate(node.mode === 'workflow' ? 'dashboard.modeWorkflow' : node.mode === 'opc' ? 'dashboard.modeOpc' : 'dashboard.nativeAgent')}</small><strong>{node.name}</strong></span></div>
       </header>
       <div className="af-agent-detail-scroll">
         <div className="af-detail-state"><TaskSignal status={node.status === 'idle' ? 'pending' : node.status} /><span>{node.provider}</span></div>

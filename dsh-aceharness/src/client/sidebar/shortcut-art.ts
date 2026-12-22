@@ -24,7 +24,7 @@ function isMarketIconPanel(button: HTMLButtonElement) {
     && button.querySelector(marketIconPanelGlyph) !== null;
 }
 
-function buildIcon(index: number, palette: typeof palettes[number], resources: Set<{ dispose(): void }>) {
+function buildIcon(index: number, palette: readonly [string, string], resources: Set<{ dispose(): void }>) {
   const group = new Group();
   const material = new MeshStandardMaterial({ color: palette[1], metalness: .31, roughness: .33 });
   const trim = new MeshStandardMaterial({ color: palette[0], metalness: .19, roughness: .38 });
