@@ -307,7 +307,7 @@ function ModelPicker({ directory, locked, resolveText, settings, t }: SeatProps 
           {busy ? <StateDot state="ongoing" /> : <IconChevronDownOutlineRegular className="af-composer-model-chevron" />}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="af-composer-model-popup" align="end" side="top" sideOffset={8}
+      <PopoverContent data-effort-surface="" className="af-composer-model-popup" align="end" side="top" sideOffset={8}
         aria-label={t('menu.aria')} aria-busy={state.status === 'loading' || busy}
         onOpenAutoFocus={(event) => { event.preventDefault(); trigger.current?.focus(); }}>
         {((state.error && !toast && !busy) || loadError || state.failures.length > 0) && (

@@ -342,6 +342,7 @@ export function apply(ctx: HostContext) {
       const yaml = langx ? compileLangxWorkflow(langx) : source || (saved?.compiledSource ?? saved?.source)!;
       const newCoordinatorDraft = isCoordinator(agent) && !savedRunId;
       let feedback: string | undefined;
+      let requestedChanges = false;
       const run = await workflows.reviewAndStart({ sessionId, callId, source: yaml, langxSource, routes, objective: task, signal,
         requireExplicitRoutes: newCoordinatorDraft && !langx,
         requireTasklistPlan: Boolean(langx) || newCoordinatorDraft,
@@ -356,14 +357,19 @@ export function apply(ctx: HostContext) {
               intent: { kind: 'plan-review', approve },
             }] });
             const [answer] = result.answers;
-            if (result.answers.length !== 1 || answer?.id !== id || answer.selected.length !== 1) return null;
+            if (result.answers.length !== 1 || answer?.id !== id || answer.selected.length !== 1) throw new Error('工作流确认信息不完整，未启动。请重新提交草稿审阅。');
             if (answer.selected[0] === reject) {
+              requestedChanges = true;
               if (answer.custom?.trim()) feedback = answer.custom;
               return null;
             }
-            if (answer.selected[0] !== approve) return null;
-            const revision = /^revision:(0|[1-9]\d*)$/u.exec(answer.custom ?? '');
-            return revision && Number.isSafeInteger(Number(revision[1])) ? Number(revision[1]) : null;
+            if (answer.selected[0] !== approve) throw new Error('未识别工作流审批选项，未启动。请重新提交草稿审阅。');
+            // The native Markdown card shows the original draft and sends only the option.
+            // reviewAndStart rejects revision zero if any assignment has since changed.
+            if (answer.custom === undefined || answer.custom === '') return 0;
+            const revision = /^revision:(0|[1-9]\d*)$/u.exec(answer.custom);
+            if (!revision || !Number.isSafeInteger(Number(revision[1]))) throw new Error('工作流确认版本无效，未启动。请重新提交草稿审阅。');
+            return Number(revision[1]);
           } catch (error) {
             if ((error as { code?: string } | undefined)?.code === 'ASK_CANCELLED') return null;
             throw error;
@@ -375,6 +381,7 @@ export function apply(ctx: HostContext) {
         text: `用户提交了修改意见，草稿尚未启动。下一块文本是意见原文。按意见修改刚才的草稿，在当前回合用 ${workflowTools.draft} 提交修订版并等待用户确认。`,
         feedback,
       };
+      if (!requestedChanges) return { text: '工作流审阅已取消，未启动。请等待用户下一步指示。' };
       return { text: '用户选择继续调整工作流。收到具体的修改意见后重新提交草稿。' };
     },
   });

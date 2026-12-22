@@ -397,6 +397,8 @@
   "review.empty": "此工作流无需分配任务。",
   "review.title": "编辑任务分配",
   "review.close": "关闭编辑任务分配",
+  "review.expand": "放大流程图",
+  "review.closeGraph": "关闭流程图",
   "review.preview": "工作流预览",
   "review.draftTitle": "审阅工作流",
   "review.revise": "要求修改",

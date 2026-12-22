@@ -315,6 +315,7 @@ function apply(ctx) {
       const yaml = langx ? compileLangxWorkflow(langx) : source || (saved?.compiledSource ?? saved?.source);
       const newCoordinatorDraft = isCoordinator(agent) && !savedRunId;
       let feedback;
+      let requestedChanges = false;
       const run = await workflows.reviewAndStart({
         sessionId,
         callId,
@@ -337,14 +338,17 @@ function apply(ctx) {
               intent: { kind: "plan-review", approve }
             }] });
             const [answer] = result.answers;
-            if (result.answers.length !== 1 || answer?.id !== id || answer.selected.length !== 1) return null;
+            if (result.answers.length !== 1 || answer?.id !== id || answer.selected.length !== 1) throw new Error("\u5DE5\u4F5C\u6D41\u786E\u8BA4\u4FE1\u606F\u4E0D\u5B8C\u6574\uFF0C\u672A\u542F\u52A8\u3002\u8BF7\u91CD\u65B0\u63D0\u4EA4\u8349\u7A3F\u5BA1\u9605\u3002");
             if (answer.selected[0] === reject) {
+              requestedChanges = true;
               if (answer.custom?.trim()) feedback = answer.custom;
               return null;
             }
-            if (answer.selected[0] !== approve) return null;
-            const revision = /^revision:(0|[1-9]\d*)$/u.exec(answer.custom ?? "");
-            return revision && Number.isSafeInteger(Number(revision[1])) ? Number(revision[1]) : null;
+            if (answer.selected[0] !== approve) throw new Error("\u672A\u8BC6\u522B\u5DE5\u4F5C\u6D41\u5BA1\u6279\u9009\u9879\uFF0C\u672A\u542F\u52A8\u3002\u8BF7\u91CD\u65B0\u63D0\u4EA4\u8349\u7A3F\u5BA1\u9605\u3002");
+            if (answer.custom === void 0 || answer.custom === "") return 0;
+            const revision = /^revision:(0|[1-9]\d*)$/u.exec(answer.custom);
+            if (!revision || !Number.isSafeInteger(Number(revision[1]))) throw new Error("\u5DE5\u4F5C\u6D41\u786E\u8BA4\u7248\u672C\u65E0\u6548\uFF0C\u672A\u542F\u52A8\u3002\u8BF7\u91CD\u65B0\u63D0\u4EA4\u8349\u7A3F\u5BA1\u9605\u3002");
+            return Number(revision[1]);
           } catch (error) {
             if (error?.code === "ASK_CANCELLED") return null;
             throw error;
@@ -356,6 +360,7 @@ function apply(ctx) {
         text: `\u7528\u6237\u63D0\u4EA4\u4E86\u4FEE\u6539\u610F\u89C1\uFF0C\u8349\u7A3F\u5C1A\u672A\u542F\u52A8\u3002\u4E0B\u4E00\u5757\u6587\u672C\u662F\u610F\u89C1\u539F\u6587\u3002\u6309\u610F\u89C1\u4FEE\u6539\u521A\u624D\u7684\u8349\u7A3F\uFF0C\u5728\u5F53\u524D\u56DE\u5408\u7528 ${workflowTools.draft} \u63D0\u4EA4\u4FEE\u8BA2\u7248\u5E76\u7B49\u5F85\u7528\u6237\u786E\u8BA4\u3002`,
         feedback
       };
+      if (!requestedChanges) return { text: "\u5DE5\u4F5C\u6D41\u5BA1\u9605\u5DF2\u53D6\u6D88\uFF0C\u672A\u542F\u52A8\u3002\u8BF7\u7B49\u5F85\u7528\u6237\u4E0B\u4E00\u6B65\u6307\u793A\u3002" };
       return { text: "\u7528\u6237\u9009\u62E9\u7EE7\u7EED\u8C03\u6574\u5DE5\u4F5C\u6D41\u3002\u6536\u5230\u5177\u4F53\u7684\u4FEE\u6539\u610F\u89C1\u540E\u91CD\u65B0\u63D0\u4EA4\u8349\u7A3F\u3002" };
     }
   });

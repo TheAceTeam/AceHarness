@@ -17,7 +17,7 @@ const palettes = [
   ['#087d6a', '#71ecbf'], ['#ac3c73', '#ff9bc7'], ['#4747b6', '#a7afff'],
 ] as const;
 const marketPalette = ['#187a79', '#a4efdc'] as const;
-const iconSize = 112;
+const iconSize = 80;
 const units = 31;
 
 function shortcutIndex(button: HTMLButtonElement) {
@@ -188,6 +188,15 @@ export function registerShortcutArt() {
   const icons = gl
     ? [...palettes.map((palette, index) => buildIcon(index, palette, resources)), buildIcon(6, marketPalette, resources)]
     : [];
+  // One strip per mesh. Idle motion traverses the same 17 real 3D poses
+  // in both directions. Populate only the poses actually shown.
+  const strips = icons.map(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 17 * iconSize;
+    canvas.height = iconSize;
+    return { context: canvas.getContext('2d'), cached: new Set<number>() };
+  });
+  let lastLight: boolean | undefined;
   const events = new AbortController();
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   type Field = CanvasLayer & { points: Point[] };
@@ -242,6 +251,10 @@ export function registerShortcutArt() {
     const time = motion.matches ? 0 : timestamp / 1000;
     const light = !document.body.hasAttribute('data-ds-dark-theme');
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (lastLight !== light) {
+      for (const strip of strips) strip.cached.clear();
+      lastLight = light;
+    }
     let moving = false;
     for (const field of fields.values()) field.points.length = 0;
     for (const [button, tile] of tiles) {
@@ -253,7 +266,7 @@ export function registerShortcutArt() {
       tile.energy += (Number(active) - tile.energy) * (motion.matches ? 1 : .19);
       if (!active && tile.energy < .04) tile.energy = 0;
       if (tile.energy || selected) {
-        moving ||= tile.energy > 0;
+
         const bounds = button.getBoundingClientRect();
         const fieldBounds = field.canvas.getBoundingClientRect();
         field.points.push({ x: bounds.left - fieldBounds.left + bounds.width / 2,
@@ -262,28 +275,44 @@ export function registerShortcutArt() {
       const icon = icons[index];
       if (!gl || !icon || !layer || gl.getContext().isContextLost()) {
         delete button.dataset.aceflowMesh;
+        tile.paint = undefined;
         continue;
       }
       const width = layer.canvas.clientWidth;
       const height = layer.canvas.clientHeight;
-      // Keep the last WebGL snapshot until the icon or its surface changes.
-      const paint = [light, width, height, dpr, selected].join(':');
+      const phase = time * 1.45 + index * .94;
+      const pose = Math.round(Math.sin(phase) * 8) + 8;
+      const strip = strips[index];
+      const atlas = tile.energy ? null : strip.context;
+      const paint = [light, width, height, dpr, pose].join(':');
       if (!tile.energy && tile.paint === paint) continue;
       tile.paint = tile.energy ? undefined : paint;
       clearCanvas(layer, width, height, dpr);
+      const x = (width - units) / 2;
+      const y = (height - units) / 2;
+      if (atlas && strip.cached.has(pose)) {
+        layer.context.drawImage(atlas.canvas, pose * iconSize, 0, iconSize, iconSize, x, y, units, units);
+        continue;
+      }
       const palette = index === 6 ? marketPalette : palettes[index];
       const { group, material, trim } = icon;
       material.color.set(palette[light ? 0 : 1]);
       trim.color.copy(tint.set(palette[light ? 1 : 0]));
       ambient.intensity = light ? 1.5 : 2.15;
-      const phase = time * 1.55 + index * .8;
-      group.rotation.set(.17 + Math.sin(phase) * .1, -.34 + Math.sin(phase * .88) * (.14 + tile.energy * .56), -.08);
+      const idle = (pose - 8) / 8;
+      const turn = idle * .36 + Math.sin(phase * 2.1) * tile.energy * .58;
+      group.rotation.set(.17 + idle * .13, -.34 + turn, -.08 + idle * .06);
       group.scale.setScalar(1 + tile.energy * .14);
-      group.position.y = Math.sin(phase) * (.035 + tile.energy * .08);
+      group.position.y = idle * (.105 + tile.energy * .08);
       scene.add(group);
       gl.render(scene, camera);
       scene.remove(group);
-      layer.context.drawImage(gl.domElement, (width - units) / 2, (height - units) / 2, units, units);
+      if (atlas) {
+        atlas.clearRect(pose * iconSize, 0, iconSize, iconSize);
+        atlas.drawImage(gl.domElement, pose * iconSize, 0);
+        strip.cached.add(pose);
+      }
+      layer.context.drawImage(gl.domElement, x, y, units, units);
       if (button.dataset.aceflowMesh !== 'true') button.dataset.aceflowMesh = 'true';
     }
     for (const [nav, field] of fields) {
@@ -291,6 +320,7 @@ export function registerShortcutArt() {
       const height = field.canvas.clientHeight;
       if (!width || !height || nav.closest('[inert], [data-sidebar-drawer][data-sidebar-collapsed]') || getComputedStyle(nav).visibility === 'hidden') continue;
 
+      moving = true;
       clearCanvas(field, width, height, dpr);
       drawParticles(field.context, time, width, height, field.points, light);
     }
